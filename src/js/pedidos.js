@@ -1,74 +1,128 @@
-function criarCartaoPedido(pedido, subtotal) {
-    // createElement cria o article; os filhos são inseridos na ordem exigida no trabalho.
-    const cartao = document.createElement('article');
-    cartao.classList.add('card-pedido');
+// Criação elemento por elemento dos cartões (RF05), ações de concluir/editar e modal de remoção (RF06).
 
-    // data-subtotal guarda o valor sem formatação para recalcular o total pelo DOM.
-    cartao.dataset.subtotal = subtotal;
-
-    const titulo = pedido.nome + ' — ' + pedido.lanche + ' (' + pedido.tamanho + ')';
-    const detalhes = 'Qtd: ' + pedido.quantidade + ' | ' + pedido.entrega + ' às ' + pedido.horario;
-
-    cartao.appendChild(criarElemento('h3', titulo));
-    cartao.appendChild(criarElemento('p', detalhes));
-    cartao.appendChild(criarElemento('p', 'Pimenta: ' + pedido.pimenta + '/5'));
-
-    if (pedido.adicionais.nomes.length > 0) {
-        const listaAdicionais = document.createElement('ul');
-
-        for (const nomeAdicional of pedido.adicionais.nomes) {
-            listaAdicionais.appendChild(criarElemento('li', nomeAdicional));
-        }
-
-        cartao.appendChild(listaAdicionais);
+function obterRotuloPrioridade(nivel) {
+    if (nivel >= 4) {
+        return 'Urgente (' + nivel + '/5)';
     }
 
-    if (pedido.observacoes) {
-        cartao.appendChild(criarElemento('p', 'Obs.: ' + pedido.observacoes));
+    if (nivel >= 2) {
+        return 'Padrão (' + nivel + '/5)';
     }
 
-    cartao.appendChild(criarElemento('p', 'Subtotal: ' + formatarMoeda(subtotal), 'subtotal'));
+    return 'Flexível (' + nivel + '/5)';
+}
 
-    const botaoRemover = criarElemento('button', 'Remover', 'btn-remover');
-    botaoRemover.type = 'button';
-    botaoRemover.setAttribute('aria-label', 'Remover pedido de ' + pedido.nome);
-    botaoRemover.addEventListener('click', function () {
-        removerPedido(cartao);
+function preencherConteudoCartao(cartao, dados, subtotal) {
+    cartao.textContent = '';
+
+    cartao.dataset.subtotal = subtotal.toFixed(2);
+    cartao.dataset.nome = dados.nome;
+    cartao.dataset.modalidade = dados.modalidade;
+    cartao.dataset.horario = dados.horario;
+    cartao.dataset.dados = JSON.stringify(dados);
+
+    // Topo com título e badges (modalidade, prioridade e status)
+    const topo = criarElemento('div', '', 'card-topo');
+    const titulo = criarElemento(
+        'h3',
+        dados.nome + ' — ' + dados.servicoNome,
+        'card-titulo'
+    );
+
+    const badges = criarElemento('div', '', 'card-badges');
+    badges.appendChild(criarElemento('span', dados.modalidade, 'badge'));
+
+    const classesPrioridade = dados.prioridade >= 4
+        ? ['badge', 'badge-alerta']
+        : ['badge'];
+    badges.appendChild(
+        criarElemento('span', obterRotuloPrioridade(dados.prioridade), classesPrioridade)
+    );
+
+    if (cartao.classList.contains('concluido')) {
+        badges.appendChild(criarElemento('span', 'Atendido', ['badge', 'badge-sucesso']));
+    }
+
+    topo.appendChild(titulo);
+    topo.appendChild(badges);
+    cartao.appendChild(topo);
+
+    // Detalhes principais
+    const resumoLinha = dados.profissional +
+        ' | Vagas: ' + dados.quantidade +
+        ' | Horário: ' + dados.horario;
+    cartao.appendChild(criarElemento('p', resumoLinha, 'card-detalhes'));
+
+    if (dados.telefone !== '') {
+        cartao.appendChild(criarElemento('p', 'Telefone: ' + dados.telefone, 'card-detalhes'));
+    }
+
+    // Extras só aparecem quando selecionados (RF05)
+    if (dados.adicionais.nomes.length > 0) {
+        const listaExtras = criarElemento('ul', '', 'card-lista-extras');
+        dados.adicionais.nomes.forEach(function (nomeExtra) {
+            listaExtras.appendChild(criarElemento('li', nomeExtra));
+        });
+        cartao.appendChild(listaExtras);
+    }
+
+    // Observações só aparecem quando preenchidas (RF05)
+    if (dados.observacoes !== '') {
+        cartao.appendChild(
+            criarElemento('p', 'Obs.: ' + dados.observacoes, 'card-obs')
+        );
+    }
+
+    // Rodapé com subtotal e ações
+    const rodape = criarElemento('div', '', 'card-rodape');
+    rodape.appendChild(
+        criarElemento('p', 'Subtotal: ' + formatarMoeda(subtotal), 'subtotal')
+    );
+
+    const acoes = criarElemento('div', '', 'card-acoes');
+
+    const textoConcluir = cartao.classList.contains('concluido')
+        ? 'Reabrir'
+        : 'Concluir';
+    const botaoConcluir = criarElemento('button', textoConcluir, ['btn-acao', 'btn-concluir']);
+    botaoConcluir.type = 'button';
+    botaoConcluir.addEventListener('click', function () {
+        alternarConclusaoCartao(cartao);
     });
 
-    cartao.appendChild(botaoRemover);
+    const botaoEditar = criarElemento('button', 'Editar', ['btn-acao', 'btn-editar']);
+    botaoEditar.type = 'button';
+    botaoEditar.addEventListener('click', function () {
+        iniciarEdicaoCartao(cartao);
+    });
+
+    const botaoRemover = criarElemento('button', 'Remover', ['btn-acao', 'btn-remover']);
+    botaoRemover.type = 'button';
+    botaoRemover.addEventListener('click', function () {
+        abrirModalRemocao(cartao);
+    });
+
+    acoes.appendChild(botaoConcluir);
+    acoes.appendChild(botaoEditar);
+    acoes.appendChild(botaoRemover);
+    rodape.appendChild(acoes);
+    cartao.appendChild(rodape);
+}
+
+function criarCartaoReserva(dados, subtotal, ordem) {
+    const cartao = document.createElement('article');
+    cartao.classList.add('card-reserva');
+    cartao.dataset.ordem = String(ordem);
+
+    preencherConteudoCartao(cartao, dados, subtotal);
     return cartao;
 }
 
-function removerPedido(cartao) {
-    const proximoCartao = cartao.nextElementSibling;
-    const cartaoAnterior = cartao.previousElementSibling;
-    let botaoParaFocar = null;
+function alternarConclusaoCartao(cartao) {
+    cartao.classList.toggle('concluido');
+    const dados = JSON.parse(cartao.dataset.dados);
+    const subtotal = Number(cartao.dataset.subtotal);
 
-    // Procura o próximo botão, depois o anterior, para não perder o foco ao remover.
-    if (proximoCartao !== null) {
-        botaoParaFocar = proximoCartao.querySelector('.btn-remover');
-    }
-
-    if (botaoParaFocar === null && cartaoAnterior !== null) {
-        botaoParaFocar = cartaoAnterior.querySelector('.btn-remover');
-    }
-
-    if (botaoParaFocar === null) {
-        botaoParaFocar = document.getElementById('nome');
-    }
-
-    // remove retira somente este article; o resumo consulta novamente os cartões restantes.
-    cartao.remove();
-    atualizarResumo();
-    botaoParaFocar.focus();
-}
-
-function adicionarPedido(pedido, subtotal) {
-    const listaPedidos = document.getElementById('lista-pedidos');
-    const cartao = criarCartaoPedido(pedido, subtotal);
-
-    // appendChild insere o novo cartão no final da lista.
-    listaPedidos.appendChild(cartao);
+    preencherConteudoCartao(cartao, dados, subtotal);
     atualizarResumo();
 }

@@ -1,80 +1,87 @@
-// Retorna uma lista de problemas; uma lista vazia significa que o pedido é válido.
-function validarPedido(pedido) {
+// Validação dos campos obrigatórios e exibição de mensagens via DOM (RF03).
+
+function limparErros() {
+    const mensagens = document.getElementById('mensagens');
+    mensagens.textContent = '';
+
+    const camposComErro = document.querySelectorAll('.erro');
+    camposComErro.forEach(function (campo) {
+        campo.classList.remove('erro');
+    });
+}
+
+function marcarErroGrupo(nomeGrupo) {
+    const opcoes = document.querySelectorAll('input[name="' + nomeGrupo + '"]');
+    opcoes.forEach(function (opcao) {
+        opcao.classList.add('erro');
+    });
+}
+
+function validarReserva(dados) {
     const problemas = [];
 
-    if (!pedido.nome.trim()) {
-        problemas.push({ campo: 'nome', mensagem: 'Informe o nome do cliente.' });
-    }
-
-    if (!pedido.lanche) {
-        problemas.push({ campo: 'lanche', mensagem: 'Selecione um lanche.' });
-    }
-
-    if (!pedido.tamanho) {
-        problemas.push({ campo: 'tamanho', mensagem: 'Selecione o tamanho do burger.' });
-    }
-
-    if (!Number.isInteger(pedido.quantidade) || pedido.quantidade < 1 || pedido.quantidade > 10) {
+    if (dados.nome === '') {
         problemas.push({
-            campo: 'quantidade',
-            mensagem: 'Informe uma quantidade inteira de 1 a 10.'
+            mensagem: 'Informe o nome do cliente.',
+            campo: document.getElementById('nome')
         });
     }
 
-    if (!pedido.entrega) {
-        problemas.push({ campo: 'entrega', mensagem: 'Selecione a modalidade de entrega.' });
+    if (dados.servicoValor === '') {
+        problemas.push({
+            mensagem: 'Selecione o serviço principal.',
+            campo: document.getElementById('servico')
+        });
     }
 
-    if (!pedido.horario) {
-        problemas.push({ campo: 'horario', mensagem: 'Informe o horário de entrega ou retirada.' });
+    if (dados.profissional === null) {
+        problemas.push({
+            mensagem: 'Escolha a categoria do profissional.',
+            grupo: 'profissional'
+        });
+    }
+
+    if (
+        !Number.isInteger(dados.quantidade) ||
+        dados.quantidade < 1 ||
+        dados.quantidade > 5
+    ) {
+        problemas.push({
+            mensagem: 'A quantidade de vagas deve estar entre 1 e 5.',
+            campo: document.getElementById('quantidade')
+        });
+    }
+
+    if (dados.modalidade === null) {
+        problemas.push({
+            mensagem: 'Selecione o local do atendimento.',
+            grupo: 'modalidade'
+        });
+    }
+
+    if (dados.horario === '') {
+        problemas.push({
+            mensagem: 'Informe o horário desejado.',
+            campo: document.getElementById('horario')
+        });
     }
 
     return problemas;
 }
 
-function limparErros() {
-    const mensagens = document.getElementById('mensagens');
-    const camposInvalidos = document.querySelectorAll('.erro');
-
-    // Remove as mensagens anteriores e seus vínculos com os campos.
-    mensagens.replaceChildren();
-    mensagens.hidden = true;
-
-    for (const campo of camposInvalidos) {
-        campo.classList.remove('erro');
-        campo.removeAttribute('aria-invalid');
-        campo.removeAttribute('aria-describedby');
-    }
-}
-
-// Um problema pode pertencer a um campo individual ou a todo um grupo de radios.
-function obterCamposDoProblema(nomeDoCampo) {
-    if (nomeDoCampo === 'tamanho' || nomeDoCampo === 'entrega') {
-        return document.querySelectorAll('input[name="' + nomeDoCampo + '"]');
-    }
-
-    return [document.getElementById(nomeDoCampo)];
-}
-
 function exibirErros(problemas) {
     const mensagens = document.getElementById('mensagens');
-    mensagens.hidden = false;
 
     for (const problema of problemas) {
-        const mensagem = criarElemento('p', problema.mensagem);
-        mensagem.id = 'erro-' + problema.campo;
-        mensagens.appendChild(mensagem);
+        const paragrafo = criarElemento('p', problema.mensagem, 'erro-mensagem');
+        mensagens.appendChild(paragrafo);
 
-        const camposDoProblema = obterCamposDoProblema(problema.campo);
+        if (problema.campo) {
+            problema.campo.classList.add('erro');
+        }
 
-        for (const campo of camposDoProblema) {
-            // classList destaca o controle; ARIA associa a mensagem para leitores de tela.
-            campo.classList.add('erro');
-            campo.setAttribute('aria-invalid', 'true');
-            campo.setAttribute('aria-describedby', mensagem.id);
+        if (problema.grupo) {
+            marcarErroGrupo(problema.grupo);
         }
     }
-
-    const primeirosCamposInvalidos = obterCamposDoProblema(problemas[0].campo);
-    primeirosCamposInvalidos[0].focus();
 }

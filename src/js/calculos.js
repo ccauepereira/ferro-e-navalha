@@ -1,30 +1,22 @@
-// Calcula o pedido sem acessar o DOM nem alterar os valores recebidos.
-function calcularSubtotal(precoLanche, precoTamanho, somaAdicionais, quantidade) {
-    const valores = [precoLanche, precoTamanho, somaAdicionais, quantidade];
+// Cálculo puro do valor da reserva usando os atributos data-preco (RF04).
 
-    // Campos incompletos não devem produzir NaN ou Infinity na interface.
+function calcularSubtotal(precoServico, precoProfissional, somaAdicionais, quantidade) {
+    const valores = [precoServico, precoProfissional, somaAdicionais, quantidade];
+
     for (const valor of valores) {
         if (!Number.isFinite(valor)) {
             return 0;
         }
     }
 
-    if (precoLanche <= 0 || precoTamanho < 0 || somaAdicionais < 0) {
+    if (precoServico < 0 || precoProfissional < 0 || somaAdicionais < 0) {
         return 0;
     }
 
-    if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 10) {
+    if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 5) {
         return 0;
     }
 
-    const precoUnitario = precoLanche + precoTamanho + somaAdicionais;
-    const subtotal = precoUnitario * quantidade;
-    const subtotalArredondado = Math.round(subtotal * 100) / 100;
-
-    // Mesmo números finitos podem ultrapassar o limite durante a multiplicação.
-    if (!Number.isFinite(subtotalArredondado)) {
-        return 0;
-    }
-
-    return subtotalArredondado;
+    const subtotal = (precoServico + precoProfissional + somaAdicionais) * quantidade;
+    return Math.round(subtotal * 100) / 100;
 }

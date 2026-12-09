@@ -1,91 +1,121 @@
-// Retorna o próprio input marcado, ou null quando o grupo está sem seleção.
-function obterRadioMarcado(nomeDoGrupo) {
-    const opcoes = document.querySelectorAll('input[name="' + nomeDoGrupo + '"]');
+// Leitura, preenchimento, limpeza e atualização ao vivo do formulário (RF01, RF02, RF08).
 
-    for (const opcao of opcoes) {
-        if (opcao.checked) {
-            return opcao;
-        }
-    }
-
-    return null;
-}
-
-function obterAdicionais() {
-    // :checked seleciona somente os checkboxes marcados.
-    const marcados = document.querySelectorAll('input[name="adicional"]:checked');
-    const nomes = [];
-    let soma = 0;
-
-    for (const adicional of marcados) {
-        nomes.push(adicional.value);
-
-        // dataset.preco lê data-preco como texto; Number permite somar os preços.
-        soma += Number(adicional.dataset.preco);
-    }
-
-    return { nomes, soma };
-}
-
-// Reúne os valores atuais dos campos em um objeto usado na validação e no cálculo.
 function lerFormulario() {
-    const campoLanche = document.getElementById('lanche');
-    // selectedIndex indica a posição da option escolhida dentro do select.
-    const opcaoLanche = campoLanche.options[campoLanche.selectedIndex];
-    const opcaoTamanho = obterRadioMarcado('tamanho');
-    const opcaoEntrega = obterRadioMarcado('entrega');
+    const campoNome = document.getElementById('nome');
+    const campoTelefone = document.getElementById('telefone');
+    const campoServico = document.getElementById('servico');
+    const campoQuantidade = document.getElementById('quantidade');
+    const campoPrioridade = document.getElementById('prioridade');
+    const campoHorario = document.getElementById('horario');
+    const campoObservacoes = document.getElementById('observacoes');
 
-    let precoLanche = 0;
-    let tamanho = '';
-    let precoTamanho = 0;
-    let entrega = '';
+    const radioProfissional = obterRadioMarcado('profissional');
+    const radioModalidade = obterRadioMarcado('modalidade');
+    const adicionais = obterAdicionaisMarcados();
 
-    if (opcaoLanche.dataset.preco) {
-        precoLanche = Number(opcaoLanche.dataset.preco);
-    }
+    const opcaoServico = campoServico.options[campoServico.selectedIndex];
+    const precoServico = opcaoServico && opcaoServico.dataset.preco
+        ? Number(opcaoServico.dataset.preco)
+        : 0;
+    const precoProfissional = radioProfissional
+        ? Number(radioProfissional.dataset.preco) || 0
+        : 0;
 
-    if (opcaoTamanho !== null) {
-        tamanho = opcaoTamanho.value;
-        precoTamanho = Number(opcaoTamanho.dataset.preco);
-    }
+    const quantidadeBruta = Number(campoQuantidade.value);
 
-    if (opcaoEntrega !== null) {
-        entrega = opcaoEntrega.value;
-    }
-
-    // getElementById localiza o campo; value contém seu valor atual.
-    // trim remove espaços nas pontas sem modificar o texto no meio do nome.
     return {
-        nome: document.getElementById('nome').value.trim(),
-        telefone: document.getElementById('telefone').value.trim(),
-        lanche: campoLanche.value,
-        precoLanche,
-        tamanho,
-        precoTamanho,
-        quantidade: Number(document.getElementById('quantidade').value),
-        adicionais: obterAdicionais(),
-        pimenta: document.getElementById('pimenta').value,
-        entrega,
-        horario: document.getElementById('horario').value,
-        observacoes: document.getElementById('observacoes').value.trim()
+        nome: campoNome.value.trim(),
+        telefone: campoTelefone.value.trim(),
+        servicoValor: campoServico.value,
+        servicoNome: opcaoServico ? opcaoServico.value : '',
+        precoServico: precoServico,
+        profissional: radioProfissional ? radioProfissional.value : null,
+        precoProfissional: precoProfissional,
+        quantidade: quantidadeBruta,
+        adicionais: adicionais,
+        prioridade: Number(campoPrioridade.value),
+        modalidade: radioModalidade ? radioModalidade.value : null,
+        horario: campoHorario.value,
+        observacoes: campoObservacoes.value.trim()
     };
 }
 
-function atualizarPimenta() {
-    const campoPimenta = document.getElementById('pimenta');
-    const indicadorPimenta = document.getElementById('valor-pimenta');
-    indicadorPimenta.textContent = campoPimenta.value;
+function atualizarPrioridade() {
+    const campoPrioridade = document.getElementById('prioridade');
+    const valorPrioridade = document.getElementById('valor-prioridade');
+    valorPrioridade.textContent = campoPrioridade.value;
+}
+
+function atualizarPreviaTempoReal() {
+    const dados = lerFormulario();
+    const valorTempoReal = document.getElementById('valor-tempo-real');
+    const quantidadeValida = Number.isInteger(dados.quantidade) &&
+        dados.quantidade >= 1 &&
+        dados.quantidade <= 5
+        ? dados.quantidade
+        : 1;
+
+    const estimativa = calcularSubtotal(
+        dados.precoServico,
+        dados.precoProfissional,
+        dados.adicionais.soma,
+        quantidadeValida
+    );
+
+    valorTempoReal.textContent = formatarMoeda(estimativa);
+}
+
+function marcarOpcaoPorValor(nomeGrupo, valor) {
+    const opcoes = document.querySelectorAll('input[name="' + nomeGrupo + '"]');
+    opcoes.forEach(function (opcao) {
+        opcao.checked = opcao.value === valor;
+    });
+}
+
+function preencherFormularioParaEdicao(dados) {
+    document.getElementById('nome').value = dados.nome;
+    document.getElementById('telefone').value = dados.telefone;
+    document.getElementById('servico').value = dados.servicoValor;
+    document.getElementById('quantidade').value = dados.quantidade;
+    document.getElementById('prioridade').value = dados.prioridade;
+    document.getElementById('horario').value = dados.horario;
+    document.getElementById('observacoes').value = dados.observacoes;
+
+    marcarOpcaoPorValor('profissional', dados.profissional);
+    marcarOpcaoPorValor('modalidade', dados.modalidade);
+
+    const checkboxes = document.querySelectorAll('input[name="adicional"]');
+    checkboxes.forEach(function (checkbox) {
+        checkbox.checked = dados.adicionais.nomes.includes(checkbox.value);
+    });
+
+    atualizarPrioridade();
+    atualizarPreviaTempoReal();
+    limparErros();
+
+    document.getElementById('btn-adicionar').textContent = 'Salvar Alterações';
+    document.getElementById('btn-cancelar-edicao').classList.remove('oculto');
+    document.getElementById('nome').focus();
 }
 
 function limparFormulario() {
-    const formulario = document.getElementById('formulario-pedido');
+    document.getElementById('nome').value = '';
+    document.getElementById('telefone').value = '';
+    document.getElementById('servico').value = '';
+    document.getElementById('quantidade').value = 1;
+    document.getElementById('prioridade').value = 0;
+    document.getElementById('horario').value = '';
+    document.getElementById('observacoes').value = '';
 
-    // reset restaura os valores definidos no HTML, sem alterar os pedidos registrados.
-    formulario.reset();
+    const opcoes = document.querySelectorAll('input[type="radio"], input[name="adicional"]');
+    opcoes.forEach(function (campo) {
+        campo.checked = false;
+    });
+
+    document.getElementById('btn-adicionar').textContent = 'Confirmar Agendamento';
+    document.getElementById('btn-cancelar-edicao').classList.add('oculto');
+
+    atualizarPrioridade();
+    atualizarPreviaTempoReal();
     limparErros();
-    atualizarPimenta();
-    atualizarSubtotalEmTempoReal();
-
-    // focus prepara o campo para o próximo cliente.
-    document.getElementById('nome').focus();
 }
