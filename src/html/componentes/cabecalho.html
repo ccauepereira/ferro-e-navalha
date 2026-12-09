@@ -1,0 +1,27 @@
+<!-- Cabeçalho com marca fictícia em SVG inline e alternância de tema claro/escuro. -->
+<header class="cabecalho">
+    <div class="cabecalho-interno">
+        <div class="marca-bloco">
+            <div class="marca-icone" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="23" r="3.5"></circle>
+                    <circle cx="23" cy="23" r="3.5"></circle>
+                    <path d="M11.5 20.5L24 5"></path>
+                    <path d="M20.5 20.5L8 5"></path>
+                </svg>
+            </div>
+            <div>
+                <p class="marca-nome">FERRO <span>&amp;</span> NAVALHA</p>
+                <p class="marca-subtitulo">Barbearia Clássica — Sistema de Agendamentos</p>
+            </div>
+        </div>
+
+        <div class="cabecalho-acoes">
+            <span class="status-expediente">Aberto • 09h às 21h</span>
+            <button type="button" id="btn-tema" class="btn-tema" aria-pressed="false" title="Alternar entre tema escuro e claro">
+                <span class="icone-tema" aria-hidden="true">◐</span>
+                <span id="texto-tema">Tema Claro</span>
+            </button>
+        </div>
+    </div>
+</header>

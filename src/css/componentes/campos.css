@@ -1,0 +1,108 @@
+/* ==========================================================================
+   CAMPOS DO FORMULÁRIO E CONTROLE RANGE
+   ========================================================================== */
+
+.campo {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.campo > label,
+fieldset.grupo > legend {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--texto-principal);
+}
+
+fieldset.grupo {
+    border: none;
+    padding: 0;
+}
+
+fieldset.grupo > legend {
+    margin-bottom: 8px;
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="number"],
+input[type="time"],
+input[type="search"],
+select,
+textarea {
+    width: 100%;
+    padding: 11px 13px;
+    background-color: var(--bg-input);
+    color: var(--texto-principal);
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio-pequeno);
+    font-family: inherit;
+    font-size: 0.94rem;
+    outline: none;
+    transition: border-color var(--transicao), box-shadow var(--transicao), background-color var(--transicao);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--texto-suave);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--cor-primaria);
+    box-shadow: 0 0 0 3px var(--bg-destaque-suave);
+}
+
+select {
+    cursor: pointer;
+}
+
+textarea {
+    min-height: 86px;
+    resize: vertical;
+}
+
+.campo-range {
+    padding: 14px 16px;
+    background-color: var(--bg-superficie);
+    border: 1px solid var(--borda-sutil);
+    border-radius: var(--raio-medio);
+}
+
+.range-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.range-cabecalho label {
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.range-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--cor-primaria);
+    background-color: var(--bg-destaque-suave);
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+input[type="range"] {
+    width: 100%;
+    margin: 6px 0 2px;
+    accent-color: var(--cor-primaria);
+    cursor: pointer;
+}
+
+.range-escala {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--texto-suave);
+}

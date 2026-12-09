@@ -1,0 +1,32 @@
+/* ==========================================================================
+   RESET E UTILITÁRIOS GLOBAIS
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--fonte-sans);
+    background-color: var(--bg-pagina);
+    background-image: var(--bg-gradiente);
+    background-attachment: fixed;
+    color: var(--texto-principal);
+    min-height: 100vh;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    transition: background-color var(--transicao), color var(--transicao);
+}
+
+.oculto {
+    display: none !important;
+}

@@ -1,0 +1,60 @@
+/* ==========================================================================
+   RESPONSIVIDADE (@media) — TABLET E CELULAR
+   ========================================================================== */
+
+@media (max-width: 1040px) {
+    #container {
+        grid-template-columns: 1fr;
+        max-width: 780px;
+    }
+
+    .painel-resumo {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .cabecalho-interno {
+        padding: 14px 16px;
+        flex-wrap: wrap;
+    }
+
+    .status-expediente {
+        display: none;
+    }
+
+    #container {
+        padding: 0 14px;
+        margin: 18px auto 28px;
+        gap: 18px;
+    }
+
+    .painel {
+        padding: 20px 16px;
+    }
+
+    .grade-dupla,
+    .opcoes-tres,
+    .opcoes-duas,
+    .grade-adicionais,
+    .controles-lista {
+        grid-template-columns: 1fr;
+    }
+
+    .botoes-formulario {
+        flex-direction: column;
+    }
+
+    .previa-valor {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .modal-acoes {
+        flex-direction: column-reverse;
+    }
+
+    .modal-acoes .botao {
+        width: 100%;
+    }
+}

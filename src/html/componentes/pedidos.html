@@ -1,0 +1,62 @@
+<!-- Painel de agendamentos: resumo de KPIs, busca, filtro, ordenação e lista de cartões no DOM. -->
+<section id="painel-agenda" class="painel painel-agenda" aria-labelledby="titulo-agenda">
+    <div class="painel-cabecalho agenda-topo">
+        <div>
+            <p class="etiqueta">FILA DO DIA</p>
+            <h2 id="titulo-agenda">Agendamentos</h2>
+        </div>
+        <p id="contador" class="contador-pill" aria-live="polite" aria-atomic="true">Nenhum agendamento registrado</p>
+    </div>
+
+    <!-- Recurso Nível 2: Painel de Resumo -->
+    <div id="painel-resumo" class="painel-resumo" aria-label="Resumo financeiro e operacional">
+        <article class="kpi-card">
+            <span class="kpi-rotulo">Reservas</span>
+            <strong id="resumo-qtd" class="kpi-valor">0</strong>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-rotulo">Atendidos</span>
+            <strong id="resumo-concluidos" class="kpi-valor">0</strong>
+        </article>
+        <article class="kpi-card">
+            <span class="kpi-rotulo">Ticket Médio</span>
+            <strong id="ticket-medio" class="kpi-valor">R$ 0,00</strong>
+        </article>
+        <article class="kpi-card kpi-destaque">
+            <span class="kpi-rotulo">Total Geral</span>
+            <strong id="total-geral" class="kpi-valor">R$ 0,00</strong>
+        </article>
+    </div>
+
+    <!-- Recursos Nível 2: Busca por nome, Filtro por categoria e Ordenação -->
+    <div id="controles-lista" class="controles-lista">
+        <div class="controle-item controle-busca">
+            <label for="busca-cliente">Buscar cliente</label>
+            <input type="search" id="busca-cliente" name="busca-cliente" placeholder="Digite o nome do cliente...">
+        </div>
+
+        <div class="controle-item">
+            <label for="filtro-modalidade">Filtrar local</label>
+            <select id="filtro-modalidade" name="filtro-modalidade">
+                <option value="todos">Todos os locais</option>
+                <option value="Na Barbearia">Na Barbearia</option>
+                <option value="Em Domicílio">Em Domicílio</option>
+            </select>
+        </div>
+
+        <div class="controle-item">
+            <label for="ordenar-lista">Ordenar por</label>
+            <select id="ordenar-lista" name="ordenar-lista">
+                <option value="recente">Ordem de registro</option>
+                <option value="horario">Horário</option>
+                <option value="valor-desc">Maior valor</option>
+                <option value="nome">Nome (A-Z)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Lista onde os cartões (<article class="card-reserva">) serão inseridos via DOM -->
+    <div id="lista-reservas" class="lista-reservas" aria-live="polite">
+        <p class="lista-vazia">Nenhum agendamento registrado por enquanto. Use o formulário ao lado para adicionar o primeiro.</p>
+    </div>
+</section>

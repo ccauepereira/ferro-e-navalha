@@ -1,0 +1,39 @@
+/* ==========================================================================
+   MENSAGENS DE VALIDAÇÃO E DESTAQUES DE ERRO (RF03)
+   ========================================================================== */
+
+.obrigatorio {
+    color: var(--cor-primaria);
+}
+
+.erro {
+    border-color: var(--cor-perigo) !important;
+    box-shadow: 0 0 0 3px var(--cor-perigo-suave) !important;
+}
+
+.opcao-card:has(input.erro),
+fieldset.erro {
+    border: 1.5px solid var(--cor-perigo) !important;
+    border-radius: var(--raio-medio);
+}
+
+#mensagens:not(:empty) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    background-color: var(--cor-perigo-suave);
+    border: 1px solid var(--cor-perigo);
+    border-radius: var(--raio-pequeno);
+}
+
+.erro-mensagem {
+    color: var(--cor-perigo);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.nota-campos {
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+}

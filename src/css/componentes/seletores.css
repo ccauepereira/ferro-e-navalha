@@ -1,0 +1,76 @@
+/* ==========================================================================
+   CARDS DE SELEÇÃO PARA RADIO E CHECKBOX
+   ========================================================================== */
+
+.opcoes-cards {
+    display: grid;
+    gap: 10px;
+}
+
+.opcoes-tres {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.opcoes-duas {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.grade-adicionais {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.opcao-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    background-color: var(--bg-superficie);
+    border: 1px solid var(--borda-sutil);
+    border-radius: var(--raio-medio);
+    cursor: pointer;
+    transition: border-color var(--transicao), background-color var(--transicao), transform var(--transicao);
+}
+
+.opcao-card:hover {
+    border-color: var(--borda-forte);
+    background-color: var(--bg-card-hover);
+}
+
+.opcao-card input[type="radio"],
+.opcao-card input[type="checkbox"] {
+    accent-color: var(--cor-primaria);
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.opcao-card:has(input:checked) {
+    border-color: var(--cor-primaria);
+    background-color: var(--bg-destaque-suave);
+}
+
+.opcao-conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.opcao-titulo {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--texto-principal);
+}
+
+.opcao-detalhe {
+    font-size: 0.76rem;
+    color: var(--texto-secundario);
+}
+
+.opcao-preco {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--cor-primaria);
+}

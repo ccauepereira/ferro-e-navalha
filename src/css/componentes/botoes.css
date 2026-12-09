@@ -1,0 +1,101 @@
+/* ==========================================================================
+   BOTÕES DO FORMULÁRIO E AÇÕES DOS CARTÕES
+   ========================================================================== */
+
+.botoes-formulario {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.botao {
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: var(--raio-pequeno);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--transicao), border-color var(--transicao), transform var(--transicao);
+}
+
+.botao:active {
+    transform: translateY(1px);
+}
+
+.botao-principal {
+    flex: 1;
+    background-color: var(--cor-primaria);
+    color: var(--cor-primaria-texto);
+}
+
+.botao-principal:hover {
+    background-color: var(--cor-primaria-hover);
+}
+
+.botao-secundario {
+    background-color: var(--bg-superficie);
+    color: var(--texto-principal);
+    border-color: var(--borda-forte);
+}
+
+.botao-secundario:hover {
+    background-color: var(--bg-card-hover);
+}
+
+.botao-fantasma {
+    background-color: transparent;
+    color: var(--texto-secundario);
+    border-color: var(--borda-sutil);
+}
+
+.botao-fantasma:hover {
+    color: var(--texto-principal);
+    border-color: var(--borda-forte);
+}
+
+.botao-perigo {
+    background-color: var(--cor-perigo);
+    color: #ffffff;
+}
+
+.botao-perigo:hover {
+    background-color: var(--cor-perigo-hover);
+}
+
+.btn-acao {
+    padding: 7px 12px;
+    border-radius: var(--raio-pequeno);
+    border: 1px solid var(--borda-forte);
+    background-color: var(--bg-painel);
+    color: var(--texto-principal);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--transicao), border-color var(--transicao), color var(--transicao);
+}
+
+.btn-concluir:hover {
+    border-color: var(--cor-sucesso);
+    color: var(--cor-sucesso);
+    background-color: var(--cor-sucesso-suave);
+}
+
+.btn-editar:hover {
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+    background-color: var(--bg-destaque-suave);
+}
+
+.btn-remover {
+    border-color: rgba(224, 82, 82, 0.45);
+    color: var(--cor-perigo);
+}
+
+.btn-remover:hover {
+    background-color: var(--cor-perigo);
+    border-color: var(--cor-perigo);
+    color: #ffffff;
+}

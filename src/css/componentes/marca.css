@@ -1,0 +1,40 @@
+/* ==========================================================================
+   IDENTIDADE VISUAL DA MARCA
+   ========================================================================== */
+
+.marca-bloco {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.marca-icone {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--bg-destaque-suave);
+    border: 1px solid var(--cor-primaria);
+    color: var(--cor-primaria);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.marca-nome {
+    font-family: var(--fonte-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--texto-principal);
+    line-height: 1.1;
+}
+
+.marca-nome span {
+    color: var(--cor-primaria);
+}
+
+.marca-subtitulo {
+    font-size: 0.82rem;
+    color: var(--texto-secundario);
+    margin-top: 2px;
+}

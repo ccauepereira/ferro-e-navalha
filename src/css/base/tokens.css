@@ -1,0 +1,75 @@
+/* ==========================================================================
+   TOKENS DE DESIGN — TEMA ESCURO (PADRÃO) E TEMA CLARO (body.tema-claro)
+   ========================================================================== */
+
+:root {
+    --bg-pagina: #0d0e11;
+    --bg-gradiente: radial-gradient(circle at 12% 10%, rgba(217, 138, 60, 0.14), transparent 38%),
+                    radial-gradient(circle at 88% 85%, rgba(180, 95, 38, 0.10), transparent 42%);
+    --bg-cabecalho: rgba(18, 20, 25, 0.92);
+    --bg-painel: #15171c;
+    --bg-superficie: #1c1f26;
+    --bg-input: #111317;
+    --bg-card-hover: #21252e;
+    --bg-destaque-suave: rgba(217, 138, 60, 0.12);
+
+    --borda-sutil: #272b34;
+    --borda-forte: #3a404d;
+
+    --texto-principal: #f3f1ed;
+    --texto-secundario: #a7aab3;
+    --texto-suave: #757a85;
+
+    --cor-primaria: #d98a3c;
+    --cor-primaria-hover: #e89d50;
+    --cor-primaria-texto: #12100d;
+    --cor-sucesso: #2fb373;
+    --cor-sucesso-suave: rgba(47, 179, 115, 0.14);
+    --cor-perigo: #e05252;
+    --cor-perigo-hover: #c63e3e;
+    --cor-perigo-suave: rgba(224, 82, 82, 0.12);
+    --cor-alerta: #f0b342;
+
+    --sombra-painel: 0 18px 40px rgba(0, 0, 0, 0.42);
+    --sombra-card: 0 6px 18px rgba(0, 0, 0, 0.25);
+
+    --raio-grande: 16px;
+    --raio-medio: 10px;
+    --raio-pequeno: 7px;
+
+    --fonte-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    --fonte-display: 'Georgia', 'Times New Roman', serif;
+    --transicao: 0.2s ease;
+}
+
+body.tema-claro {
+    --bg-pagina: #f4efe6;
+    --bg-gradiente: radial-gradient(circle at 12% 10%, rgba(176, 98, 32, 0.10), transparent 40%),
+                    radial-gradient(circle at 88% 85%, rgba(140, 74, 24, 0.07), transparent 42%);
+    --bg-cabecalho: rgba(255, 252, 247, 0.94);
+    --bg-painel: #ffffff;
+    --bg-superficie: #f8f5ef;
+    --bg-input: #fcfaf6;
+    --bg-card-hover: #f2ece2;
+    --bg-destaque-suave: rgba(166, 92, 30, 0.10);
+
+    --borda-sutil: #e3dbcd;
+    --borda-forte: #cbbda7;
+
+    --texto-principal: #1e1a16;
+    --texto-secundario: #5e554a;
+    --texto-suave: #877c6e;
+
+    --cor-primaria: #a85a1a;
+    --cor-primaria-hover: #8f4a12;
+    --cor-primaria-texto: #ffffff;
+    --cor-sucesso: #1d8a55;
+    --cor-sucesso-suave: rgba(29, 138, 85, 0.12);
+    --cor-perigo: #c93b3b;
+    --cor-perigo-hover: #a72b2b;
+    --cor-perigo-suave: rgba(201, 59, 59, 0.10);
+    --cor-alerta: #b8740e;
+
+    --sombra-painel: 0 14px 32px rgba(42, 31, 18, 0.08);
+    --sombra-card: 0 4px 12px rgba(42, 31, 18, 0.06);
+}

@@ -1,0 +1,134 @@
+/* ==========================================================================
+   LISTA DE AGENDAMENTOS E CARTÕES GERADOS VIA DOM
+   ========================================================================== */
+
+.lista-reservas {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.lista-vazia {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--texto-suave);
+    font-size: 0.92rem;
+    background-color: var(--bg-superficie);
+    border: 1px dashed var(--borda-forte);
+    border-radius: var(--raio-medio);
+}
+
+.card-reserva {
+    background-color: var(--bg-superficie);
+    border: 1px solid var(--borda-sutil);
+    border-left: 4px solid var(--cor-primaria);
+    border-radius: var(--raio-medio);
+    padding: 18px;
+    box-shadow: var(--sombra-card);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color var(--transicao), opacity var(--transicao), transform var(--transicao);
+}
+
+.card-reserva:hover {
+    border-color: var(--borda-forte);
+    border-left-color: var(--cor-primaria);
+}
+
+.card-reserva.concluido {
+    border-left-color: var(--cor-sucesso);
+    opacity: 0.78;
+}
+
+.card-reserva.concluido .card-titulo {
+    text-decoration: line-through;
+    color: var(--texto-secundario);
+}
+
+.card-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.card-titulo {
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--texto-principal);
+}
+
+.card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background-color: var(--bg-destaque-suave);
+    color: var(--cor-primaria);
+    border: 1px solid rgba(217, 138, 60, 0.35);
+}
+
+.badge-sucesso {
+    background-color: var(--cor-sucesso-suave);
+    color: var(--cor-sucesso);
+    border-color: rgba(47, 179, 115, 0.35);
+}
+
+.badge-alerta {
+    background-color: var(--cor-perigo-suave);
+    color: var(--cor-perigo);
+    border-color: rgba(224, 82, 82, 0.35);
+}
+
+.card-detalhes {
+    font-size: 0.88rem;
+    color: var(--texto-secundario);
+}
+
+.card-lista-extras {
+    margin-left: 18px;
+    font-size: 0.85rem;
+    color: var(--texto-secundario);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.card-obs {
+    font-size: 0.84rem;
+    color: var(--texto-secundario);
+    background-color: var(--bg-input);
+    border-left: 2px solid var(--borda-forte);
+    padding: 8px 10px;
+    border-radius: 4px;
+}
+
+.card-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--borda-sutil);
+}
+
+.subtotal {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--cor-primaria);
+}
+
+.card-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}

@@ -1,0 +1,62 @@
+/* ==========================================================================
+   LAYOUT DO CABEÇALHO E BOTÃO DE TEMA
+   ========================================================================== */
+
+.cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background-color: var(--bg-cabecalho);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--borda-sutil);
+}
+
+.cabecalho-interno {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.cabecalho-acoes {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-expediente {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--cor-sucesso);
+    background-color: var(--cor-sucesso-suave);
+    border: 1px solid rgba(47, 179, 115, 0.32);
+    padding: 6px 12px;
+    border-radius: 999px;
+}
+
+.btn-tema {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--borda-forte);
+    background-color: var(--bg-superficie);
+    color: var(--texto-principal);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--transicao), background-color var(--transicao), transform var(--transicao);
+}
+
+.btn-tema:hover {
+    border-color: var(--cor-primaria);
+    background-color: var(--bg-destaque-suave);
+}
+
+.btn-tema:active {
+    transform: scale(0.97);
+}
