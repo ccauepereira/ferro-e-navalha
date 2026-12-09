@@ -1,40 +1,29 @@
 /* ==========================================================================
    IDENTIDADE VISUAL DA MARCA
+   Refatorado de src/css/componentes/marca.css para barra compacta V3.
    ========================================================================== */
 
-.marca-bloco {
+.marca {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 9px;
+    text-decoration: none;
+    flex: none;
 }
 
-.marca-icone {
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
-    background: var(--bg-destaque-suave);
-    border: 1px solid var(--cor-primaria);
-    color: var(--cor-primaria);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
+.marca svg {
+    width: 28px;
+    height: 28px;
+    color: var(--marca-icone);
+    flex: none;
 }
 
-.marca-nome {
-    font-family: var(--fonte-display);
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--texto-principal);
-    line-height: 1.1;
+.marca strong {
+    font: bold 17px/1.2 Georgia, serif;
+    letter-spacing: -0.35px;
+    white-space: nowrap;
 }
 
-.marca-nome span {
-    color: var(--cor-primaria);
-}
-
-.marca-subtitulo {
-    font-size: 0.82rem;
-    color: var(--texto-secundario);
-    margin-top: 2px;
+.marca small {
+    display: none;
 }

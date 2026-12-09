@@ -1,62 +1,81 @@
 /* ==========================================================================
-   LAYOUT DO CABEÇALHO E BOTÃO DE TEMA
+   LAYOUT DO CABEÇALHO E NAVEGAÇÃO HORIZONTAL
+   Refatorado de src/css/layout/cabecalho.css (sem blur/glassmorphism).
    ========================================================================== */
 
-.cabecalho {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background-color: var(--bg-cabecalho);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--borda-sutil);
+.topo {
+    background: var(--barra);
+    color: var(--texto-barra);
 }
 
-.cabecalho-interno {
-    max-width: 1380px;
-    margin: 0 auto;
-    padding: 16px 28px;
+.topo-conteudo {
+    max-width: 1500px;
+    margin: auto;
+    padding: 0 28px;
+    min-height: 60px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    gap: 24px;
 }
 
-.cabecalho-acoes {
+.navegacao {
+    min-width: 0;
+    flex: 1;
+}
+
+.nav-interno {
+    display: flex;
+    align-items: stretch;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.nav-interno a {
     display: flex;
     align-items: center;
-    gap: 12px;
+    min-height: 60px;
+    padding: 0 11px;
+    white-space: nowrap;
+    text-decoration: none;
+    color: #d3d2cd;
+    border-bottom: 3px solid transparent;
+    font-size: 13px;
 }
 
-.status-expediente {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--cor-sucesso);
-    background-color: var(--cor-sucesso-suave);
-    border: 1px solid rgba(47, 179, 115, 0.32);
-    padding: 6px 12px;
-    border-radius: 999px;
+.nav-interno a:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.04);
 }
 
-.btn-tema {
-    display: inline-flex;
+.nav-interno a[aria-current="page"] {
+    color: #ffffff;
+    border-color: var(--ativo-barra);
+}
+
+.topo-acoes {
+    margin-left: auto;
+    flex: none;
+    display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--borda-forte);
-    background-color: var(--bg-superficie);
-    color: var(--texto-principal);
-    font-size: 0.84rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color var(--transicao), background-color var(--transicao), transform var(--transicao);
+    gap: 10px;
 }
 
-.btn-tema:hover {
-    border-color: var(--cor-primaria);
-    background-color: var(--bg-destaque-suave);
+.topo-status {
+    font-size: 12px;
+    color: #d3d2cd;
+    white-space: nowrap;
 }
 
-.btn-tema:active {
-    transform: scale(0.97);
+.topo button {
+    padding: 6px 9px;
+    border: 1px solid var(--borda-barra);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--texto-barra);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.topo button:hover {
+    border-color: #ffffff;
 }

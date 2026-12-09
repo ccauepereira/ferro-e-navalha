@@ -3,22 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Ferro & Navalha: sistema de agendamentos e comandas para barbearia clássica.">
-    <title>Ferro &amp; Navalha | Agendamento de Barbearia</title>
+    <meta name="description" content="Ferro &amp; Navalha: sistema de gestão de barbearia — Programação Web I (IFCE Campus Maracanaú).">
+    <title>Ferro &amp; Navalha | Início</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
 <body>
+    <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
     {{cabecalho}}
 
-    <main id="container">
-        {{formulario}}
+    <main id="conteudo" tabindex="-1">
+        <div class="introducao">
+            <div>
+                <p class="sobrelinha" id="caminho-pagina">Recepção / inicio</p>
+                <h1 id="titulo-pagina">Início</h1>
+                <p class="subtitulo" id="descricao-pagina">Acompanhe o movimento da barbearia.</p>
+            </div>
+            <p class="data-hoje" id="data-hoje"></p>
+        </div>
+
+        <div aria-live="polite" class="notificacao" id="notificacao" role="status"></div>
+
+        {{inicio}}
         {{pedidos}}
+        {{formulario}}
+        {{clientes}}
+        {{servicos}}
+        {{equipe}}
+        {{financeiro}}
     </main>
 
     <footer class="rodape">
-        <p>Ferro &amp; Navalha Barbearia Clássica — Sistema fictício para Programação Web I (IFCE Maracanaú)</p>
+        <span>Ferro &amp; Navalha · Sistema de gestão de barbearia</span>
+        <span>IFCE Campus Maracanaú · Programação Web I · 2026.2</span>
     </footer>
 
     {{modal}}

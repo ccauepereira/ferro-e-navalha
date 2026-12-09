@@ -1,322 +1,606 @@
+<!-- GERADO AUTOMATICAMENTE A PARTIR DE src/html/ POR scripts/build.mjs — NÃO EDITAR MANUALMENTE -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Ferro & Navalha: sistema de agendamentos e comandas para barbearia clássica.">
-    <title>Ferro &amp; Navalha | Agendamento de Barbearia</title>
+    <meta name="description" content="Ferro &amp; Navalha: sistema de gestão de barbearia — Programação Web I (IFCE Campus Maracanaú).">
+    <title>Ferro &amp; Navalha | Início</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
 <body>
-    <!-- Cabeçalho com marca fictícia em SVG inline e alternância de tema claro/escuro. -->
-<header class="cabecalho">
-    <div class="cabecalho-interno">
-        <div class="marca-bloco">
-            <div class="marca-icone" aria-hidden="true">
-                <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="9" cy="23" r="3.5"></circle>
-                    <circle cx="23" cy="23" r="3.5"></circle>
-                    <path d="M11.5 20.5L24 5"></path>
-                    <path d="M20.5 20.5L8 5"></path>
-                </svg>
-            </div>
-            <div>
-                <p class="marca-nome">FERRO <span>&amp;</span> NAVALHA</p>
-                <p class="marca-subtitulo">Barbearia Clássica — Sistema de Agendamentos</p>
-            </div>
-        </div>
+    <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 
-        <div class="cabecalho-acoes">
-            <span class="status-expediente">Aberto • 09h às 21h</span>
-            <button type="button" id="btn-tema" class="btn-tema" aria-pressed="false" title="Alternar entre tema escuro e claro">
-                <span class="icone-tema" aria-hidden="true">◐</span>
-                <span id="texto-tema">Tema Claro</span>
-            </button>
+    <!-- Cabeçalho horizontal evoluído da base do Ariel (marca SVG inline + tema) com navegação SPA V3. -->
+<header class="topo">
+    <div class="topo-conteudo">
+        <a class="marca" href="#/inicio">
+            <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="20" cy="20" r="18"></circle>
+                <circle cx="12" cy="27" r="4"></circle>
+                <circle cx="28" cy="27" r="4"></circle>
+                <path d="M15 24 30 9M25 24 10 9M20 17v5" stroke-linecap="round"></path>
+            </svg>
+            <div>
+                <strong>Ferro &amp; Navalha</strong>
+                <small>Barbearia clássica</small>
+            </div>
+        </a>
+
+        <nav aria-label="Menu principal" class="navegacao">
+            <div class="nav-interno">
+                <a data-rota="inicio" href="#/inicio">Início</a>
+                <a data-rota="agenda" href="#/agenda">Agenda</a>
+                <a data-rota="agendar" href="#/agendar">Agendar</a>
+                <a data-rota="clientes" href="#/clientes">Clientes</a>
+                <a data-rota="servicos" href="#/servicos">Serviços</a>
+                <a data-rota="equipe" href="#/equipe">Equipe</a>
+                <a data-rota="financeiro" href="#/financeiro">Financeiro</a>
+            </div>
+        </nav>
+
+        <div class="topo-acoes">
+            <span class="topo-status" id="indicador-carregamento" aria-live="polite" hidden>Processando...</span>
+            <button type="button" id="btn-tema" aria-pressed="false" title="Alternar entre tema claro e escuro">Tema escuro</button>
         </div>
     </div>
 </header>
 
-    <main id="container">
-        <!-- Formulário de agendamento com os 10 campos equivalentes aos da Byte Burger + prévia em tempo real. -->
-<section id="painel-formulario" class="painel" aria-labelledby="titulo-formulario">
-    <div class="painel-cabecalho">
-        <p class="etiqueta">RECEPÇÃO &amp; AGENDA</p>
-        <h1 id="titulo-formulario">Novo Agendamento</h1>
-        <p class="painel-descricao">Preencha os dados do cliente para calcular o valor e gerar a ficha na agenda.</p>
-    </div>
+    <main id="conteudo" tabindex="-1">
+        <div class="introducao">
+            <div>
+                <p class="sobrelinha" id="caminho-pagina">Recepção / inicio</p>
+                <h1 id="titulo-pagina">Início</h1>
+                <p class="subtitulo" id="descricao-pagina">Acompanhe o movimento da barbearia.</p>
+            </div>
+            <p class="data-hoje" id="data-hoje"></p>
+        </div>
 
-    <form id="form-reserva" novalidate>
-        <!-- 1. Nome do cliente (input text obrigatório) & 2. Telefone (input tel opcional) -->
-        <div class="grade-dupla">
-            <div class="campo">
-                <label for="nome">Nome do cliente <span class="obrigatorio">*</span></label>
-                <input type="text" id="nome" name="nome" placeholder="Ex.: Lucas Andrade" autocomplete="name">
+        <div aria-live="polite" class="notificacao" id="notificacao" role="status"></div>
+
+        <!-- Página SPA Início: visão geral operacional baseada nos KPIs do Ariel e no layout V3. -->
+<div class="pagina" data-pagina="inicio" hidden>
+    <dl aria-label="Resumo operacional da barbearia" class="metricas">
+        <div class="metrica">
+            <dt>Atendimentos hoje</dt>
+            <dd id="resumo-hoje">0</dd>
+        </div>
+        <div class="metrica">
+            <dt>Pendentes</dt>
+            <dd id="resumo-pendentes">0</dd>
+        </div>
+        <div class="metrica">
+            <dt>Concluídos</dt>
+            <dd id="resumo-atendidos">0</dd>
+        </div>
+        <div class="metrica">
+            <dt>Faturamento</dt>
+            <dd>
+                <span id="total-geral">R$ 0,00</span>
+                <small id="resumo-recebido">Recebido: R$ 0,00</small>
+            </dd>
+        </div>
+        <div class="metrica">
+            <dt>Ticket médio</dt>
+            <dd id="ticket-medio">R$ 0,00</dd>
+        </div>
+    </dl>
+
+    <section class="painel" aria-labelledby="titulo-proximos">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-proximos">Próximos atendimentos</h2>
+            </div>
+            <a class="botao primario" href="#/agendar">+ Novo agendamento</a>
+        </div>
+        <div class="lista-simples" id="proximos"></div>
+        <a class="link-rodape-secao" href="#/agenda">Abrir agenda completa</a>
+    </section>
+</div>
+        <!-- Página SPA Agenda: evoluída do painel de pedidos do Ariel (busca, filtros, ordenação) para tabela V3 + grade de horários. -->
+<div class="pagina" data-pagina="agenda" hidden>
+    <section id="painel-agenda" class="painel" aria-labelledby="titulo-agenda">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-agenda">Agendamentos</h2>
+            </div>
+            <button type="button" id="btn-exportar" class="botao">Exportar CSV</button>
+            <a class="botao primario" href="#/agendar">+ Agendamento</a>
+        </div>
+
+        <div class="agenda-corpo">
+            <div class="filtros">
+                <div class="campo">
+                    <label for="busca-cliente">Buscar cliente ou serviço</label>
+                    <input type="search" id="busca-cliente" name="busca-cliente" placeholder="Nome, telefone ou serviço">
+                </div>
+                <div class="campo">
+                    <label for="filtro-profissional">Profissional</label>
+                    <select id="filtro-profissional" name="filtro-profissional">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="filtro-modalidade">Local</label>
+                    <select id="filtro-modalidade" name="filtro-modalidade">
+                        <option value="">Todos</option>
+                        <option value="BARBEARIA">Na barbearia</option>
+                        <option value="DOMICILIO">Em domicílio</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="filtro-status">Situação</label>
+                    <select id="filtro-status" name="filtro-status">
+                        <option value="">Todas</option>
+                        <option value="AGENDADO">Agendado</option>
+                        <option value="ATENDIDO">Atendido</option>
+                        <option value="CANCELADO">Cancelado</option>
+                    </select>
+                </div>
             </div>
 
-            <div class="campo">
-                <label for="telefone">Telefone / WhatsApp</label>
-                <input type="tel" id="telefone" name="telefone" placeholder="(85) 99999-0000" autocomplete="tel">
+            <div class="filtros-secundarios">
+                <div class="campo">
+                    <label for="filtro-data">Data</label>
+                    <input type="date" id="filtro-data" name="filtro-data">
+                </div>
+                <div class="campo">
+                    <label for="ordenar-lista">Ordenar por</label>
+                    <select id="ordenar-lista" name="ordenar-lista">
+                        <option value="horario">Data e horário</option>
+                        <option value="recente">Mais recentes</option>
+                        <option value="valor">Maior valor</option>
+                        <option value="nome">Cliente (A–Z)</option>
+                        <option value="prioridade">Prioridade</option>
+                    </select>
+                </div>
+                <button type="button" id="btn-limpar-filtros" class="botao">Limpar filtros</button>
+            </div>
+
+            <p id="resultado" class="resultado" aria-live="polite"></p>
+
+            <div class="tabela-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Data / hora</th>
+                            <th scope="col">Cliente / serviço</th>
+                            <th scope="col">Profissional</th>
+                            <th scope="col">Valor</th>
+                            <th scope="col">Situação</th>
+                            <th scope="col">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-reservas"></tbody>
+                </table>
+            </div>
+
+            <div id="lista-vazia" class="vazio" hidden>
+                <strong>Nenhum agendamento</strong>
+                <span id="texto-vazio">Registre o primeiro atendimento na página Agendar.</span>
+            </div>
+
+            <section class="grade-horarios" aria-labelledby="titulo-grade-horarios">
+                <div class="grade-horarios-topo">
+                    <h3 id="titulo-grade-horarios">Horários disponíveis</h3>
+                    <span class="ajuda" id="subtitulo-grade-horarios">Selecione um horário livre para iniciar um agendamento.</span>
+                </div>
+                <div class="grade-slots" id="grade-horarios-lista"></div>
+            </section>
+
+            <p class="aviso-local" id="aviso-origem-dados">Dados salvos localmente para desenvolvimento. Utilize informações fictícias.</p>
+        </div>
+    </section>
+</div>
+        <!-- Página SPA Agendar: preserva os 10 campos obrigatórios estruturados pelo Ariel e incorpora cliente/profissional/data/duração. -->
+<div class="pagina" data-pagina="agendar" hidden>
+    <section id="painel-formulario" class="painel" aria-labelledby="titulo-formulario">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-formulario">Novo agendamento</h2>
+                <p>Campos marcados com * são obrigatórios. Expediente de 09h às 21h.</p>
             </div>
         </div>
 
-        <!-- 3. Serviço principal (select obrigatório; >= 4 opções com data-preco) -->
-        <div class="campo">
-            <label for="servico">Serviço principal <span class="obrigatorio">*</span></label>
-            <select id="servico" name="servico">
-                <option value="">Selecione um serviço...</option>
-                <option value="Corte Social" data-preco="40.00">Corte Social — R$ 40,00</option>
-                <option value="Degradê Navalhado" data-preco="55.00">Degradê Navalhado — R$ 55,00</option>
-                <option value="Barba Terapia (Toalha Quente)" data-preco="45.00">Barba Terapia (Toalha Quente) — R$ 45,00</option>
-                <option value="Combo Ferro & Navalha" data-preco="85.00">Combo Corte + Barba — R$ 85,00</option>
-                <option value="Platinado & Corte" data-preco="120.00">Platinado &amp; Corte — R$ 120,00</option>
-                <option value="Pacote Dia do Noivo" data-preco="180.00">Pacote Dia do Noivo — R$ 180,00</option>
-            </select>
-        </div>
+        <form id="form-reserva" class="formulario" novalidate>
+            <fieldset class="secao-form">
+                <legend>Cliente</legend>
+                <div class="campo">
+                    <label for="cliente-cadastrado">Cliente cadastrado (opcional)</label>
+                    <select id="cliente-cadastrado" name="clienteCadastrado">
+                        <option value="">Preencher manualmente</option>
+                    </select>
+                </div>
 
-        <!-- 4. Categoria do profissional (radio obrigatório; data-preco) -->
-        <fieldset class="campo grupo" id="grupo-profissional">
-            <legend>Categoria do profissional <span class="obrigatorio">*</span></legend>
-            <div class="opcoes-cards opcoes-tres">
-                <label class="opcao-card">
-                    <input type="radio" name="profissional" value="Barbeiro Júnior" data-preco="0">
-                    <span class="opcao-conteudo">
-                        <span class="opcao-titulo">Júnior</span>
-                        <span class="opcao-detalhe">Padrão da casa</span>
-                        <span class="opcao-preco">Incluso</span>
-                    </span>
+                <!-- 1. Nome do cliente (input text obrigatório) & 2. Telefone (input tel opcional) -->
+                <div class="dupla">
+                    <div class="campo">
+                        <label for="nome">Nome *</label>
+                        <input type="text" id="nome" name="nome" maxlength="100" placeholder="Nome completo" autocomplete="name" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="telefone">Telefone / WhatsApp</label>
+                        <input type="tel" id="telefone" name="telefone" maxlength="24" placeholder="(85) 99999-0000" autocomplete="tel">
+                    </div>
+                </div>
+
+                <label class="opcao" id="container-salvar-cliente">
+                    <input type="checkbox" id="salvar-novo-cliente" name="salvarNovoCliente">
+                    <span>Salvar este cliente no cadastro de clientes</span>
                 </label>
+            </fieldset>
 
-                <label class="opcao-card">
-                    <input type="radio" name="profissional" value="Barbeiro Sênior" data-preco="10">
-                    <span class="opcao-conteudo">
-                        <span class="opcao-titulo">Sênior</span>
-                        <span class="opcao-detalhe">5+ anos exp.</span>
-                        <span class="opcao-preco">+ R$ 10,00</span>
-                    </span>
-                </label>
+            <fieldset class="secao-form">
+                <legend>Serviço</legend>
+                <!-- 3. Serviço principal (select obrigatório; >= 4 opções com data-preco) -->
+                <div class="campo">
+                    <label for="servico">Serviço principal *</label>
+                    <select id="servico" name="servico" required>
+                        <option value="">Selecione um serviço</option>
+                    </select>
+                </div>
 
-                <label class="opcao-card">
-                    <input type="radio" name="profissional" value="Master Barber" data-preco="25">
-                    <span class="opcao-conteudo">
-                        <span class="opcao-titulo">Master</span>
-                        <span class="opcao-detalhe">Especialista</span>
-                        <span class="opcao-preco">+ R$ 25,00</span>
-                    </span>
-                </label>
-            </div>
-        </fieldset>
+                <!-- 4. Categoria do profissional (radio obrigatório; data-preco) -->
+                <fieldset class="grupo-opcao" id="grupo-profissional">
+                    <legend>Categoria do profissional *</legend>
+                    <div class="opcoes" id="profissionais"></div>
+                </fieldset>
 
-        <!-- 5. Quantidade (input number min/max/value) & 9. Horário (input time obrigatório) -->
-        <div class="grade-dupla">
-            <div class="campo">
-                <label for="quantidade">Quantidade de vagas <span class="obrigatorio">*</span></label>
-                <input type="number" id="quantidade" name="quantidade" min="1" max="5" value="1">
-            </div>
+                <div class="campo">
+                    <label for="barbeiro">Profissional responsável</label>
+                    <select id="barbeiro" name="barbeiro">
+                        <option value="">Qualquer profissional disponível</option>
+                    </select>
+                    <small class="ajuda">Ao escolher um profissional da equipe, a categoria correspondente é selecionada automaticamente.</small>
+                </div>
 
-            <div class="campo">
-                <label for="horario">Horário desejado <span class="obrigatorio">*</span></label>
-                <input type="time" id="horario" name="horario">
-            </div>
-        </div>
+                <!-- 6. Adicionais / Cuidados extras (checkbox; >= 5 opções com data-preco) -->
+                <fieldset class="grupo-opcao" id="grupo-adicionais">
+                    <legend>Cuidados extras (opcionais)</legend>
+                    <div class="opcoes" id="adicionais"></div>
+                </fieldset>
 
-        <!-- 6. Adicionais / Cuidados extras (checkbox; >= 5 opções com data-preco) -->
-        <fieldset class="campo grupo" id="grupo-adicionais">
-            <legend>Cuidados extras (opcionais)</legend>
-            <div class="opcoes-cards grade-adicionais">
-                <label class="opcao-card opcao-compacta">
-                    <input type="checkbox" name="adicional" value="Sobrancelha na Navalha" data-preco="15.00">
-                    <span class="opcao-conteudo">
-                        <span class="opcao-titulo">Sobrancelha na Navalha</span>
-                        <span class="opcao-preco">+ R$ 15,00</span>
-                    </span>
-                </label>
+                <!-- 5. Quantidade (input number 1..5) & 7. Prioridade (range 0..5 com valor ao vivo) -->
+                <div class="dupla">
+                    <div class="campo">
+                        <label for="quantidade">Quantidade de vagas *</label>
+                        <input type="number" id="quantidade" name="quantidade" min="1" max="5" value="1" required>
+                    </div>
 
-                <label class="opcao-card opcao-compacta">
-                    <input type="checkbox" name="adicional" value="Hidratação Capilar" data-preco="25.00">
-                    <span class="opcao-conteudo">
-                        <span class="opcao-titulo">Hidratação Capilar</span>
-                        <span class="opcao-preco">+ R$ 25,00</span>
-                    </span>
-                </label>
+                    <div class="campo">
+                        <label for="prioridade">Nível de prioridade</label>
+                        <div class="range">
+                            <input type="range" id="prioridade" name="prioridade" min="0" max="5" value="0">
+                            <output for="prioridade" id="valor-prioridade">0/5</output>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
 
-                <label class="opcao-card opcao-compacta">
-                    <input type="checkbox" name="adicional" value="Limpeza de Pele Express" data-preco="30.00">
-                    <span class="opcao-conteudo">
-                        <span class="opcao-titulo">Limpeza de Pele Express</span>
-                        <span class="opcao-preco">+ R$ 30,00</span>
-                    </span>
-                </label>
+            <fieldset class="secao-form">
+                <legend>Horário e local</legend>
+                <!-- 8. Modalidade de atendimento (radio obrigatório) -->
+                <fieldset class="grupo-opcao" id="grupo-modalidade">
+                    <legend>Modalidade *</legend>
+                    <div class="inline">
+                        <label class="opcao">
+                            <input type="radio" name="modalidade" value="BARBEARIA" required>
+                            <span>Na barbearia</span>
+                        </label>
+                        <label class="opcao">
+                            <input type="radio" name="modalidade" value="DOMICILIO" required>
+                            <span>Em domicílio</span>
+                        </label>
+                    </div>
+                </fieldset>
 
-                <label class="opcao-card opcao-compacta">
-                    <input type="checkbox" name="adicional" value="Pigmentação de Barba" data-preco="20.00">
-                    <span class="opcao-conteudo">
-                        <span class="opcao-titulo">Pigmentação de Barba</span>
-                        <span class="opcao-preco">+ R$ 20,00</span>
-                    </span>
-                </label>
+                <!-- 9. Data e horário desejado (input time obrigatório dentro do expediente) -->
+                <div class="dupla">
+                    <div class="campo">
+                        <label for="data">Data *</label>
+                        <input type="date" id="data" name="data" required>
+                    </div>
 
-                <label class="opcao-card opcao-compacta">
-                    <input type="checkbox" name="adicional" value="Massagem Facial" data-preco="18.00">
-                    <span class="opcao-conteudo">
-                        <span class="opcao-titulo">Massagem Facial</span>
-                        <span class="opcao-preco">+ R$ 18,00</span>
-                    </span>
-                </label>
+                    <div class="campo">
+                        <label for="horario">Horário *</label>
+                        <input type="time" id="horario" name="horario" min="09:00" max="20:59" required>
+                    </div>
+                </div>
 
-                <label class="opcao-card opcao-compacta">
-                    <input type="checkbox" name="adicional" value="Café Espresso" data-preco="0.00">
-                    <span class="opcao-conteudo">
-                        <span class="opcao-titulo">Café Espresso</span>
-                        <span class="opcao-preco">Cortesia</span>
-                    </span>
-                </label>
-            </div>
-        </fieldset>
+                <!-- 10. Observações (textarea opcional) -->
+                <div class="campo">
+                    <label for="observacoes">Observações</label>
+                    <textarea id="observacoes" name="observacoes" maxlength="500" placeholder="Preferências de corte ou endereço para atendimento em domicílio"></textarea>
+                </div>
 
-        <!-- 7. Range (valor exibido ao vivo) -->
-        <div class="campo campo-range">
-            <div class="range-cabecalho">
-                <label for="prioridade">Nível de prioridade / pontualidade</label>
-                <span class="range-badge">Nível <strong id="valor-prioridade">0</strong>/5</span>
-            </div>
-            <input type="range" id="prioridade" name="prioridade" min="0" max="5" value="0">
-            <div class="range-escala" aria-hidden="true">
-                <span>0 — Flexível</span>
-                <span>3 — Padrão</span>
-                <span>5 — Urgente</span>
-            </div>
-        </div>
+                <p class="ajuda" id="fim-previsto" aria-live="polite"></p>
+            </fieldset>
 
-        <!-- 8. Modalidade de atendimento (radio obrigatório) -->
-        <fieldset class="campo grupo" id="grupo-modalidade">
-            <legend>Local do atendimento <span class="obrigatorio">*</span></legend>
-            <div class="opcoes-cards opcoes-duas">
-                <label class="opcao-card">
-                    <input type="radio" name="modalidade" value="Na Barbearia">
-                    <span class="opcao-conteudo">
-                        <span class="opcao-titulo">Na Barbearia</span>
-                        <span class="opcao-detalhe">Atendimento na cadeira</span>
-                    </span>
-                </label>
-
-                <label class="opcao-card">
-                    <input type="radio" name="modalidade" value="Em Domicílio">
-                    <span class="opcao-conteudo">
-                        <span class="opcao-titulo">Em Domicílio</span>
-                        <span class="opcao-detalhe">Barbeiro vai até você</span>
-                    </span>
-                </label>
-            </div>
-        </fieldset>
-
-        <!-- 10. Observações (textarea opcional) -->
-        <div class="campo">
-            <label for="observacoes">Observações do estilo</label>
-            <textarea id="observacoes" name="observacoes" rows="3" placeholder="Ex.: Deixar o topo mais cheio, usar tesoura na lateral, alergia a pós-barba..."></textarea>
-        </div>
-
-        <!-- Prévia do valor calculado em tempo real enquanto o formulário é preenchido. -->
-<div class="previa-valor" aria-live="polite">
-    <div>
-        <span class="previa-rotulo">Valor estimado da reserva</span>
-        <small class="previa-dica">Atualizado conforme você seleciona as opções</small>
-    </div>
+            <!-- Prévia do valor calculado em tempo real (componente preservado e adaptado ao visual V3). -->
+<div class="preco" aria-live="polite">
+    <span>Valor estimado</span>
     <strong id="valor-tempo-real">R$ 0,00</strong>
 </div>
 
-        <!-- Mensagens de validação geradas via DOM (RF03) -->
-        <div id="mensagens" aria-live="polite"></div>
+            <!-- Mensagens de validação geradas via DOM (RF03) -->
+            <div id="mensagens" class="erro" hidden role="alert"></div>
 
-        <div class="botoes-formulario">
-            <button type="submit" id="btn-adicionar" class="botao botao-principal">Confirmar Agendamento</button>
-            <button type="button" id="btn-limpar" class="botao botao-secundario">Limpar</button>
-            <button type="button" id="btn-cancelar-edicao" class="botao botao-fantasma oculto">Cancelar Edição</button>
+            <div class="botoes">
+                <button type="submit" id="btn-adicionar" class="botao primario">Registrar agendamento</button>
+                <button type="button" id="btn-limpar" class="botao">Limpar</button>
+                <button type="button" id="btn-cancelar-edicao" class="botao" hidden>Cancelar edição</button>
+            </div>
+        </form>
+    </section>
+</div>
+        <!-- Página SPA Clientes: cadastro, busca, edição, histórico inline e exclusão com integridade. -->
+<div class="pagina" data-pagina="clientes" hidden>
+    <section class="painel" aria-labelledby="titulo-clientes">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-clientes">Cadastro de clientes</h2>
+            </div>
         </div>
 
-        <p class="nota-campos"><span class="obrigatorio">*</span> Campos obrigatórios</p>
-    </form>
-</section>
-        <!-- Painel de agendamentos: resumo de KPIs, busca, filtro, ordenação e lista de cartões no DOM. -->
-<section id="painel-agenda" class="painel painel-agenda" aria-labelledby="titulo-agenda">
-    <div class="painel-cabecalho agenda-topo">
-        <div>
-            <p class="etiqueta">FILA DO DIA</p>
-            <h2 id="titulo-agenda">Agendamentos</h2>
+        <form class="cadastro" id="form-cliente" novalidate>
+            <input id="cliente-id" type="hidden">
+            <div class="campo">
+                <label for="cliente-nome">Nome *</label>
+                <input id="cliente-nome" maxlength="100" placeholder="Nome completo" required type="text">
+            </div>
+            <div class="campo campo-compacto">
+                <label for="cliente-telefone">Telefone</label>
+                <input id="cliente-telefone" maxlength="24" placeholder="(85) 99999-0000" type="tel">
+            </div>
+            <div class="campo">
+                <label for="cliente-email">E-mail</label>
+                <input id="cliente-email" maxlength="120" placeholder="cliente@exemplo.com" type="email">
+            </div>
+            <div class="campo">
+                <label for="cliente-observacoes">Observações</label>
+                <input id="cliente-observacoes" maxlength="200" placeholder="Preferências de atendimento" type="text">
+            </div>
+            <button class="botao primario" id="btn-salvar-cliente" type="submit">Salvar cliente</button>
+            <button class="botao" id="btn-limpar-cliente" type="reset">Limpar</button>
+        </form>
+
+        <div class="erro" hidden id="mensagens-cliente" role="alert"></div>
+
+        <div class="agenda-corpo">
+            <div class="barra-busca">
+                <div class="campo">
+                    <label for="busca-cadastro">Buscar cliente</label>
+                    <input id="busca-cadastro" placeholder="Nome, telefone ou e-mail" type="search">
+                </div>
+            </div>
+            <div class="lista-simples" id="lista-clientes"></div>
         </div>
-        <p id="contador" class="contador-pill" aria-live="polite" aria-atomic="true">Nenhum agendamento registrado</p>
-    </div>
-
-    <!-- Recurso Nível 2: Painel de Resumo -->
-    <div id="painel-resumo" class="painel-resumo" aria-label="Resumo financeiro e operacional">
-        <article class="kpi-card">
-            <span class="kpi-rotulo">Reservas</span>
-            <strong id="resumo-qtd" class="kpi-valor">0</strong>
-        </article>
-        <article class="kpi-card">
-            <span class="kpi-rotulo">Atendidos</span>
-            <strong id="resumo-concluidos" class="kpi-valor">0</strong>
-        </article>
-        <article class="kpi-card">
-            <span class="kpi-rotulo">Ticket Médio</span>
-            <strong id="ticket-medio" class="kpi-valor">R$ 0,00</strong>
-        </article>
-        <article class="kpi-card kpi-destaque">
-            <span class="kpi-rotulo">Total Geral</span>
-            <strong id="total-geral" class="kpi-valor">R$ 0,00</strong>
-        </article>
-    </div>
-
-    <!-- Recursos Nível 2: Busca por nome, Filtro por categoria e Ordenação -->
-    <div id="controles-lista" class="controles-lista">
-        <div class="controle-item controle-busca">
-            <label for="busca-cliente">Buscar cliente</label>
-            <input type="search" id="busca-cliente" name="busca-cliente" placeholder="Digite o nome do cliente...">
-        </div>
-
-        <div class="controle-item">
-            <label for="filtro-modalidade">Filtrar local</label>
-            <select id="filtro-modalidade" name="filtro-modalidade">
-                <option value="todos">Todos os locais</option>
-                <option value="Na Barbearia">Na Barbearia</option>
-                <option value="Em Domicílio">Em Domicílio</option>
-            </select>
+    </section>
+</div>
+        <!-- Página SPA Serviços: gestão do catálogo de serviços principais e cuidados extras. -->
+<div class="pagina" data-pagina="servicos" hidden>
+    <section class="painel" aria-labelledby="titulo-servicos">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-servicos">Catálogo de serviços</h2>
+            </div>
         </div>
 
-        <div class="controle-item">
-            <label for="ordenar-lista">Ordenar por</label>
-            <select id="ordenar-lista" name="ordenar-lista">
-                <option value="recente">Ordem de registro</option>
-                <option value="horario">Horário</option>
-                <option value="valor-desc">Maior valor</option>
-                <option value="nome">Nome (A-Z)</option>
-            </select>
-        </div>
-    </div>
+        <form class="cadastro" id="form-servico" novalidate>
+            <input id="servico-id" type="hidden">
+            <div class="campo">
+                <label for="servico-nome">Nome do serviço *</label>
+                <input id="servico-nome" maxlength="100" placeholder="Ex.: Corte Social" required type="text">
+            </div>
+            <div class="campo campo-compacto">
+                <label for="servico-categoria">Categoria *</label>
+                <select id="servico-categoria" required>
+                    <option value="Corte">Corte</option>
+                    <option value="Barba">Barba</option>
+                    <option value="Combo">Combo</option>
+                    <option value="Química">Química</option>
+                    <option value="Pacote">Pacote</option>
+                    <option value="Outro">Outro</option>
+                </select>
+            </div>
+            <div class="campo campo-compacto">
+                <label for="servico-preco">Preço (R$) *</label>
+                <input id="servico-preco" min="0" placeholder="45,00" required step="0.01" type="number">
+            </div>
+            <div class="campo campo-compacto">
+                <label for="servico-duracao">Duração (min) *</label>
+                <input id="servico-duracao" max="480" min="5" placeholder="30" required step="5" type="number">
+            </div>
+            <button class="botao primario" id="btn-salvar-servico" type="submit">Salvar serviço</button>
+            <button class="botao" id="btn-limpar-servico" type="reset">Limpar</button>
+        </form>
 
-    <!-- Lista onde os cartões (<article class="card-reserva">) serão inseridos via DOM -->
-    <div id="lista-reservas" class="lista-reservas" aria-live="polite">
-        <p class="lista-vazia">Nenhum agendamento registrado por enquanto. Use o formulário ao lado para adicionar o primeiro.</p>
-    </div>
-</section>
+        <div class="erro" hidden id="mensagens-servico" role="alert"></div>
+
+        <div class="agenda-corpo">
+            <div class="barra-busca">
+                <div class="campo">
+                    <label for="busca-servico">Buscar serviço</label>
+                    <input id="busca-servico" placeholder="Nome ou categoria" type="search">
+                </div>
+                <div class="campo campo-compacto">
+                    <label for="filtro-servico-ativo">Situação</label>
+                    <select id="filtro-servico-ativo">
+                        <option value="todos">Todos</option>
+                        <option value="ativos">Ativos</option>
+                        <option value="inativos">Inativos</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="tabela-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Serviço</th>
+                            <th scope="col">Categoria</th>
+                            <th scope="col">Duração</th>
+                            <th scope="col">Preço base</th>
+                            <th scope="col">Situação</th>
+                            <th scope="col">Concluídos</th>
+                            <th scope="col">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-servicos"></tbody>
+                </table>
+            </div>
+
+            <h2 class="sec-titulo" id="titulo-adicionais">Cuidados extras (adicionais)</h2>
+
+            <form class="cadastro" id="form-adicional" novalidate>
+                <input id="adicional-id" type="hidden">
+                <div class="campo">
+                    <label for="adicional-nome">Nome do adicional *</label>
+                    <input id="adicional-nome" maxlength="100" placeholder="Ex.: Sobrancelha na Navalha" required type="text">
+                </div>
+                <div class="campo campo-compacto">
+                    <label for="adicional-preco">Preço (R$) *</label>
+                    <input id="adicional-preco" min="0" placeholder="15,00" required step="0.01" type="number">
+                </div>
+                <div class="campo campo-compacto">
+                    <label for="adicional-duracao">Duração (min) *</label>
+                    <input id="adicional-duracao" max="180" min="0" placeholder="10" required step="5" type="number">
+                </div>
+                <button class="botao primario" id="btn-salvar-adicional" type="submit">Salvar adicional</button>
+                <button class="botao" id="btn-limpar-adicional" type="reset">Limpar</button>
+            </form>
+
+            <div class="erro" hidden id="mensagens-adicional" role="alert"></div>
+
+            <div class="lista-simples" id="lista-extras"></div>
+        </div>
+    </section>
+</div>
+        <!-- Página SPA Equipe: cadastro, especialidade, categoria, disponibilidade, ativação e atendimentos. -->
+<div class="pagina" data-pagina="equipe" hidden>
+    <section class="painel" aria-labelledby="titulo-equipe">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-equipe">Profissionais da barbearia</h2>
+            </div>
+        </div>
+
+        <form class="cadastro" id="form-equipe" novalidate>
+            <input id="equipe-id" type="hidden">
+            <div class="campo">
+                <label for="equipe-nome">Nome *</label>
+                <input id="equipe-nome" maxlength="100" placeholder="Nome do profissional" required type="text">
+            </div>
+            <div class="campo">
+                <label for="equipe-especialidade">Especialidade</label>
+                <input id="equipe-especialidade" maxlength="100" placeholder="Ex.: Degradê e barba clássica" type="text">
+            </div>
+            <div class="campo campo-compacto">
+                <label for="equipe-categoria">Categoria *</label>
+                <select id="equipe-categoria" required>
+                    <option value="JUNIOR">Júnior</option>
+                    <option value="SENIOR">Sênior</option>
+                    <option value="MASTER">Master</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label for="equipe-disponibilidade">Disponibilidade</label>
+                <input id="equipe-disponibilidade" maxlength="100" placeholder="Ex.: Seg a Sáb · 09h às 21h" type="text">
+            </div>
+            <button class="botao primario" id="btn-salvar-equipe" type="submit">Salvar profissional</button>
+            <button class="botao" id="btn-limpar-equipe" type="reset">Limpar</button>
+        </form>
+
+        <div class="erro" hidden id="mensagens-equipe" role="alert"></div>
+
+        <div class="agenda-corpo">
+            <div class="lista-simples" id="lista-equipe"></div>
+        </div>
+    </section>
+</div>
+        <!-- Página SPA Financeiro: controle demonstrativo de recebimentos, período, ticket médio e CSV. -->
+<div class="pagina" data-pagina="financeiro" hidden>
+    <dl aria-label="Resumo financeiro do período" class="metricas">
+        <div class="metrica">
+            <dt>Previsto (agendados)</dt>
+            <dd id="fin-previsto">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Recebido</dt>
+            <dd id="fin-recebido">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Pendente (atendidos)</dt>
+            <dd id="fin-pendente">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Ticket médio</dt>
+            <dd id="fin-ticket-medio">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Pagamentos</dt>
+            <dd id="fin-qtd">0</dd>
+        </div>
+    </dl>
+
+    <section class="painel" aria-labelledby="titulo-financeiro">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-financeiro">Controle de recebimentos</h2>
+            </div>
+            <button class="botao" id="btn-exportar-financeiro" type="button">Exportar relatório CSV</button>
+        </div>
+
+        <div class="agenda-corpo">
+            <div class="filtros-financeiro">
+                <div class="campo">
+                    <label for="fin-data-inicio">Data inicial</label>
+                    <input id="fin-data-inicio" type="date">
+                </div>
+                <div class="campo">
+                    <label for="fin-data-fim">Data final</label>
+                    <input id="fin-data-fim" type="date">
+                </div>
+                <div class="campo">
+                    <label for="fin-forma">Forma de pagamento</label>
+                    <select id="fin-forma">
+                        <option value="">Todas</option>
+                        <option value="PIX">Pix</option>
+                        <option value="DINHEIRO">Dinheiro</option>
+                        <option value="CARTAO_CREDITO">Cartão de crédito</option>
+                        <option value="CARTAO_DEBITO">Cartão de débito</option>
+                        <option value="PENDENTE">Somente pendentes</option>
+                    </select>
+                </div>
+                <button class="botao" id="btn-limpar-fin" type="button">Limpar período</button>
+            </div>
+
+            <div class="lista-simples" id="lista-financeiro"></div>
+
+            <p class="aviso-local aviso-rodape-secao">
+                Controle demonstrativo. Não realiza cobranças reais, não emite notas fiscais e não integra gateways de pagamento.
+            </p>
+        </div>
+    </section>
+</div>
     </main>
 
     <footer class="rodape">
-        <p>Ferro &amp; Navalha Barbearia Clássica — Sistema fictício para Programação Web I (IFCE Maracanaú)</p>
+        <span>Ferro &amp; Navalha · Sistema de gestão de barbearia</span>
+        <span>IFCE Campus Maracanaú · Programação Web I · 2026.2</span>
     </footer>
 
-    <!-- Recurso Nível 3: Modal de confirmação própria antes de remover um agendamento. -->
-<div id="modal-confirmacao" class="modal-backdrop oculto" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
-    <div class="modal-caixa">
-        <p class="etiqueta">CONFIRMAÇÃO</p>
-        <h3 id="modal-titulo">Cancelar agendamento?</h3>
-        <p id="modal-descricao" class="modal-descricao">Tem certeza que deseja remover este agendamento da fila? Esta ação não poderá ser desfeita.</p>
-        <div class="modal-acoes">
-            <button type="button" id="btn-cancelar-remocao" class="botao botao-secundario">Manter na fila</button>
-            <button type="button" id="btn-confirmar-remocao" class="botao botao-perigo">Sim, remover</button>
-        </div>
+    <!-- Modal própria de confirmação (recurso Nível 3 do Ariel refatorado para <dialog> nativo acessível). -->
+<dialog id="modal-confirmacao" aria-labelledby="titulo-modal">
+    <h2 id="titulo-modal">Confirmar ação</h2>
+    <p id="texto-modal"></p>
+    <div class="botoes">
+        <button type="button" id="btn-cancelar-remocao" class="botao" autofocus>Cancelar</button>
+        <button type="button" id="btn-confirmar-remocao" class="botao perigo">Confirmar</button>
     </div>
-</div>
+</dialog>
 </body>
 </html>

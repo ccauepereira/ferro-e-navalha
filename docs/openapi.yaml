@@ -1,0 +1,977 @@
+openapi: 3.1.0
+info:
+  title: Ferro & Navalha — API REST de Gestão de Barbearia
+  version: 1.0.0
+  description: >
+    Especificação definitiva do contrato de comunicação entre o front-end SPA
+    (src/js/api.js -> AdaptadorApiHttp) e o futuro backend em Java 21, Spring Boot e MySQL.
+    Todos os valores monetários trafegam em centavos inteiros. O backend é autoridade
+    definitiva para identificação, cálculo de preços, durações, expediente (09:00–21:00),
+    disponibilidade/conflitos de horário, pagamentos e integridade referencial.
+  contact:
+    name: Equipe Ferro & Navalha (IFCE Campus Maracanaú)
+
+servers:
+  - url: http://localhost:8080/api
+    description: Ambiente local de desenvolvimento (Spring Boot)
+  - url: /api
+    description: Origem relativa em produção
+
+tags:
+  - name: Agendamentos
+    description: Gestão do ciclo de vida dos atendimentos
+  - name: Clientes
+    description: Cadastro e consulta de clientes
+  - name: Servicos
+    description: Catálogo de serviços principais
+  - name: Adicionais
+    description: Catálogo de cuidados extras (extensão do catálogo)
+  - name: Profissionais
+    description: Equipe de barbeiros e disponibilidade
+  - name: Pagamentos
+    description: Registro e estorno controlado de pagamentos demonstrativos
+  - name: Financeiro
+    description: Indicadores consolidados do período
+
+paths:
+  /agendamentos:
+    get:
+      tags: [Agendamentos]
+      summary: Listar agendamentos com filtros opcionais
+      parameters:
+        - name: data
+          in: query
+          schema:
+            type: string
+            format: date
+            example: "2026-12-10"
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/StatusAgendamento"
+        - name: modalidade
+          in: query
+          schema:
+            $ref: "#/components/schemas/ModalidadeAtendimento"
+        - name: profissionalId
+          in: query
+          schema:
+            type: string
+        - name: busca
+          in: query
+          description: Busca textual em nome do cliente ou serviço
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lista de agendamentos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgendamentoResponse"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
+
+    post:
+      tags: [Agendamentos]
+      summary: Criar novo agendamento
+      description: >
+        O backend recalcula valorCentavos e duracaoMinutos a partir do catálogo oficial,
+        valida expediente (09:00–21:00), consistência de profissional/categoria e ausência
+        de conflitos de horário, retornando o agendamento persistido com status AGENDADO.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgendamentoRequest"
+            examples:
+              valido:
+                summary: Agendamento válido com adicional
+                value:
+                  clienteId: "cli-001"
+                  clienteNome: "Lucas Andrade"
+                  telefone: "(85) 99888-9999"
+                  servicoId: "COMBO"
+                  categoriaProfissional: "SENIOR"
+                  profissionalId: "pro-001"
+                  adicionaisIds: ["SOBRANCELHA"]
+                  quantidade: 1
+                  prioridade: 4
+                  modalidade: "BARBEARIA"
+                  data: "2026-12-10"
+                  horario: "10:00"
+                  observacoes: "Acabamento com navalha"
+              invalidoForaExpediente:
+                summary: Inválido — término ultrapassa 21:00
+                value:
+                  clienteNome: "Lucas Andrade"
+                  servicoId: "COMBO"
+                  categoriaProfissional: "JUNIOR"
+                  adicionaisIds: []
+                  quantidade: 1
+                  prioridade: 0
+                  modalidade: "BARBEARIA"
+                  data: "2026-12-10"
+                  horario: "20:30"
+      responses:
+        "201":
+          description: Agendamento criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgendamentoResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          $ref: "#/components/responses/Conflito"
+
+  /agendamentos/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdRecurso"
+    get:
+      tags: [Agendamentos]
+      summary: Buscar agendamento por ID
+      responses:
+        "200":
+          description: Agendamento encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgendamentoResponse"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+
+    put:
+      tags: [Agendamentos]
+      summary: Atualizar agendamento existente
+      description: Bloqueado com 409 INTEGRIDADE se existir pagamento ativo vinculado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgendamentoRequest"
+      responses:
+        "200":
+          description: Agendamento atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgendamentoResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          $ref: "#/components/responses/Conflito"
+
+    delete:
+      tags: [Agendamentos]
+      summary: Excluir agendamento
+      description: Bloqueado com 409 INTEGRIDADE se existir pagamento ativo vinculado.
+      responses:
+        "204":
+          description: Agendamento excluído
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          $ref: "#/components/responses/Conflito"
+
+  /agendamentos/{id}/status:
+    parameters:
+      - $ref: "#/components/parameters/IdRecurso"
+    patch:
+      tags: [Agendamentos]
+      summary: Alterar situação do agendamento
+      description: >
+        Reabrir ou cancelar agendamento já pago retorna 409 INTEGRIDADE.
+        Reativar para AGENDADO revalida conflito de horário e expediente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AtualizarStatusRequest"
+      responses:
+        "200":
+          description: Situação atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgendamentoResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          $ref: "#/components/responses/Conflito"
+
+  /clientes:
+    get:
+      tags: [Clientes]
+      summary: Listar clientes
+      parameters:
+        - name: busca
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lista de clientes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClienteResponse"
+    post:
+      tags: [Clientes]
+      summary: Cadastrar cliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteRequest"
+      responses:
+        "201":
+          description: Cliente cadastrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClienteResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+
+  /clientes/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdRecurso"
+    put:
+      tags: [Clientes]
+      summary: Atualizar cliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteRequest"
+      responses:
+        "200":
+          description: Cliente atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClienteResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+    delete:
+      tags: [Clientes]
+      summary: Excluir cliente sem vínculos
+      description: Retorna 409 INTEGRIDADE quando existem agendamentos vinculados ao cliente.
+      responses:
+        "204":
+          description: Cliente excluído
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          $ref: "#/components/responses/Conflito"
+
+  /servicos:
+    get:
+      tags: [Servicos]
+      summary: Listar catálogo de serviços
+      parameters:
+        - name: ativo
+          in: query
+          schema:
+            type: boolean
+        - name: busca
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lista de serviços
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServicoResponse"
+    post:
+      tags: [Servicos]
+      summary: Cadastrar serviço
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServicoCreateRequest"
+      responses:
+        "201":
+          description: Serviço criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServicoResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+
+  /servicos/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdRecurso"
+    put:
+      tags: [Servicos]
+      summary: Atualizar serviço (incluindo ativação/desativação)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServicoUpdateRequest"
+      responses:
+        "200":
+          description: Serviço atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServicoResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+
+  /adicionais:
+    get:
+      tags: [Adicionais]
+      summary: Listar cuidados extras (adicionais)
+      parameters:
+        - name: ativo
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Lista de adicionais
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdicionalResponse"
+    post:
+      tags: [Adicionais]
+      summary: Cadastrar adicional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdicionalCreateRequest"
+      responses:
+        "201":
+          description: Adicional criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdicionalResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+
+  /adicionais/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdRecurso"
+    put:
+      tags: [Adicionais]
+      summary: Atualizar adicional (incluindo ativação/desativação)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdicionalUpdateRequest"
+      responses:
+        "200":
+          description: Adicional atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdicionalResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+
+  /profissionais:
+    get:
+      tags: [Profissionais]
+      summary: Listar profissionais da equipe
+      parameters:
+        - name: ativo
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Lista de profissionais
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProfissionalResponse"
+    post:
+      tags: [Profissionais]
+      summary: Cadastrar profissional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfissionalCreateRequest"
+      responses:
+        "201":
+          description: Profissional criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfissionalResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+
+  /profissionais/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdRecurso"
+    put:
+      tags: [Profissionais]
+      summary: Atualizar profissional (inclui ativação/desativação)
+      description: Bloqueia mudança de categoria com 409 INTEGRIDADE se houver agendamentos AGENDADO vinculados.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfissionalUpdateRequest"
+      responses:
+        "200":
+          description: Profissional atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfissionalResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          $ref: "#/components/responses/Conflito"
+    delete:
+      tags: [Profissionais]
+      summary: Excluir profissional sem vínculos
+      description: Retorna 409 INTEGRIDADE quando há agendamentos vinculados.
+      responses:
+        "204":
+          description: Profissional excluído
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          $ref: "#/components/responses/Conflito"
+
+  /pagamentos:
+    get:
+      tags: [Pagamentos]
+      summary: Listar registros de pagamento
+      parameters:
+        - name: formaPagamento
+          in: query
+          schema:
+            $ref: "#/components/schemas/FormaPagamento"
+      responses:
+        "200":
+          description: Lista de pagamentos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PagamentoResponse"
+    post:
+      tags: [Pagamentos]
+      summary: Registrar pagamento de atendimento concluído
+      description: >
+        O cliente envia apenas agendamentoId e formaPagamento. O valorCentavos é obtido
+        autoritativamente pelo backend a partir do agendamento ATENDIDO no banco de dados.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PagamentoRequest"
+      responses:
+        "201":
+          description: Pagamento registrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagamentoResponse"
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          $ref: "#/components/responses/Conflito"
+
+  /pagamentos/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdRecurso"
+    delete:
+      tags: [Pagamentos]
+      summary: Remover (estornar) registro de pagamento
+      responses:
+        "204":
+          description: Registro removido
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+
+  /financeiro/resumo:
+    get:
+      tags: [Financeiro]
+      summary: Consultar indicadores financeiros consolidados do período
+      parameters:
+        - name: dataInicio
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: dataFim
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Resumo financeiro em centavos inteiros
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumoFinanceiroResponse"
+
+components:
+  parameters:
+    IdRecurso:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+
+  responses:
+    ErroValidacao:
+      description: Erro de validação de entrada
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErroResponse"
+    NaoEncontrado:
+      description: Recurso não encontrado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErroResponse"
+    Conflito:
+      description: Violação de regra de negócio, conflito de horário ou integridade referencial
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErroResponse"
+    ErroInterno:
+      description: Erro interno do servidor
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErroResponse"
+
+  schemas:
+    CategoriaProfissional:
+      type: string
+      enum: [JUNIOR, SENIOR, MASTER]
+    ModalidadeAtendimento:
+      type: string
+      enum: [BARBEARIA, DOMICILIO]
+    StatusAgendamento:
+      type: string
+      enum: [AGENDADO, ATENDIDO, CANCELADO]
+    FormaPagamento:
+      type: string
+      enum: [PIX, DINHEIRO, CARTAO_CREDITO, CARTAO_DEBITO]
+    CategoriaServico:
+      type: string
+      enum: [Corte, Barba, Combo, Química, Pacote, Outro]
+
+    AgendamentoRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - clienteNome
+        - servicoId
+        - categoriaProfissional
+        - quantidade
+        - prioridade
+        - modalidade
+        - data
+        - horario
+      properties:
+        clienteId:
+          type: ["string", "null"]
+        clienteNome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        telefone:
+          type: string
+          maxLength: 24
+        servicoId:
+          type: string
+          minLength: 1
+        categoriaProfissional:
+          $ref: "#/components/schemas/CategoriaProfissional"
+        profissionalId:
+          type: ["string", "null"]
+        adicionaisIds:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+        quantidade:
+          type: integer
+          minimum: 1
+          maximum: 5
+        prioridade:
+          type: integer
+          minimum: 0
+          maximum: 5
+        modalidade:
+          $ref: "#/components/schemas/ModalidadeAtendimento"
+        data:
+          type: string
+          format: date
+        horario:
+          type: string
+          pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+        observacoes:
+          type: string
+          maxLength: 500
+
+    AgendamentoResponse:
+      type: object
+      required:
+        - id
+        - clienteNome
+        - servicoId
+        - servicoNome
+        - categoriaProfissional
+        - adicionaisIds
+        - adicionaisNomes
+        - quantidade
+        - prioridade
+        - modalidade
+        - data
+        - horario
+        - duracaoMinutos
+        - valorCentavos
+        - status
+        - criadoEm
+        - atualizadoEm
+      properties:
+        id:
+          type: string
+        clienteId:
+          type: ["string", "null"]
+        clienteNome:
+          type: string
+        telefone:
+          type: string
+        servicoId:
+          type: string
+        servicoNome:
+          type: string
+        categoriaProfissional:
+          $ref: "#/components/schemas/CategoriaProfissional"
+        profissionalId:
+          type: ["string", "null"]
+        profissionalNome:
+          type: ["string", "null"]
+        adicionaisIds:
+          type: array
+          items:
+            type: string
+        adicionaisNomes:
+          type: array
+          items:
+            type: string
+        quantidade:
+          type: integer
+        prioridade:
+          type: integer
+        modalidade:
+          $ref: "#/components/schemas/ModalidadeAtendimento"
+        data:
+          type: string
+          format: date
+        horario:
+          type: string
+        observacoes:
+          type: string
+        duracaoMinutos:
+          type: integer
+          minimum: 1
+        valorCentavos:
+          type: integer
+          minimum: 0
+        status:
+          $ref: "#/components/schemas/StatusAgendamento"
+        criadoEm:
+          type: integer
+          format: int64
+        atualizadoEm:
+          type: integer
+          format: int64
+
+    AtualizarStatusRequest:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          $ref: "#/components/schemas/StatusAgendamento"
+
+    ClienteRequest:
+      type: object
+      additionalProperties: false
+      required: [nome]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        telefone:
+          type: string
+          maxLength: 24
+        email:
+          type: string
+          maxLength: 120
+        observacoes:
+          type: string
+          maxLength: 200
+
+    ClienteResponse:
+      allOf:
+        - $ref: "#/components/schemas/ClienteRequest"
+        - type: object
+          required: [id, criadoEm]
+          properties:
+            id:
+              type: string
+            criadoEm:
+              type: integer
+              format: int64
+
+    ServicoCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [nome, categoria, precoCentavos, duracaoMinutos]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        categoria:
+          $ref: "#/components/schemas/CategoriaServico"
+        precoCentavos:
+          type: integer
+          minimum: 0
+        duracaoMinutos:
+          type: integer
+          minimum: 5
+          maximum: 480
+
+    ServicoUpdateRequest:
+      allOf:
+        - $ref: "#/components/schemas/ServicoCreateRequest"
+        - type: object
+          required: [ativo]
+          properties:
+            ativo:
+              type: boolean
+
+    ServicoResponse:
+      allOf:
+        - $ref: "#/components/schemas/ServicoUpdateRequest"
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+
+    AdicionalCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [nome, precoCentavos, duracaoMinutos]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        precoCentavos:
+          type: integer
+          minimum: 0
+        duracaoMinutos:
+          type: integer
+          minimum: 0
+          maximum: 180
+
+    AdicionalUpdateRequest:
+      allOf:
+        - $ref: "#/components/schemas/AdicionalCreateRequest"
+        - type: object
+          required: [ativo]
+          properties:
+            ativo:
+              type: boolean
+
+    AdicionalResponse:
+      allOf:
+        - $ref: "#/components/schemas/AdicionalUpdateRequest"
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+
+    ProfissionalCreateRequest:
+      type: object
+      additionalProperties: false
+      required: [nome, categoria]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        especialidade:
+          type: string
+          maxLength: 100
+        categoria:
+          $ref: "#/components/schemas/CategoriaProfissional"
+        disponibilidade:
+          type: string
+          maxLength: 100
+
+    ProfissionalUpdateRequest:
+      allOf:
+        - $ref: "#/components/schemas/ProfissionalCreateRequest"
+        - type: object
+          required: [ativo]
+          properties:
+            ativo:
+              type: boolean
+
+    ProfissionalResponse:
+      allOf:
+        - $ref: "#/components/schemas/ProfissionalUpdateRequest"
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+
+    PagamentoRequest:
+      type: object
+      additionalProperties: false
+      required: [agendamentoId, formaPagamento]
+      properties:
+        agendamentoId:
+          type: string
+          minLength: 1
+        formaPagamento:
+          $ref: "#/components/schemas/FormaPagamento"
+
+    PagamentoResponse:
+      type: object
+      required: [id, agendamentoId, formaPagamento, valorCentavos, registradoEm]
+      properties:
+        id:
+          type: string
+        agendamentoId:
+          type: string
+        formaPagamento:
+          $ref: "#/components/schemas/FormaPagamento"
+        valorCentavos:
+          type: integer
+          minimum: 0
+        registradoEm:
+          type: string
+          format: date-time
+
+    ResumoFinanceiroResponse:
+      type: object
+      required:
+        - previstoCentavos
+        - recebidoCentavos
+        - pendenteCentavos
+        - ticketMedioCentavos
+        - quantidadePagamentos
+      properties:
+        previstoCentavos:
+          type: integer
+          minimum: 0
+        recebidoCentavos:
+          type: integer
+          minimum: 0
+        pendenteCentavos:
+          type: integer
+          minimum: 0
+        ticketMedioCentavos:
+          type: integer
+          minimum: 0
+        quantidadePagamentos:
+          type: integer
+          minimum: 0
+
+    ErroDetalhe:
+      type: object
+      required: [mensagem]
+      properties:
+        campo:
+          type: ["string", "null"]
+        mensagem:
+          type: string
+
+    ErroResponse:
+      type: object
+      required: [codigo, mensagem]
+      properties:
+        codigo:
+          type: string
+          enum:
+            - VALIDACAO
+            - NAO_ENCONTRADO
+            - CONFLITO_HORARIO
+            - FORA_EXPEDIENTE
+            - INTEGRIDADE
+            - CONFLITO
+            - ERRO_INTERNO
+        mensagem:
+          type: string
+        detalhes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErroDetalhe"

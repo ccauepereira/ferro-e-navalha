@@ -1,0 +1,90 @@
+{
+  "executadoEm": "2026-12-09T21:30:58.437Z",
+  "resultados": [
+    {
+      "nome": "01. Navegação nas 7 rotas SPA, título dinâmico e rota inválida",
+      "status": "PASSOU",
+      "duracaoMs": 814
+    },
+    {
+      "nome": "02. Botões Voltar e Avançar do navegador",
+      "status": "PASSOU",
+      "duracaoMs": 259
+    },
+    {
+      "nome": "03. Validação de campos obrigatórios em Agendar",
+      "status": "PASSOU",
+      "duracaoMs": 164
+    },
+    {
+      "nome": "04. Clientes: cadastro, edição, busca e exclusão com modal próprio",
+      "status": "PASSOU",
+      "duracaoMs": 628
+    },
+    {
+      "nome": "05. Equipe: cadastro, edição, ativação/desativação e exclusão",
+      "status": "PASSOU",
+      "duracaoMs": 351
+    },
+    {
+      "nome": "06. Serviços e adicionais: catálogo inicial, CRUD e ativação/desativação",
+      "status": "PASSOU",
+      "duracaoMs": 450
+    },
+    {
+      "nome": "07. Preço em tempo real, duração e bloqueio fora do expediente",
+      "status": "PASSOU",
+      "duracaoMs": 605
+    },
+    {
+      "nome": "08. Prevenção de conflito de horário, grade disponível e edição",
+      "status": "PASSOU",
+      "duracaoMs": 1140
+    },
+    {
+      "nome": "09. Agenda: busca, filtros, ordenação e vínculos com Clientes/Equipe",
+      "status": "PASSOU",
+      "duracaoMs": 454
+    },
+    {
+      "nome": "10. Integridade referencial: bloqueio de exclusão com vínculos",
+      "status": "PASSOU",
+      "duracaoMs": 425
+    },
+    {
+      "nome": "11. Financeiro: pagamentos, estorno via modal, filtro de período e CSV",
+      "status": "PASSOU",
+      "duracaoMs": 891
+    },
+    {
+      "nome": "12. Cancelamento, exclusão via modal, tema escuro e persistência após reload",
+      "status": "PASSOU",
+      "duracaoMs": 1193
+    },
+    {
+      "nome": "13. Acessibilidade por teclado (pular conteúdo, navegação e Escape no modal)",
+      "status": "PASSOU",
+      "duracaoMs": 928
+    },
+    {
+      "nome": "14. Responsividade (zero overflow) e capturas nas 4 resoluções",
+      "status": "PASSOU",
+      "duracaoMs": 4409
+    },
+    {
+      "nome": "15. Tratamento gracioso de falha de armazenamento local",
+      "status": "PASSOU",
+      "duracaoMs": 1229
+    },
+    {
+      "nome": "16. Artefato autocontido (dist/autocontido.html) gerado de src/ opera sem erros",
+      "status": "PASSOU",
+      "duracaoMs": 845
+    },
+    {
+      "nome": "17. Zero erros no console e zero pageerrors",
+      "status": "PASSOU",
+      "duracaoMs": 1
+    }
+  ]
+}

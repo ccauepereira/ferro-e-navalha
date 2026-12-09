@@ -1,0 +1,65 @@
+<!-- Página SPA Financeiro: controle demonstrativo de recebimentos, período, ticket médio e CSV. -->
+<div class="pagina" data-pagina="financeiro" hidden>
+    <dl aria-label="Resumo financeiro do período" class="metricas">
+        <div class="metrica">
+            <dt>Previsto (agendados)</dt>
+            <dd id="fin-previsto">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Recebido</dt>
+            <dd id="fin-recebido">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Pendente (atendidos)</dt>
+            <dd id="fin-pendente">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Ticket médio</dt>
+            <dd id="fin-ticket-medio">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Pagamentos</dt>
+            <dd id="fin-qtd">0</dd>
+        </div>
+    </dl>
+
+    <section class="painel" aria-labelledby="titulo-financeiro">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-financeiro">Controle de recebimentos</h2>
+            </div>
+            <button class="botao" id="btn-exportar-financeiro" type="button">Exportar relatório CSV</button>
+        </div>
+
+        <div class="agenda-corpo">
+            <div class="filtros-financeiro">
+                <div class="campo">
+                    <label for="fin-data-inicio">Data inicial</label>
+                    <input id="fin-data-inicio" type="date">
+                </div>
+                <div class="campo">
+                    <label for="fin-data-fim">Data final</label>
+                    <input id="fin-data-fim" type="date">
+                </div>
+                <div class="campo">
+                    <label for="fin-forma">Forma de pagamento</label>
+                    <select id="fin-forma">
+                        <option value="">Todas</option>
+                        <option value="PIX">Pix</option>
+                        <option value="DINHEIRO">Dinheiro</option>
+                        <option value="CARTAO_CREDITO">Cartão de crédito</option>
+                        <option value="CARTAO_DEBITO">Cartão de débito</option>
+                        <option value="PENDENTE">Somente pendentes</option>
+                    </select>
+                </div>
+                <button class="botao" id="btn-limpar-fin" type="button">Limpar período</button>
+            </div>
+
+            <div class="lista-simples" id="lista-financeiro"></div>
+
+            <p class="aviso-local aviso-rodape-secao">
+                Controle demonstrativo. Não realiza cobranças reais, não emite notas fiscais e não integra gateways de pagamento.
+            </p>
+        </div>
+    </section>
+</div>

@@ -1,62 +1,95 @@
-<!-- Painel de agendamentos: resumo de KPIs, busca, filtro, ordenação e lista de cartões no DOM. -->
-<section id="painel-agenda" class="painel painel-agenda" aria-labelledby="titulo-agenda">
-    <div class="painel-cabecalho agenda-topo">
-        <div>
-            <p class="etiqueta">FILA DO DIA</p>
-            <h2 id="titulo-agenda">Agendamentos</h2>
-        </div>
-        <p id="contador" class="contador-pill" aria-live="polite" aria-atomic="true">Nenhum agendamento registrado</p>
-    </div>
-
-    <!-- Recurso Nível 2: Painel de Resumo -->
-    <div id="painel-resumo" class="painel-resumo" aria-label="Resumo financeiro e operacional">
-        <article class="kpi-card">
-            <span class="kpi-rotulo">Reservas</span>
-            <strong id="resumo-qtd" class="kpi-valor">0</strong>
-        </article>
-        <article class="kpi-card">
-            <span class="kpi-rotulo">Atendidos</span>
-            <strong id="resumo-concluidos" class="kpi-valor">0</strong>
-        </article>
-        <article class="kpi-card">
-            <span class="kpi-rotulo">Ticket Médio</span>
-            <strong id="ticket-medio" class="kpi-valor">R$ 0,00</strong>
-        </article>
-        <article class="kpi-card kpi-destaque">
-            <span class="kpi-rotulo">Total Geral</span>
-            <strong id="total-geral" class="kpi-valor">R$ 0,00</strong>
-        </article>
-    </div>
-
-    <!-- Recursos Nível 2: Busca por nome, Filtro por categoria e Ordenação -->
-    <div id="controles-lista" class="controles-lista">
-        <div class="controle-item controle-busca">
-            <label for="busca-cliente">Buscar cliente</label>
-            <input type="search" id="busca-cliente" name="busca-cliente" placeholder="Digite o nome do cliente...">
+<!-- Página SPA Agenda: evoluída do painel de pedidos do Ariel (busca, filtros, ordenação) para tabela V3 + grade de horários. -->
+<div class="pagina" data-pagina="agenda" hidden>
+    <section id="painel-agenda" class="painel" aria-labelledby="titulo-agenda">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-agenda">Agendamentos</h2>
+            </div>
+            <button type="button" id="btn-exportar" class="botao">Exportar CSV</button>
+            <a class="botao primario" href="#/agendar">+ Agendamento</a>
         </div>
 
-        <div class="controle-item">
-            <label for="filtro-modalidade">Filtrar local</label>
-            <select id="filtro-modalidade" name="filtro-modalidade">
-                <option value="todos">Todos os locais</option>
-                <option value="Na Barbearia">Na Barbearia</option>
-                <option value="Em Domicílio">Em Domicílio</option>
-            </select>
-        </div>
+        <div class="agenda-corpo">
+            <div class="filtros">
+                <div class="campo">
+                    <label for="busca-cliente">Buscar cliente ou serviço</label>
+                    <input type="search" id="busca-cliente" name="busca-cliente" placeholder="Nome, telefone ou serviço">
+                </div>
+                <div class="campo">
+                    <label for="filtro-profissional">Profissional</label>
+                    <select id="filtro-profissional" name="filtro-profissional">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="filtro-modalidade">Local</label>
+                    <select id="filtro-modalidade" name="filtro-modalidade">
+                        <option value="">Todos</option>
+                        <option value="BARBEARIA">Na barbearia</option>
+                        <option value="DOMICILIO">Em domicílio</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="filtro-status">Situação</label>
+                    <select id="filtro-status" name="filtro-status">
+                        <option value="">Todas</option>
+                        <option value="AGENDADO">Agendado</option>
+                        <option value="ATENDIDO">Atendido</option>
+                        <option value="CANCELADO">Cancelado</option>
+                    </select>
+                </div>
+            </div>
 
-        <div class="controle-item">
-            <label for="ordenar-lista">Ordenar por</label>
-            <select id="ordenar-lista" name="ordenar-lista">
-                <option value="recente">Ordem de registro</option>
-                <option value="horario">Horário</option>
-                <option value="valor-desc">Maior valor</option>
-                <option value="nome">Nome (A-Z)</option>
-            </select>
-        </div>
-    </div>
+            <div class="filtros-secundarios">
+                <div class="campo">
+                    <label for="filtro-data">Data</label>
+                    <input type="date" id="filtro-data" name="filtro-data">
+                </div>
+                <div class="campo">
+                    <label for="ordenar-lista">Ordenar por</label>
+                    <select id="ordenar-lista" name="ordenar-lista">
+                        <option value="horario">Data e horário</option>
+                        <option value="recente">Mais recentes</option>
+                        <option value="valor">Maior valor</option>
+                        <option value="nome">Cliente (A–Z)</option>
+                        <option value="prioridade">Prioridade</option>
+                    </select>
+                </div>
+                <button type="button" id="btn-limpar-filtros" class="botao">Limpar filtros</button>
+            </div>
 
-    <!-- Lista onde os cartões (<article class="card-reserva">) serão inseridos via DOM -->
-    <div id="lista-reservas" class="lista-reservas" aria-live="polite">
-        <p class="lista-vazia">Nenhum agendamento registrado por enquanto. Use o formulário ao lado para adicionar o primeiro.</p>
-    </div>
-</section>
+            <p id="resultado" class="resultado" aria-live="polite"></p>
+
+            <div class="tabela-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Data / hora</th>
+                            <th scope="col">Cliente / serviço</th>
+                            <th scope="col">Profissional</th>
+                            <th scope="col">Valor</th>
+                            <th scope="col">Situação</th>
+                            <th scope="col">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-reservas"></tbody>
+                </table>
+            </div>
+
+            <div id="lista-vazia" class="vazio" hidden>
+                <strong>Nenhum agendamento</strong>
+                <span id="texto-vazio">Registre o primeiro atendimento na página Agendar.</span>
+            </div>
+
+            <section class="grade-horarios" aria-labelledby="titulo-grade-horarios">
+                <div class="grade-horarios-topo">
+                    <h3 id="titulo-grade-horarios">Horários disponíveis</h3>
+                    <span class="ajuda" id="subtitulo-grade-horarios">Selecione um horário livre para iniciar um agendamento.</span>
+                </div>
+                <div class="grade-slots" id="grade-horarios-lista"></div>
+            </section>
+
+            <p class="aviso-local" id="aviso-origem-dados">Dados salvos localmente para desenvolvimento. Utilize informações fictícias.</p>
+        </div>
+    </section>
+</div>

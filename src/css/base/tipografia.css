@@ -1,34 +1,57 @@
 /* ==========================================================================
    TIPOGRAFIA E RODAPÉ
+   Refatorado de src/css/base/tipografia.css para hierarquia compacta V3.
    ========================================================================== */
 
-.etiqueta {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: var(--cor-primaria);
-    text-transform: uppercase;
-    margin-bottom: 4px;
+h1 {
+    font-size: 25px;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.55px;
 }
 
-.painel-cabecalho h1,
-.painel-cabecalho h2 {
-    font-family: var(--fonte-display);
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--texto-principal);
+.sobrelinha,
+.subtitulo {
+    display: none;
 }
 
-.painel-descricao {
-    font-size: 0.9rem;
-    color: var(--texto-secundario);
-    margin-top: 4px;
+.data-hoje {
+    font-size: 12px;
+    color: var(--suave);
+    text-align: right;
+}
+
+.painel h2 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.sec-titulo {
+    margin-top: 28px;
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.numero {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.link-rodape-secao {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13px;
 }
 
 .rodape {
-    text-align: center;
-    padding: 18px 24px;
-    border-top: 1px solid var(--borda-sutil);
-    font-size: 0.82rem;
-    color: var(--texto-suave);
+    max-width: 1440px;
+    margin: auto;
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--suave);
+    font-size: 11px;
+    border-top: 1px solid var(--linha);
 }

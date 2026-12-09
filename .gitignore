@@ -1,26 +1,31 @@
-# Ambiente local de desenvolvimento (preservar no computador)
-/AGENTS.md
-/docs/
-/scripts/
-/testes/
-/.codex/
-
-# Variáveis de ambiente
-.env
-.env.*
-
-# Configurações locais
-.vscode/
-.idea/
-
 # Dependências e caches
 node_modules/
 .cache/
 coverage/
 __pycache__/
+*.pyc
 
-# Arquivos temporários
+# Variáveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+
+# Configurações pessoais de editor/IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Ambiente interno de agentes
+/.codex/
+
+# Arquivos temporários e logs
 *.log
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Artefatos efêmeros de execução de testes
+testes/relatorios/
+test-results/
+playwright-report/

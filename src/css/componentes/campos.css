@@ -1,108 +1,134 @@
 /* ==========================================================================
-   CAMPOS DO FORMULÁRIO E CONTROLE RANGE
+   FORMULÁRIOS E CAMPOS DE ENTRADA
+   Refatorado de src/css/componentes/campos.css para superfícies limpas V3.
    ========================================================================== */
 
-.campo {
+.formulario {
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    padding: 22px 24px;
+}
+
+.secao-form {
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
     min-width: 0;
+}
+
+.secao-form > legend {
+    width: 100%;
+    font-size: 15px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--linha);
+    padding: 0 0 8px;
+    margin-bottom: 13px;
+}
+
+.campo {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 5px;
+    min-width: 0;
+    margin-bottom: 12px;
+}
+
+.campo:last-child {
+    margin-bottom: 0;
 }
 
 .campo > label,
-fieldset.grupo > legend {
-    font-size: 0.86rem;
+.rotulo {
+    font-size: 12px;
     font-weight: 600;
-    color: var(--texto-principal);
 }
 
-fieldset.grupo {
-    border: none;
-    padding: 0;
+.dupla {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
 }
 
-fieldset.grupo > legend {
-    margin-bottom: 8px;
+.dupla .campo {
+    margin-bottom: 12px;
 }
 
-input[type="text"],
-input[type="tel"],
-input[type="number"],
-input[type="time"],
-input[type="search"],
+input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),
 select,
 textarea {
     width: 100%;
-    padding: 11px 13px;
-    background-color: var(--bg-input);
-    color: var(--texto-principal);
-    border: 1px solid var(--borda-forte);
-    border-radius: var(--raio-pequeno);
-    font-family: inherit;
-    font-size: 0.94rem;
-    outline: none;
-    transition: border-color var(--transicao), box-shadow var(--transicao), background-color var(--transicao);
-}
-
-input::placeholder,
-textarea::placeholder {
-    color: var(--texto-suave);
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-    border-color: var(--cor-primaria);
-    box-shadow: 0 0 0 3px var(--bg-destaque-suave);
-}
-
-select {
-    cursor: pointer;
+    min-height: 36px;
+    padding: 7px 9px;
+    border: 1px solid var(--linha);
+    border-radius: 3px;
+    background: var(--superficie);
+    color: var(--texto);
 }
 
 textarea {
-    min-height: 86px;
     resize: vertical;
+    min-height: 70px;
 }
 
-.campo-range {
-    padding: 14px 16px;
-    background-color: var(--bg-superficie);
-    border: 1px solid var(--borda-sutil);
-    border-radius: var(--raio-medio);
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+    accent-color: var(--acao);
 }
 
-.range-cabecalho {
+.campo-invalido {
+    border-color: var(--erro) !important;
+}
+
+.range {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
 }
 
-.range-cabecalho label {
-    font-size: 0.86rem;
-    font-weight: 600;
+.range input {
+    flex: 1;
+    min-width: 0;
 }
 
-.range-badge {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--cor-primaria);
-    background-color: var(--bg-destaque-suave);
-    padding: 3px 10px;
-    border-radius: 999px;
+.range output {
+    min-width: 36px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
 }
 
-input[type="range"] {
-    width: 100%;
-    margin: 6px 0 2px;
-    accent-color: var(--cor-primaria);
-    cursor: pointer;
-}
-
-.range-escala {
+.cadastro {
     display: flex;
-    justify-content: space-between;
-    font-size: 0.74rem;
-    color: var(--texto-suave);
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+    padding: 0 0 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--linha);
+}
+
+.cadastro .campo {
+    flex: 1 1 170px;
+    margin: 0;
+}
+
+.cadastro .campo-compacto {
+    flex: 0 1 130px;
+}
+
+.barra-busca {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 12px;
+}
+
+.barra-busca .campo {
+    flex: 1 1 220px;
+    margin: 0;
+}
+
+.barra-busca .campo-compacto {
+    flex: 0 1 180px;
 }

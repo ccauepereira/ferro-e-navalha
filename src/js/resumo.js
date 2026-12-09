@@ -1,35 +1,47 @@
-function atualizarResumo() {
-    // querySelectorAll encontra os cartões atuais: o DOM é a fonte de verdade dos pedidos.
-    const cartoes = document.querySelectorAll('.card-pedido');
-    const contador = document.getElementById('contador');
-    let total = 0;
+/* ==========================================================================
+   VIEW DE RESUMO E VISÃO GERAL (#/inicio)
+   Refatorado de src/js/resumo.js (desacoplando o cálculo do DOM de cartões).
+   ========================================================================== */
 
-    for (const cartao of cartoes) {
-        total += Number(cartao.dataset.subtotal);
+const ViewInicio = {
+    renderizar(estado) {
+        const hoje = hojeISO();
+        const resumo = CalculadoraDominio.calcularResumoInicio(estado.agendamentos, estado.pagamentos, hoje);
+
+        obterPorId('resumo-hoje').textContent = String(resumo.hoje);
+        obterPorId('resumo-pendentes').textContent = String(resumo.pendentes);
+        obterPorId('resumo-atendidos').textContent = String(resumo.concluidos);
+        obterPorId('total-geral').textContent = formatarMoeda(resumo.faturamentoPrevisto);
+        obterPorId('resumo-recebido').textContent = `Recebido: ${formatarMoeda(resumo.faturamentoRecebido)}`;
+        obterPorId('ticket-medio').textContent = formatarMoeda(resumo.ticketMedio);
+
+        const agora = horaAtualHHMM();
+        const proximos = estado.agendamentos
+            .filter(item => item.status === 'AGENDADO' && (item.data > hoje || (item.data === hoje && item.horario >= agora)))
+            .slice()
+            .sort(ESTRATEGIAS_ORDENACAO.horario)
+            .slice(0, CONFIGURACAO.limites.proximosInicioMax);
+
+        const linhas = proximos.map(item => {
+            const linha = criarElemento('div', undefined, 'linha-cadastro');
+            const info = criarElemento('div');
+            const titulo = `${item.horario} · ${item.clienteNome}`;
+            const subtexto = [
+                formatarDataBR(item.data),
+                item.servicoNome,
+                item.profissionalNome || CATEGORIAS_PROFISSIONAL[item.categoriaProfissional]?.rotulo || ''
+            ].filter(Boolean).join(' · ');
+            info.append(criarElemento('strong', titulo), criarElemento('small', subtexto));
+
+            const acoes = criarElemento('div', undefined, 'acoes-linha');
+            acoes.append(
+                criarBotaoAcao('inicio-ver-agenda', 'Abrir na agenda', item.id),
+                criarBotaoAcao('inicio-atender', 'Concluir', item.id, 'primario')
+            );
+            linha.append(info, acoes);
+            return linha;
+        });
+
+        preencherListaSimples('proximos', linhas, 'Nenhum atendimento futuro pendente.');
     }
-
-    if (cartoes.length === 0) {
-        contador.textContent = 'Nenhum pedido registrado';
-    } else if (cartoes.length === 1) {
-        contador.textContent = '1 pedido registrado';
-    } else {
-        contador.textContent = cartoes.length + ' pedidos registrados';
-    }
-
-    document.getElementById('total-geral').textContent = 'Total geral: ' + formatarMoeda(total);
-    document.getElementById('estado-vazio').hidden = cartoes.length > 0;
-}
-
-function atualizarSubtotalEmTempoReal() {
-    const pedido = lerFormulario();
-
-    // Reutiliza o mesmo cálculo do registro, sem exigir que todos os campos estejam preenchidos.
-    const subtotal = calcularSubtotal(
-        pedido.precoLanche,
-        pedido.precoTamanho,
-        pedido.adicionais.soma,
-        pedido.quantidade
-    );
-
-    document.getElementById('subtotal-tempo-real').textContent = formatarMoeda(subtotal);
-}
+};

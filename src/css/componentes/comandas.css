@@ -1,134 +1,242 @@
 /* ==========================================================================
-   LISTA DE AGENDAMENTOS E CARTÕES GERADOS VIA DOM
+   AGENDA, TABELAS, FILTROS, GRADE DE HORÁRIOS E LISTAS DE CADASTRO
+   Adaptado de src/css/componentes/comandas.css para layout tabular V3.
    ========================================================================== */
 
-.lista-reservas {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+.agenda-corpo {
+    min-width: 0;
 }
 
-.lista-vazia {
-    text-align: center;
-    padding: 36px 20px;
-    color: var(--texto-suave);
-    font-size: 0.92rem;
-    background-color: var(--bg-superficie);
-    border: 1px dashed var(--borda-forte);
-    border-radius: var(--raio-medio);
+.filtros,
+.filtros-secundarios {
+    display: grid;
+    gap: 9px;
+    align-items: end;
+    min-width: 0;
 }
 
-.card-reserva {
-    background-color: var(--bg-superficie);
-    border: 1px solid var(--borda-sutil);
-    border-left: 4px solid var(--cor-primaria);
-    border-radius: var(--raio-medio);
-    padding: 18px;
-    box-shadow: var(--sombra-card);
-    display: flex;
-    flex-direction: column;
+.filtros {
+    grid-template-columns: minmax(150px, 1.5fr) 1fr 1fr 1fr;
+}
+
+.filtros-secundarios {
+    grid-template-columns: 1fr 1fr auto;
+}
+
+.filtros .campo,
+.filtros-secundarios .campo {
+    margin: 0;
+}
+
+.filtros-secundarios .botao {
+    white-space: nowrap;
+}
+
+.filtros-financeiro {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
     gap: 10px;
-    transition: border-color var(--transicao), opacity var(--transicao), transform var(--transicao);
+    align-items: end;
+    margin-bottom: 12px;
 }
 
-.card-reserva:hover {
-    border-color: var(--borda-forte);
-    border-left-color: var(--cor-primaria);
+.filtros-financeiro .campo {
+    margin: 0;
 }
 
-.card-reserva.concluido {
-    border-left-color: var(--cor-sucesso);
-    opacity: 0.78;
+.tabela-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--linha);
+    background: var(--superficie);
 }
 
-.card-reserva.concluido .card-titulo {
-    text-decoration: line-through;
-    color: var(--texto-secundario);
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
 }
 
-.card-topo {
+th,
+td {
+    padding: 11px 13px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--linha);
+}
+
+th {
+    font-weight: 600;
+    color: var(--suave);
+    background: var(--fundo);
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr:hover {
+    background: var(--selecionado);
+}
+
+td strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+td small {
+    display: block;
+    color: var(--suave);
+    margin-top: 2px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--alerta);
+    flex: none;
+}
+
+.status[data-status="ATENDIDO"]::before,
+.status[data-status="ATIVO"]::before {
+    background: var(--sucesso);
+}
+
+.status[data-status="CANCELADO"]::before,
+.status[data-status="INATIVO"]::before {
+    background: var(--erro);
+}
+
+.vazio {
+    padding: 32px 12px;
+    text-align: center;
+    color: var(--suave);
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+}
+
+.vazio strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto);
+    margin-bottom: 5px;
+}
+
+.grade-horarios {
+    border: 1px solid var(--linha);
+    background: var(--superficie);
+    padding: 14px 16px;
+}
+
+.grade-horarios-topo {
     display: flex;
-    align-items: flex-start;
     justify-content: space-between;
+    align-items: baseline;
     gap: 10px;
     flex-wrap: wrap;
+    margin-bottom: 10px;
 }
 
-.card-titulo {
-    font-size: 1.06rem;
-    font-weight: 700;
-    color: var(--texto-principal);
+.grade-horarios-topo h3 {
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.card-badges {
+.grade-slots {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
 }
 
-.badge {
-    font-size: 0.74rem;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background-color: var(--bg-destaque-suave);
-    color: var(--cor-primaria);
-    border: 1px solid rgba(217, 138, 60, 0.35);
+.slot-horario {
+    min-height: 30px;
+    padding: 4px 9px;
+    border: 1px solid var(--linha);
+    border-radius: 3px;
+    background: var(--fundo);
+    color: var(--texto);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
 }
 
-.badge-sucesso {
-    background-color: var(--cor-sucesso-suave);
-    color: var(--cor-sucesso);
-    border-color: rgba(47, 179, 115, 0.35);
+.slot-horario:hover:not(:disabled) {
+    border-color: var(--acao);
+    background: var(--selecionado);
 }
 
-.badge-alerta {
-    background-color: var(--cor-perigo-suave);
-    color: var(--cor-perigo);
-    border-color: rgba(224, 82, 82, 0.35);
+.slot-horario[data-ocupado="true"] {
+    background: transparent;
+    color: var(--suave);
+    text-decoration: line-through;
+    opacity: 0.6;
 }
 
-.card-detalhes {
-    font-size: 0.88rem;
-    color: var(--texto-secundario);
+.lista-simples {
+    display: grid;
+    margin-top: 10px;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
 }
 
-.card-lista-extras {
-    margin-left: 18px;
-    font-size: 0.85rem;
-    color: var(--texto-secundario);
+.lista-simples:has(> .aviso-local:only-child) {
+    padding: 18px 14px;
+}
+
+.linha-cadastro {
     display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.card-obs {
-    font-size: 0.84rem;
-    color: var(--texto-secundario);
-    background-color: var(--bg-input);
-    border-left: 2px solid var(--borda-forte);
-    padding: 8px 10px;
-    border-radius: 4px;
-}
-
-.card-rodape {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--linha);
     flex-wrap: wrap;
-    gap: 10px;
-    padding-top: 10px;
-    border-top: 1px solid var(--borda-sutil);
 }
 
-.subtotal {
-    font-size: 1.08rem;
-    font-weight: 800;
-    color: var(--cor-primaria);
+.linha-cadastro:last-child {
+    border-bottom: 0;
 }
 
-.card-acoes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+.linha-cadastro small {
+    display: block;
+    color: var(--suave);
+    margin-top: 2px;
+}
+
+.linha-cadastro .acoes-linha select {
+    width: auto;
+    min-height: 31px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.historico-inline {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--fundo);
+    border: 1px solid var(--linha);
+    font-size: 12px;
+}
+
+.historico-inline ul {
+    margin: 6px 0 0;
+    padding-left: 16px;
+}
+
+.historico-inline li + li {
+    margin-top: 3px;
 }

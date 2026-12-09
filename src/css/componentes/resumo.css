@@ -1,105 +1,63 @@
 /* ==========================================================================
-   PRÉVIA EM TEMPO REAL, PAINEL DE RESUMO (KPIs) E CONTROLES DE FILTRO
+   PAINEL DE MÉTRICAS E PRÉVIA DE VALOR EM TEMPO REAL
+   Refatorado de src/css/componentes/resumo.css para barra compacta V3.
    ========================================================================== */
 
-.previa-valor {
+.metricas {
+    margin: 0;
+    padding: 16px 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-block: 1px solid var(--linha);
+}
+
+.metrica {
+    padding: 0 18px;
+    border-right: 1px solid var(--linha);
+    min-width: 0;
+}
+
+.metrica:first-child {
+    padding-left: 0;
+}
+
+.metrica:last-child {
+    border-right: 0;
+    padding-right: 0;
+}
+
+.metrica dt {
+    font-size: 12px;
+    color: var(--suave);
+}
+
+.metrica dd {
+    margin: 6px 0 0;
+    font-size: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.6px;
+}
+
+.metrica small {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--suave);
+}
+
+.preco {
+    padding: 14px 0;
+    border-top: 1px solid var(--linha);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    padding: 14px 16px;
-    background-color: var(--bg-destaque-suave);
-    border: 1px solid var(--cor-primaria);
-    border-radius: var(--raio-medio);
-}
-
-.previa-rotulo {
-    display: block;
-    font-size: 0.86rem;
-    font-weight: 700;
-    color: var(--texto-principal);
-}
-
-.previa-dica {
-    display: block;
-    font-size: 0.75rem;
-    color: var(--texto-secundario);
-}
-
-#valor-tempo-real {
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: var(--cor-primaria);
-    white-space: nowrap;
-}
-
-.contador-pill {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--texto-secundario);
-    background-color: var(--bg-superficie);
-    border: 1px solid var(--borda-sutil);
-    padding: 6px 12px;
-    border-radius: 999px;
-}
-
-.painel-resumo {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
     gap: 10px;
-    margin-bottom: 18px;
 }
 
-.kpi-card {
-    min-width: 0;
-    background-color: var(--bg-superficie);
-    border: 1px solid var(--borda-sutil);
-    border-radius: var(--raio-medio);
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.kpi-destaque {
-    border-color: var(--cor-primaria);
-    background-color: var(--bg-destaque-suave);
-}
-
-.kpi-rotulo {
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--texto-secundario);
-}
-
-.kpi-valor {
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--texto-principal);
-}
-
-.kpi-destaque .kpi-valor {
-    color: var(--cor-primaria);
-}
-
-.controles-lista {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 18px;
-}
-
-.controle-item {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.controle-item label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--texto-secundario);
+.preco strong {
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
 }

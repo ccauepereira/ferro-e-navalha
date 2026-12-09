@@ -1,0 +1,4813 @@
+<!-- GERADO AUTOMATICAMENTE A PARTIR DE src/html/ POR scripts/build.mjs — NÃO EDITAR MANUALMENTE -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ferro &amp; Navalha: sistema de gestão de barbearia — Programação Web I (IFCE Campus Maracanaú).">
+    <title>Ferro &amp; Navalha | Início</title>
+    <link rel="icon" href="data:,">
+    <style>
+/* GERADO AUTOMATICAMENTE A PARTIR DE src/css/ POR scripts/build.mjs — NÃO EDITAR MANUALMENTE */
+
+/* --- src/css/base/tokens.css --- */
+/* ==========================================================================
+   TOKENS DE DESIGN — TEMA CLARO (PADRÃO V3) E TEMA ESCURO OPCIONAL
+   Refatorado da base do Ariel (tokens.css) para a paleta comercial V3.
+   ========================================================================== */
+
+:root {
+    color-scheme: light;
+    --fundo: #f5f5f3;
+    --superficie: #ffffff;
+    --texto: #242422;
+    --suave: #666660;
+    --linha: #deded9;
+    --acao: #92372f;
+    --sobre-acao: #ffffff;
+    --erro: #a12a24;
+    --sucesso: #3c6e47;
+    --alerta: #9a6e22;
+    --foco: #92372f;
+    --selecionado: #f7eeeb;
+    --barra: #252522;
+    --texto-barra: #f7f6f2;
+    --borda-barra: #777771;
+    --ativo-barra: #d38976;
+    --marca-icone: #e6d9c4;
+}
+
+:root[data-tema="escuro"] {
+    color-scheme: dark;
+    --fundo: #222220;
+    --superficie: #292927;
+    --texto: #f0efeb;
+    --suave: #b8b6af;
+    --linha: #454541;
+    --acao: #e4a097;
+    --sobre-acao: #242422;
+    --erro: #ffa9a0;
+    --sucesso: #82b58c;
+    --alerta: #d6a955;
+    --foco: #e4a097;
+    --selecionado: #3d302e;
+    --barra: #171716;
+    --texto-barra: #f7f6f2;
+    --borda-barra: #6e6e68;
+    --ativo-barra: #e4a097;
+    --marca-icone: #e6d9c4;
+}
+
+/* --- src/css/base/reset.css --- */
+/* ==========================================================================
+   RESET E ACESSIBILIDADE BASE
+   Refatorado de src/css/base/reset.css removendo degradê e incluindo foco acessível.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font: 14px/1.45 Arial, Helvetica, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+a {
+    color: inherit;
+}
+
+[hidden],
+.oculto {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 3px;
+}
+
+.pular {
+    position: absolute;
+    left: 12px;
+    top: -100px;
+    z-index: 20;
+    background: var(--superficie);
+    color: var(--texto);
+    border: 1px solid var(--linha);
+    padding: 8px 12px;
+    text-decoration: none;
+}
+
+.pular:focus {
+    top: 8px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* --- src/css/base/tipografia.css --- */
+/* ==========================================================================
+   TIPOGRAFIA E RODAPÉ
+   Refatorado de src/css/base/tipografia.css para hierarquia compacta V3.
+   ========================================================================== */
+
+h1 {
+    font-size: 25px;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.55px;
+}
+
+.sobrelinha,
+.subtitulo {
+    display: none;
+}
+
+.data-hoje {
+    font-size: 12px;
+    color: var(--suave);
+    text-align: right;
+}
+
+.painel h2 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.sec-titulo {
+    margin-top: 28px;
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.numero {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.link-rodape-secao {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.rodape {
+    max-width: 1440px;
+    margin: auto;
+    padding: 12px 32px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--suave);
+    font-size: 11px;
+    border-top: 1px solid var(--linha);
+}
+
+/* --- src/css/layout/cabecalho.css --- */
+/* ==========================================================================
+   LAYOUT DO CABEÇALHO E NAVEGAÇÃO HORIZONTAL
+   Refatorado de src/css/layout/cabecalho.css (sem blur/glassmorphism).
+   ========================================================================== */
+
+.topo {
+    background: var(--barra);
+    color: var(--texto-barra);
+}
+
+.topo-conteudo {
+    max-width: 1500px;
+    margin: auto;
+    padding: 0 28px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.navegacao {
+    min-width: 0;
+    flex: 1;
+}
+
+.nav-interno {
+    display: flex;
+    align-items: stretch;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.nav-interno a {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    padding: 0 11px;
+    white-space: nowrap;
+    text-decoration: none;
+    color: #d3d2cd;
+    border-bottom: 3px solid transparent;
+    font-size: 13px;
+}
+
+.nav-interno a:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.nav-interno a[aria-current="page"] {
+    color: #ffffff;
+    border-color: var(--ativo-barra);
+}
+
+.topo-acoes {
+    margin-left: auto;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.topo-status {
+    font-size: 12px;
+    color: #d3d2cd;
+    white-space: nowrap;
+}
+
+.topo button {
+    padding: 6px 9px;
+    border: 1px solid var(--borda-barra);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--texto-barra);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.topo button:hover {
+    border-color: #ffffff;
+}
+
+/* --- src/css/layout/principal.css --- */
+/* ==========================================================================
+   LAYOUT PRINCIPAL DAS PÁGINAS SPA
+   Refatorado de src/css/layout/principal.css para uma página visível por rota.
+   ========================================================================== */
+
+main {
+    max-width: 1440px;
+    margin: auto;
+    padding: 28px 32px 44px;
+    min-height: calc(100vh - 115px);
+}
+
+main[aria-busy="true"] {
+    opacity: 0.92;
+}
+
+.introducao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.pagina {
+    display: grid;
+    gap: 24px;
+}
+
+.painel {
+    min-width: 0;
+}
+
+.painel-titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0 13px;
+}
+
+.painel-titulo > div:first-child {
+    margin-right: auto;
+}
+
+.painel-titulo p {
+    display: none;
+}
+
+[data-pagina="agenda"] .painel-titulo {
+    justify-content: flex-end;
+}
+
+[data-pagina="agenda"] .painel-titulo > div:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+}
+
+[data-pagina="agenda"] .agenda-corpo {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 12px;
+    align-items: end;
+}
+
+[data-pagina="agenda"] .resultado,
+[data-pagina="agenda"] .tabela-wrap,
+[data-pagina="agenda"] .vazio,
+[data-pagina="agenda"] .grade-horarios,
+[data-pagina="agenda"] .aviso-local {
+    grid-column: 1 / -1;
+}
+
+[data-pagina="agendar"] {
+    max-width: 830px;
+}
+
+[data-pagina="agendar"] .painel-titulo {
+    padding: 0 0 12px;
+}
+
+[data-pagina="agendar"] .painel-titulo p {
+    display: block;
+    color: var(--suave);
+    font-size: 12px;
+}
+
+[data-pagina="agendar"] .painel-titulo h2 {
+    font-size: 14px;
+}
+
+/* --- src/css/componentes/marca.css --- */
+/* ==========================================================================
+   IDENTIDADE VISUAL DA MARCA
+   Refatorado de src/css/componentes/marca.css para barra compacta V3.
+   ========================================================================== */
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    flex: none;
+}
+
+.marca svg {
+    width: 28px;
+    height: 28px;
+    color: var(--marca-icone);
+    flex: none;
+}
+
+.marca strong {
+    font: bold 17px/1.2 Georgia, serif;
+    letter-spacing: -0.35px;
+    white-space: nowrap;
+}
+
+.marca small {
+    display: none;
+}
+
+/* --- src/css/componentes/campos.css --- */
+/* ==========================================================================
+   FORMULÁRIOS E CAMPOS DE ENTRADA
+   Refatorado de src/css/componentes/campos.css para superfícies limpas V3.
+   ========================================================================== */
+
+.formulario {
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    padding: 22px 24px;
+}
+
+.secao-form {
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.secao-form > legend {
+    width: 100%;
+    font-size: 15px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--linha);
+    padding: 0 0 8px;
+    margin-bottom: 13px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    margin-bottom: 12px;
+}
+
+.campo:last-child {
+    margin-bottom: 0;
+}
+
+.campo > label,
+.rotulo {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dupla {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.dupla .campo {
+    margin-bottom: 12px;
+}
+
+input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),
+select,
+textarea {
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 9px;
+    border: 1px solid var(--linha);
+    border-radius: 3px;
+    background: var(--superficie);
+    color: var(--texto);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 70px;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+    accent-color: var(--acao);
+}
+
+.campo-invalido {
+    border-color: var(--erro) !important;
+}
+
+.range {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.range input {
+    flex: 1;
+    min-width: 0;
+}
+
+.range output {
+    min-width: 36px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.cadastro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+    padding: 0 0 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--linha);
+}
+
+.cadastro .campo {
+    flex: 1 1 170px;
+    margin: 0;
+}
+
+.cadastro .campo-compacto {
+    flex: 0 1 130px;
+}
+
+.barra-busca {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 12px;
+}
+
+.barra-busca .campo {
+    flex: 1 1 220px;
+    margin: 0;
+}
+
+.barra-busca .campo-compacto {
+    flex: 0 1 180px;
+}
+
+/* --- src/css/componentes/seletores.css --- */
+/* ==========================================================================
+   SELETORES (RADIOS E CHECKBOXES)
+   Refatorado de src/css/componentes/seletores.css sem excesso de cards.
+   ========================================================================== */
+
+.opcoes {
+    display: grid;
+    gap: 4px;
+}
+
+.opcao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    cursor: pointer;
+}
+
+.opcao input {
+    margin: 0;
+    flex: none;
+}
+
+.opcao .valor {
+    margin-left: auto;
+    color: var(--suave);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.grupo-opcao {
+    padding: 0;
+    margin: 0 0 14px;
+    border: 0;
+    min-width: 0;
+}
+
+.grupo-opcao legend {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0;
+    margin: 0 0 5px;
+}
+
+.inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* --- src/css/componentes/botoes.css --- */
+/* ==========================================================================
+   BOTÕES E AÇÕES DE LINHA
+   Refatorado de src/css/componentes/botoes.css para estética objetiva V3.
+   ========================================================================== */
+
+.botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.botao {
+    min-height: 35px;
+    border: 1px solid var(--linha);
+    border-radius: 3px;
+    background: var(--superficie);
+    color: var(--texto);
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.botao:hover:not(:disabled) {
+    border-color: var(--suave);
+}
+
+.primario {
+    background: var(--acao);
+    color: var(--sobre-acao);
+    border-color: var(--acao);
+    font-weight: 600;
+}
+
+.primario:hover:not(:disabled) {
+    opacity: 0.92;
+}
+
+.perigo {
+    color: var(--erro);
+}
+
+a.botao {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.acoes-linha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 8px;
+    align-items: center;
+}
+
+.acoes-linha button {
+    background: transparent;
+    border-color: transparent;
+    padding: 4px 5px;
+    min-height: 30px;
+    font-size: 12px;
+}
+
+.acoes-linha button:hover:not(:disabled) {
+    text-decoration: underline;
+    border-color: transparent;
+}
+
+.acoes-linha .primario {
+    background: var(--acao);
+    color: var(--sobre-acao);
+    border-color: var(--acao);
+    padding: 5px 10px;
+}
+
+.acoes-linha .primario:hover:not(:disabled) {
+    text-decoration: none;
+}
+
+/* --- src/css/componentes/mensagens.css --- */
+/* ==========================================================================
+   MENSAGENS DE VALIDAÇÃO, NOTIFICAÇÕES E TEXTOS DE APOIO
+   Refatorado de src/css/componentes/mensagens.css.
+   ========================================================================== */
+
+.erro {
+    color: var(--erro);
+    font-size: 13px;
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--erro);
+    background: var(--selecionado);
+}
+
+.erro p + p {
+    margin-top: 4px;
+}
+
+.notificacao {
+    padding: 9px 12px;
+    border-left: 3px solid var(--acao);
+    background: var(--selecionado);
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+.notificacao:empty {
+    display: none;
+}
+
+.aviso-local,
+.ajuda {
+    color: var(--suave);
+    font-size: 12px;
+}
+
+.aviso-rodape-secao {
+    margin-top: 10px;
+}
+
+.ajuda-alerta {
+    color: var(--erro);
+}
+
+.resultado {
+    color: var(--suave);
+    font-size: 12px;
+}
+
+/* --- src/css/componentes/resumo.css --- */
+/* ==========================================================================
+   PAINEL DE MÉTRICAS E PRÉVIA DE VALOR EM TEMPO REAL
+   Refatorado de src/css/componentes/resumo.css para barra compacta V3.
+   ========================================================================== */
+
+.metricas {
+    margin: 0;
+    padding: 16px 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-block: 1px solid var(--linha);
+}
+
+.metrica {
+    padding: 0 18px;
+    border-right: 1px solid var(--linha);
+    min-width: 0;
+}
+
+.metrica:first-child {
+    padding-left: 0;
+}
+
+.metrica:last-child {
+    border-right: 0;
+    padding-right: 0;
+}
+
+.metrica dt {
+    font-size: 12px;
+    color: var(--suave);
+}
+
+.metrica dd {
+    margin: 6px 0 0;
+    font-size: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.6px;
+}
+
+.metrica small {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--suave);
+}
+
+.preco {
+    padding: 14px 0;
+    border-top: 1px solid var(--linha);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.preco strong {
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- src/css/componentes/comandas.css --- */
+/* ==========================================================================
+   AGENDA, TABELAS, FILTROS, GRADE DE HORÁRIOS E LISTAS DE CADASTRO
+   Adaptado de src/css/componentes/comandas.css para layout tabular V3.
+   ========================================================================== */
+
+.agenda-corpo {
+    min-width: 0;
+}
+
+.filtros,
+.filtros-secundarios {
+    display: grid;
+    gap: 9px;
+    align-items: end;
+    min-width: 0;
+}
+
+.filtros {
+    grid-template-columns: minmax(150px, 1.5fr) 1fr 1fr 1fr;
+}
+
+.filtros-secundarios {
+    grid-template-columns: 1fr 1fr auto;
+}
+
+.filtros .campo,
+.filtros-secundarios .campo {
+    margin: 0;
+}
+
+.filtros-secundarios .botao {
+    white-space: nowrap;
+}
+
+.filtros-financeiro {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 12px;
+}
+
+.filtros-financeiro .campo {
+    margin: 0;
+}
+
+.tabela-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--linha);
+    background: var(--superficie);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+th,
+td {
+    padding: 11px 13px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--linha);
+}
+
+th {
+    font-weight: 600;
+    color: var(--suave);
+    background: var(--fundo);
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr:hover {
+    background: var(--selecionado);
+}
+
+td strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+td small {
+    display: block;
+    color: var(--suave);
+    margin-top: 2px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--alerta);
+    flex: none;
+}
+
+.status[data-status="ATENDIDO"]::before,
+.status[data-status="ATIVO"]::before {
+    background: var(--sucesso);
+}
+
+.status[data-status="CANCELADO"]::before,
+.status[data-status="INATIVO"]::before {
+    background: var(--erro);
+}
+
+.vazio {
+    padding: 32px 12px;
+    text-align: center;
+    color: var(--suave);
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+}
+
+.vazio strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto);
+    margin-bottom: 5px;
+}
+
+.grade-horarios {
+    border: 1px solid var(--linha);
+    background: var(--superficie);
+    padding: 14px 16px;
+}
+
+.grade-horarios-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.grade-horarios-topo h3 {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.grade-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.slot-horario {
+    min-height: 30px;
+    padding: 4px 9px;
+    border: 1px solid var(--linha);
+    border-radius: 3px;
+    background: var(--fundo);
+    color: var(--texto);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.slot-horario:hover:not(:disabled) {
+    border-color: var(--acao);
+    background: var(--selecionado);
+}
+
+.slot-horario[data-ocupado="true"] {
+    background: transparent;
+    color: var(--suave);
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+.lista-simples {
+    display: grid;
+    margin-top: 10px;
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+}
+
+.lista-simples:has(> .aviso-local:only-child) {
+    padding: 18px 14px;
+}
+
+.linha-cadastro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--linha);
+    flex-wrap: wrap;
+}
+
+.linha-cadastro:last-child {
+    border-bottom: 0;
+}
+
+.linha-cadastro small {
+    display: block;
+    color: var(--suave);
+    margin-top: 2px;
+}
+
+.linha-cadastro .acoes-linha select {
+    width: auto;
+    min-height: 31px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.historico-inline {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--fundo);
+    border: 1px solid var(--linha);
+    font-size: 12px;
+}
+
+.historico-inline ul {
+    margin: 6px 0 0;
+    padding-left: 16px;
+}
+
+.historico-inline li + li {
+    margin-top: 3px;
+}
+
+/* --- src/css/componentes/modal.css --- */
+/* ==========================================================================
+   MODAL PRÓPRIA DE CONFIRMAÇÃO (<dialog> NATIVO ACESSÍVEL)
+   Refatorado de src/css/componentes/modal.css removendo blur e sombras pesadas.
+   ========================================================================== */
+
+dialog {
+    color: var(--texto);
+    background: var(--superficie);
+    border: 1px solid var(--linha);
+    padding: 24px;
+    width: min(440px, calc(100% - 30px));
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.52);
+}
+
+dialog h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+dialog p {
+    margin-bottom: 18px;
+    color: var(--suave);
+}
+
+dialog .botoes {
+    justify-content: flex-end;
+}
+
+/* --- src/css/layout/responsividade.css --- */
+/* ==========================================================================
+   RESPONSIVIDADE (@media) — 1920, 1366, 768 E 375 PX
+   Adaptado de src/css/layout/responsividade.css sem overflow horizontal.
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+    .topo-conteudo {
+        flex-wrap: wrap;
+        gap: 0;
+        padding: 10px 20px 0;
+    }
+
+    .navegacao {
+        order: 3;
+        flex: 1 0 100%;
+    }
+
+    .nav-interno a {
+        min-height: 42px;
+        padding: 0 11px;
+    }
+
+    [data-pagina="agenda"] .agenda-corpo {
+        grid-template-columns: 1fr;
+    }
+
+    .metricas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 0;
+    }
+
+    .metrica {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--linha);
+    }
+
+    .metrica:first-child {
+        padding-left: 14px;
+    }
+
+    .metrica:nth-child(3) {
+        border-right: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .filtros {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filtros-financeiro {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filtros-financeiro .botao {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 700px) {
+    main {
+        padding: 20px 14px 32px;
+    }
+
+    .topo-conteudo {
+        padding: 10px 14px 0;
+    }
+
+    .marca strong {
+        font-size: 16px;
+    }
+
+    .nav-interno a {
+        padding: 0 10px;
+    }
+
+    .introducao {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 15px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .metricas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 0;
+    }
+
+    .metrica {
+        padding: 12px;
+        border-right: 1px solid var(--linha);
+        border-bottom: 1px solid var(--linha);
+    }
+
+    .metrica:nth-child(2n) {
+        border-right: 0;
+    }
+
+    .metrica:nth-child(3) {
+        border-right: 1px solid var(--linha);
+    }
+
+    .metrica:last-child {
+        grid-column: 1 / -1;
+        border-right: 0;
+        border-bottom: 0;
+    }
+
+    .metrica dd {
+        font-size: 20px;
+    }
+
+    .formulario {
+        padding: 16px;
+    }
+
+    .filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .filtros-secundarios {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filtros-secundarios .botao {
+        grid-column: 1 / -1;
+    }
+
+    .tabela-wrap {
+        max-width: 100%;
+    }
+
+    [data-pagina="agenda"] table {
+        min-width: 720px;
+    }
+
+    [data-pagina="servicos"] table {
+        min-width: 580px;
+    }
+
+    .rodape {
+        padding: 12px 14px;
+        flex-wrap: wrap;
+    }
+
+    .painel-titulo {
+        flex-wrap: wrap;
+    }
+
+    .cadastro .campo,
+    .cadastro .campo-compacto {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .dupla,
+    .filtros-secundarios,
+    .filtros-financeiro {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+    </head>
+<body>
+    <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+    <!-- Cabeçalho horizontal evoluído da base do Ariel (marca SVG inline + tema) com navegação SPA V3. -->
+<header class="topo">
+    <div class="topo-conteudo">
+        <a class="marca" href="#/inicio">
+            <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="20" cy="20" r="18"></circle>
+                <circle cx="12" cy="27" r="4"></circle>
+                <circle cx="28" cy="27" r="4"></circle>
+                <path d="M15 24 30 9M25 24 10 9M20 17v5" stroke-linecap="round"></path>
+            </svg>
+            <div>
+                <strong>Ferro &amp; Navalha</strong>
+                <small>Barbearia clássica</small>
+            </div>
+        </a>
+
+        <nav aria-label="Menu principal" class="navegacao">
+            <div class="nav-interno">
+                <a data-rota="inicio" href="#/inicio">Início</a>
+                <a data-rota="agenda" href="#/agenda">Agenda</a>
+                <a data-rota="agendar" href="#/agendar">Agendar</a>
+                <a data-rota="clientes" href="#/clientes">Clientes</a>
+                <a data-rota="servicos" href="#/servicos">Serviços</a>
+                <a data-rota="equipe" href="#/equipe">Equipe</a>
+                <a data-rota="financeiro" href="#/financeiro">Financeiro</a>
+            </div>
+        </nav>
+
+        <div class="topo-acoes">
+            <span class="topo-status" id="indicador-carregamento" aria-live="polite" hidden>Processando...</span>
+            <button type="button" id="btn-tema" aria-pressed="false" title="Alternar entre tema claro e escuro">Tema escuro</button>
+        </div>
+    </div>
+</header>
+
+    <main id="conteudo" tabindex="-1">
+        <div class="introducao">
+            <div>
+                <p class="sobrelinha" id="caminho-pagina">Recepção / inicio</p>
+                <h1 id="titulo-pagina">Início</h1>
+                <p class="subtitulo" id="descricao-pagina">Acompanhe o movimento da barbearia.</p>
+            </div>
+            <p class="data-hoje" id="data-hoje"></p>
+        </div>
+
+        <div aria-live="polite" class="notificacao" id="notificacao" role="status"></div>
+
+        <!-- Página SPA Início: visão geral operacional baseada nos KPIs do Ariel e no layout V3. -->
+<div class="pagina" data-pagina="inicio" hidden>
+    <dl aria-label="Resumo operacional da barbearia" class="metricas">
+        <div class="metrica">
+            <dt>Atendimentos hoje</dt>
+            <dd id="resumo-hoje">0</dd>
+        </div>
+        <div class="metrica">
+            <dt>Pendentes</dt>
+            <dd id="resumo-pendentes">0</dd>
+        </div>
+        <div class="metrica">
+            <dt>Concluídos</dt>
+            <dd id="resumo-atendidos">0</dd>
+        </div>
+        <div class="metrica">
+            <dt>Faturamento</dt>
+            <dd>
+                <span id="total-geral">R$ 0,00</span>
+                <small id="resumo-recebido">Recebido: R$ 0,00</small>
+            </dd>
+        </div>
+        <div class="metrica">
+            <dt>Ticket médio</dt>
+            <dd id="ticket-medio">R$ 0,00</dd>
+        </div>
+    </dl>
+
+    <section class="painel" aria-labelledby="titulo-proximos">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-proximos">Próximos atendimentos</h2>
+            </div>
+            <a class="botao primario" href="#/agendar">+ Novo agendamento</a>
+        </div>
+        <div class="lista-simples" id="proximos"></div>
+        <a class="link-rodape-secao" href="#/agenda">Abrir agenda completa</a>
+    </section>
+</div>
+        <!-- Página SPA Agenda: evoluída do painel de pedidos do Ariel (busca, filtros, ordenação) para tabela V3 + grade de horários. -->
+<div class="pagina" data-pagina="agenda" hidden>
+    <section id="painel-agenda" class="painel" aria-labelledby="titulo-agenda">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-agenda">Agendamentos</h2>
+            </div>
+            <button type="button" id="btn-exportar" class="botao">Exportar CSV</button>
+            <a class="botao primario" href="#/agendar">+ Agendamento</a>
+        </div>
+
+        <div class="agenda-corpo">
+            <div class="filtros">
+                <div class="campo">
+                    <label for="busca-cliente">Buscar cliente ou serviço</label>
+                    <input type="search" id="busca-cliente" name="busca-cliente" placeholder="Nome, telefone ou serviço">
+                </div>
+                <div class="campo">
+                    <label for="filtro-profissional">Profissional</label>
+                    <select id="filtro-profissional" name="filtro-profissional">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="filtro-modalidade">Local</label>
+                    <select id="filtro-modalidade" name="filtro-modalidade">
+                        <option value="">Todos</option>
+                        <option value="BARBEARIA">Na barbearia</option>
+                        <option value="DOMICILIO">Em domicílio</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="filtro-status">Situação</label>
+                    <select id="filtro-status" name="filtro-status">
+                        <option value="">Todas</option>
+                        <option value="AGENDADO">Agendado</option>
+                        <option value="ATENDIDO">Atendido</option>
+                        <option value="CANCELADO">Cancelado</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="filtros-secundarios">
+                <div class="campo">
+                    <label for="filtro-data">Data</label>
+                    <input type="date" id="filtro-data" name="filtro-data">
+                </div>
+                <div class="campo">
+                    <label for="ordenar-lista">Ordenar por</label>
+                    <select id="ordenar-lista" name="ordenar-lista">
+                        <option value="horario">Data e horário</option>
+                        <option value="recente">Mais recentes</option>
+                        <option value="valor">Maior valor</option>
+                        <option value="nome">Cliente (A–Z)</option>
+                        <option value="prioridade">Prioridade</option>
+                    </select>
+                </div>
+                <button type="button" id="btn-limpar-filtros" class="botao">Limpar filtros</button>
+            </div>
+
+            <p id="resultado" class="resultado" aria-live="polite"></p>
+
+            <div class="tabela-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Data / hora</th>
+                            <th scope="col">Cliente / serviço</th>
+                            <th scope="col">Profissional</th>
+                            <th scope="col">Valor</th>
+                            <th scope="col">Situação</th>
+                            <th scope="col">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-reservas"></tbody>
+                </table>
+            </div>
+
+            <div id="lista-vazia" class="vazio" hidden>
+                <strong>Nenhum agendamento</strong>
+                <span id="texto-vazio">Registre o primeiro atendimento na página Agendar.</span>
+            </div>
+
+            <section class="grade-horarios" aria-labelledby="titulo-grade-horarios">
+                <div class="grade-horarios-topo">
+                    <h3 id="titulo-grade-horarios">Horários disponíveis</h3>
+                    <span class="ajuda" id="subtitulo-grade-horarios">Selecione um horário livre para iniciar um agendamento.</span>
+                </div>
+                <div class="grade-slots" id="grade-horarios-lista"></div>
+            </section>
+
+            <p class="aviso-local" id="aviso-origem-dados">Dados salvos localmente para desenvolvimento. Utilize informações fictícias.</p>
+        </div>
+    </section>
+</div>
+        <!-- Página SPA Agendar: preserva os 10 campos obrigatórios estruturados pelo Ariel e incorpora cliente/profissional/data/duração. -->
+<div class="pagina" data-pagina="agendar" hidden>
+    <section id="painel-formulario" class="painel" aria-labelledby="titulo-formulario">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-formulario">Novo agendamento</h2>
+                <p>Campos marcados com * são obrigatórios. Expediente de 09h às 21h.</p>
+            </div>
+        </div>
+
+        <form id="form-reserva" class="formulario" novalidate>
+            <fieldset class="secao-form">
+                <legend>Cliente</legend>
+                <div class="campo">
+                    <label for="cliente-cadastrado">Cliente cadastrado (opcional)</label>
+                    <select id="cliente-cadastrado" name="clienteCadastrado">
+                        <option value="">Preencher manualmente</option>
+                    </select>
+                </div>
+
+                <!-- 1. Nome do cliente (input text obrigatório) & 2. Telefone (input tel opcional) -->
+                <div class="dupla">
+                    <div class="campo">
+                        <label for="nome">Nome *</label>
+                        <input type="text" id="nome" name="nome" maxlength="100" placeholder="Nome completo" autocomplete="name" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="telefone">Telefone / WhatsApp</label>
+                        <input type="tel" id="telefone" name="telefone" maxlength="24" placeholder="(85) 99999-0000" autocomplete="tel">
+                    </div>
+                </div>
+
+                <label class="opcao" id="container-salvar-cliente">
+                    <input type="checkbox" id="salvar-novo-cliente" name="salvarNovoCliente">
+                    <span>Salvar este cliente no cadastro de clientes</span>
+                </label>
+            </fieldset>
+
+            <fieldset class="secao-form">
+                <legend>Serviço</legend>
+                <!-- 3. Serviço principal (select obrigatório; >= 4 opções com data-preco) -->
+                <div class="campo">
+                    <label for="servico">Serviço principal *</label>
+                    <select id="servico" name="servico" required>
+                        <option value="">Selecione um serviço</option>
+                    </select>
+                </div>
+
+                <!-- 4. Categoria do profissional (radio obrigatório; data-preco) -->
+                <fieldset class="grupo-opcao" id="grupo-profissional">
+                    <legend>Categoria do profissional *</legend>
+                    <div class="opcoes" id="profissionais"></div>
+                </fieldset>
+
+                <div class="campo">
+                    <label for="barbeiro">Profissional responsável</label>
+                    <select id="barbeiro" name="barbeiro">
+                        <option value="">Qualquer profissional disponível</option>
+                    </select>
+                    <small class="ajuda">Ao escolher um profissional da equipe, a categoria correspondente é selecionada automaticamente.</small>
+                </div>
+
+                <!-- 6. Adicionais / Cuidados extras (checkbox; >= 5 opções com data-preco) -->
+                <fieldset class="grupo-opcao" id="grupo-adicionais">
+                    <legend>Cuidados extras (opcionais)</legend>
+                    <div class="opcoes" id="adicionais"></div>
+                </fieldset>
+
+                <!-- 5. Quantidade (input number 1..5) & 7. Prioridade (range 0..5 com valor ao vivo) -->
+                <div class="dupla">
+                    <div class="campo">
+                        <label for="quantidade">Quantidade de vagas *</label>
+                        <input type="number" id="quantidade" name="quantidade" min="1" max="5" value="1" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="prioridade">Nível de prioridade</label>
+                        <div class="range">
+                            <input type="range" id="prioridade" name="prioridade" min="0" max="5" value="0">
+                            <output for="prioridade" id="valor-prioridade">0/5</output>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="secao-form">
+                <legend>Horário e local</legend>
+                <!-- 8. Modalidade de atendimento (radio obrigatório) -->
+                <fieldset class="grupo-opcao" id="grupo-modalidade">
+                    <legend>Modalidade *</legend>
+                    <div class="inline">
+                        <label class="opcao">
+                            <input type="radio" name="modalidade" value="BARBEARIA" required>
+                            <span>Na barbearia</span>
+                        </label>
+                        <label class="opcao">
+                            <input type="radio" name="modalidade" value="DOMICILIO" required>
+                            <span>Em domicílio</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- 9. Data e horário desejado (input time obrigatório dentro do expediente) -->
+                <div class="dupla">
+                    <div class="campo">
+                        <label for="data">Data *</label>
+                        <input type="date" id="data" name="data" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="horario">Horário *</label>
+                        <input type="time" id="horario" name="horario" min="09:00" max="20:59" required>
+                    </div>
+                </div>
+
+                <!-- 10. Observações (textarea opcional) -->
+                <div class="campo">
+                    <label for="observacoes">Observações</label>
+                    <textarea id="observacoes" name="observacoes" maxlength="500" placeholder="Preferências de corte ou endereço para atendimento em domicílio"></textarea>
+                </div>
+
+                <p class="ajuda" id="fim-previsto" aria-live="polite"></p>
+            </fieldset>
+
+            <!-- Prévia do valor calculado em tempo real (componente preservado e adaptado ao visual V3). -->
+<div class="preco" aria-live="polite">
+    <span>Valor estimado</span>
+    <strong id="valor-tempo-real">R$ 0,00</strong>
+</div>
+
+            <!-- Mensagens de validação geradas via DOM (RF03) -->
+            <div id="mensagens" class="erro" hidden role="alert"></div>
+
+            <div class="botoes">
+                <button type="submit" id="btn-adicionar" class="botao primario">Registrar agendamento</button>
+                <button type="button" id="btn-limpar" class="botao">Limpar</button>
+                <button type="button" id="btn-cancelar-edicao" class="botao" hidden>Cancelar edição</button>
+            </div>
+        </form>
+    </section>
+</div>
+        <!-- Página SPA Clientes: cadastro, busca, edição, histórico inline e exclusão com integridade. -->
+<div class="pagina" data-pagina="clientes" hidden>
+    <section class="painel" aria-labelledby="titulo-clientes">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-clientes">Cadastro de clientes</h2>
+            </div>
+        </div>
+
+        <form class="cadastro" id="form-cliente" novalidate>
+            <input id="cliente-id" type="hidden">
+            <div class="campo">
+                <label for="cliente-nome">Nome *</label>
+                <input id="cliente-nome" maxlength="100" placeholder="Nome completo" required type="text">
+            </div>
+            <div class="campo campo-compacto">
+                <label for="cliente-telefone">Telefone</label>
+                <input id="cliente-telefone" maxlength="24" placeholder="(85) 99999-0000" type="tel">
+            </div>
+            <div class="campo">
+                <label for="cliente-email">E-mail</label>
+                <input id="cliente-email" maxlength="120" placeholder="cliente@exemplo.com" type="email">
+            </div>
+            <div class="campo">
+                <label for="cliente-observacoes">Observações</label>
+                <input id="cliente-observacoes" maxlength="200" placeholder="Preferências de atendimento" type="text">
+            </div>
+            <button class="botao primario" id="btn-salvar-cliente" type="submit">Salvar cliente</button>
+            <button class="botao" id="btn-limpar-cliente" type="reset">Limpar</button>
+        </form>
+
+        <div class="erro" hidden id="mensagens-cliente" role="alert"></div>
+
+        <div class="agenda-corpo">
+            <div class="barra-busca">
+                <div class="campo">
+                    <label for="busca-cadastro">Buscar cliente</label>
+                    <input id="busca-cadastro" placeholder="Nome, telefone ou e-mail" type="search">
+                </div>
+            </div>
+            <div class="lista-simples" id="lista-clientes"></div>
+        </div>
+    </section>
+</div>
+        <!-- Página SPA Serviços: gestão do catálogo de serviços principais e cuidados extras. -->
+<div class="pagina" data-pagina="servicos" hidden>
+    <section class="painel" aria-labelledby="titulo-servicos">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-servicos">Catálogo de serviços</h2>
+            </div>
+        </div>
+
+        <form class="cadastro" id="form-servico" novalidate>
+            <input id="servico-id" type="hidden">
+            <div class="campo">
+                <label for="servico-nome">Nome do serviço *</label>
+                <input id="servico-nome" maxlength="100" placeholder="Ex.: Corte Social" required type="text">
+            </div>
+            <div class="campo campo-compacto">
+                <label for="servico-categoria">Categoria *</label>
+                <select id="servico-categoria" required>
+                    <option value="Corte">Corte</option>
+                    <option value="Barba">Barba</option>
+                    <option value="Combo">Combo</option>
+                    <option value="Química">Química</option>
+                    <option value="Pacote">Pacote</option>
+                    <option value="Outro">Outro</option>
+                </select>
+            </div>
+            <div class="campo campo-compacto">
+                <label for="servico-preco">Preço (R$) *</label>
+                <input id="servico-preco" min="0" placeholder="45,00" required step="0.01" type="number">
+            </div>
+            <div class="campo campo-compacto">
+                <label for="servico-duracao">Duração (min) *</label>
+                <input id="servico-duracao" max="480" min="5" placeholder="30" required step="5" type="number">
+            </div>
+            <button class="botao primario" id="btn-salvar-servico" type="submit">Salvar serviço</button>
+            <button class="botao" id="btn-limpar-servico" type="reset">Limpar</button>
+        </form>
+
+        <div class="erro" hidden id="mensagens-servico" role="alert"></div>
+
+        <div class="agenda-corpo">
+            <div class="barra-busca">
+                <div class="campo">
+                    <label for="busca-servico">Buscar serviço</label>
+                    <input id="busca-servico" placeholder="Nome ou categoria" type="search">
+                </div>
+                <div class="campo campo-compacto">
+                    <label for="filtro-servico-ativo">Situação</label>
+                    <select id="filtro-servico-ativo">
+                        <option value="todos">Todos</option>
+                        <option value="ativos">Ativos</option>
+                        <option value="inativos">Inativos</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="tabela-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Serviço</th>
+                            <th scope="col">Categoria</th>
+                            <th scope="col">Duração</th>
+                            <th scope="col">Preço base</th>
+                            <th scope="col">Situação</th>
+                            <th scope="col">Concluídos</th>
+                            <th scope="col">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-servicos"></tbody>
+                </table>
+            </div>
+
+            <h2 class="sec-titulo" id="titulo-adicionais">Cuidados extras (adicionais)</h2>
+
+            <form class="cadastro" id="form-adicional" novalidate>
+                <input id="adicional-id" type="hidden">
+                <div class="campo">
+                    <label for="adicional-nome">Nome do adicional *</label>
+                    <input id="adicional-nome" maxlength="100" placeholder="Ex.: Sobrancelha na Navalha" required type="text">
+                </div>
+                <div class="campo campo-compacto">
+                    <label for="adicional-preco">Preço (R$) *</label>
+                    <input id="adicional-preco" min="0" placeholder="15,00" required step="0.01" type="number">
+                </div>
+                <div class="campo campo-compacto">
+                    <label for="adicional-duracao">Duração (min) *</label>
+                    <input id="adicional-duracao" max="180" min="0" placeholder="10" required step="5" type="number">
+                </div>
+                <button class="botao primario" id="btn-salvar-adicional" type="submit">Salvar adicional</button>
+                <button class="botao" id="btn-limpar-adicional" type="reset">Limpar</button>
+            </form>
+
+            <div class="erro" hidden id="mensagens-adicional" role="alert"></div>
+
+            <div class="lista-simples" id="lista-extras"></div>
+        </div>
+    </section>
+</div>
+        <!-- Página SPA Equipe: cadastro, especialidade, categoria, disponibilidade, ativação e atendimentos. -->
+<div class="pagina" data-pagina="equipe" hidden>
+    <section class="painel" aria-labelledby="titulo-equipe">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-equipe">Profissionais da barbearia</h2>
+            </div>
+        </div>
+
+        <form class="cadastro" id="form-equipe" novalidate>
+            <input id="equipe-id" type="hidden">
+            <div class="campo">
+                <label for="equipe-nome">Nome *</label>
+                <input id="equipe-nome" maxlength="100" placeholder="Nome do profissional" required type="text">
+            </div>
+            <div class="campo">
+                <label for="equipe-especialidade">Especialidade</label>
+                <input id="equipe-especialidade" maxlength="100" placeholder="Ex.: Degradê e barba clássica" type="text">
+            </div>
+            <div class="campo campo-compacto">
+                <label for="equipe-categoria">Categoria *</label>
+                <select id="equipe-categoria" required>
+                    <option value="JUNIOR">Júnior</option>
+                    <option value="SENIOR">Sênior</option>
+                    <option value="MASTER">Master</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label for="equipe-disponibilidade">Disponibilidade</label>
+                <input id="equipe-disponibilidade" maxlength="100" placeholder="Ex.: Seg a Sáb · 09h às 21h" type="text">
+            </div>
+            <button class="botao primario" id="btn-salvar-equipe" type="submit">Salvar profissional</button>
+            <button class="botao" id="btn-limpar-equipe" type="reset">Limpar</button>
+        </form>
+
+        <div class="erro" hidden id="mensagens-equipe" role="alert"></div>
+
+        <div class="agenda-corpo">
+            <div class="lista-simples" id="lista-equipe"></div>
+        </div>
+    </section>
+</div>
+        <!-- Página SPA Financeiro: controle demonstrativo de recebimentos, período, ticket médio e CSV. -->
+<div class="pagina" data-pagina="financeiro" hidden>
+    <dl aria-label="Resumo financeiro do período" class="metricas">
+        <div class="metrica">
+            <dt>Previsto (agendados)</dt>
+            <dd id="fin-previsto">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Recebido</dt>
+            <dd id="fin-recebido">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Pendente (atendidos)</dt>
+            <dd id="fin-pendente">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Ticket médio</dt>
+            <dd id="fin-ticket-medio">R$ 0,00</dd>
+        </div>
+        <div class="metrica">
+            <dt>Pagamentos</dt>
+            <dd id="fin-qtd">0</dd>
+        </div>
+    </dl>
+
+    <section class="painel" aria-labelledby="titulo-financeiro">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-financeiro">Controle de recebimentos</h2>
+            </div>
+            <button class="botao" id="btn-exportar-financeiro" type="button">Exportar relatório CSV</button>
+        </div>
+
+        <div class="agenda-corpo">
+            <div class="filtros-financeiro">
+                <div class="campo">
+                    <label for="fin-data-inicio">Data inicial</label>
+                    <input id="fin-data-inicio" type="date">
+                </div>
+                <div class="campo">
+                    <label for="fin-data-fim">Data final</label>
+                    <input id="fin-data-fim" type="date">
+                </div>
+                <div class="campo">
+                    <label for="fin-forma">Forma de pagamento</label>
+                    <select id="fin-forma">
+                        <option value="">Todas</option>
+                        <option value="PIX">Pix</option>
+                        <option value="DINHEIRO">Dinheiro</option>
+                        <option value="CARTAO_CREDITO">Cartão de crédito</option>
+                        <option value="CARTAO_DEBITO">Cartão de débito</option>
+                        <option value="PENDENTE">Somente pendentes</option>
+                    </select>
+                </div>
+                <button class="botao" id="btn-limpar-fin" type="button">Limpar período</button>
+            </div>
+
+            <div class="lista-simples" id="lista-financeiro"></div>
+
+            <p class="aviso-local aviso-rodape-secao">
+                Controle demonstrativo. Não realiza cobranças reais, não emite notas fiscais e não integra gateways de pagamento.
+            </p>
+        </div>
+    </section>
+</div>
+    </main>
+
+    <footer class="rodape">
+        <span>Ferro &amp; Navalha · Sistema de gestão de barbearia</span>
+        <span>IFCE Campus Maracanaú · Programação Web I · 2026.2</span>
+    </footer>
+
+    <!-- Modal própria de confirmação (recurso Nível 3 do Ariel refatorado para <dialog> nativo acessível). -->
+<dialog id="modal-confirmacao" aria-labelledby="titulo-modal">
+    <h2 id="titulo-modal">Confirmar ação</h2>
+    <p id="texto-modal"></p>
+    <div class="botoes">
+        <button type="button" id="btn-cancelar-remocao" class="botao" autofocus>Cancelar</button>
+        <button type="button" id="btn-confirmar-remocao" class="botao perigo">Confirmar</button>
+    </div>
+</dialog>
+<script>
+// GERADO AUTOMATICAMENTE A PARTIR DE src/js/ POR scripts/build.mjs — NÃO EDITAR MANUALMENTE
+(function () {
+    'use strict';
+
+    /* --- src/js/configuracao.js --- */
+    /* ==========================================================================
+       CONFIGURAÇÃO CENTRALIZADA, ENUMS, CATÁLOGOS INICIAIS E ERROS DE DOMÍNIO
+       Todos os valores monetários são representados em centavos inteiros.
+       ========================================================================== */
+
+    const CONFIGURACAO = Object.freeze({
+        modoApi: 'local', // 'local' | 'http' (sem fallback automático para localStorage em modo HTTP)
+        apiBaseUrl: '/api',
+        timeoutMs: 10000,
+        atrasoRevogacaoBlobMs: 1000,
+        expediente: Object.freeze({
+            aberturaHora: '09:00',
+            fechamentoHora: '21:00',
+            aberturaMinutos: 9 * 60,
+            fechamentoMinutos: 21 * 60,
+            intervaloGradeMinutos: 30,
+            duracaoPadraoMinutos: 30
+        }),
+        limites: Object.freeze({
+            nomeMax: 100,
+            telefoneMax: 24,
+            emailMax: 120,
+            observacoesMax: 500,
+            especialidadeMax: 100,
+            disponibilidadeMax: 100,
+            vagasMin: 1,
+            vagasMax: 5,
+            prioridadeMin: 0,
+            prioridadeMax: 5,
+            duracaoMinServico: 5,
+            duracaoMaxServico: 480,
+            duracaoMaxAdicional: 180,
+            proximosInicioMax: 6
+        }),
+        chavesArmazenamento: Object.freeze({
+            agendamentos: 'fn-v3-agendamentos',
+            clientes: 'fn-v3-clientes',
+            servicos: 'fn-v3-servicos',
+            adicionais: 'fn-v3-adicionais',
+            profissionais: 'fn-v3-profissionais',
+            pagamentos: 'fn-v3-pagamentos',
+            tema: 'fn-v3-tema'
+        })
+    });
+
+    const CATEGORIAS_PROFISSIONAL = Object.freeze({
+        JUNIOR: Object.freeze({ codigo: 'JUNIOR', rotulo: 'Júnior', adicionalCentavos: 0 }),
+        SENIOR: Object.freeze({ codigo: 'SENIOR', rotulo: 'Sênior', adicionalCentavos: 1000 }),
+        MASTER: Object.freeze({ codigo: 'MASTER', rotulo: 'Master', adicionalCentavos: 2500 })
+    });
+
+    const MODALIDADES = Object.freeze({
+        BARBEARIA: 'Na barbearia',
+        DOMICILIO: 'Em domicílio'
+    });
+
+    const STATUS_AGENDAMENTO = Object.freeze({
+        AGENDADO: 'Agendado',
+        ATENDIDO: 'Atendido',
+        CANCELADO: 'Cancelado'
+    });
+
+    const FORMAS_PAGAMENTO = Object.freeze({
+        PIX: 'Pix',
+        DINHEIRO: 'Dinheiro',
+        CARTAO_CREDITO: 'Cartão de crédito',
+        CARTAO_DEBITO: 'Cartão de débito'
+    });
+
+    const CATEGORIAS_SERVICO = Object.freeze([
+        'Corte', 'Barba', 'Combo', 'Química', 'Pacote', 'Outro'
+    ]);
+
+    const SERVICOS_INICIAIS = Object.freeze([
+        Object.freeze({ id: 'SOCIAL', nome: 'Corte Social', categoria: 'Corte', precoCentavos: 4000, duracaoMinutos: 30, ativo: true }),
+        Object.freeze({ id: 'DEGRADE', nome: 'Degradê Navalhado', categoria: 'Corte', precoCentavos: 5500, duracaoMinutos: 45, ativo: true }),
+        Object.freeze({ id: 'BARBA', nome: 'Barba Terapia (Toalha Quente)', categoria: 'Barba', precoCentavos: 4500, duracaoMinutos: 30, ativo: true }),
+        Object.freeze({ id: 'COMBO', nome: 'Combo Corte + Barba', categoria: 'Combo', precoCentavos: 8500, duracaoMinutos: 60, ativo: true }),
+        Object.freeze({ id: 'PLATINADO', nome: 'Platinado & Corte', categoria: 'Química', precoCentavos: 12000, duracaoMinutos: 120, ativo: true }),
+        Object.freeze({ id: 'NOIVO', nome: 'Pacote Dia do Noivo', categoria: 'Pacote', precoCentavos: 18000, duracaoMinutos: 180, ativo: true })
+    ]);
+
+    const ADICIONAIS_INICIAIS = Object.freeze([
+        Object.freeze({ id: 'SOBRANCELHA', nome: 'Sobrancelha na Navalha', precoCentavos: 1500, duracaoMinutos: 10, ativo: true }),
+        Object.freeze({ id: 'HIDRATACAO', nome: 'Hidratação Capilar', precoCentavos: 2500, duracaoMinutos: 20, ativo: true }),
+        Object.freeze({ id: 'PELE', nome: 'Limpeza de Pele Express', precoCentavos: 3000, duracaoMinutos: 20, ativo: true }),
+        Object.freeze({ id: 'PIGMENTACAO', nome: 'Pigmentação de Barba', precoCentavos: 2000, duracaoMinutos: 15, ativo: true }),
+        Object.freeze({ id: 'MASSAGEM', nome: 'Massagem Facial', precoCentavos: 1800, duracaoMinutos: 15, ativo: true }),
+        Object.freeze({ id: 'CAFE', nome: 'Café Espresso', precoCentavos: 0, duracaoMinutos: 0, ativo: true })
+    ]);
+
+    class ErroAplicacao extends Error {
+        constructor(codigo, mensagem, detalhes = [], statusHttp = 400) {
+            super(mensagem);
+            this.name = 'ErroAplicacao';
+            this.codigo = codigo;
+            this.detalhes = detalhes;
+            this.statusHttp = statusHttp;
+        }
+    }
+
+    /* --- src/js/utilitarios.js --- */
+    /* ==========================================================================
+       UTILITÁRIOS PUROS, FORMATAÇÃO E CRIAÇÃO SEGURA DE ELEMENTOS DOM
+       Evoluído de src/js/utilitarios.js (preservando formatarMoeda e criarElemento).
+       ========================================================================== */
+
+    const formatadorMoeda = new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    });
+
+    // Recebe valor em centavos inteiros para evitar erro de ponto flutuante.
+    function formatarMoeda(centavos) {
+        const seguro = Number.isFinite(centavos) ? centavos : 0;
+        return formatadorMoeda.format(seguro / 100);
+    }
+
+    // Cria elemento textual seguro usando textContent (jamais interpreta texto do usuário como HTML).
+    function criarElemento(tipoElemento, texto, classe = '') {
+        const elemento = document.createElement(tipoElemento);
+        if (texto !== undefined && texto !== null) {
+            elemento.textContent = String(texto);
+        }
+        if (classe) {
+            elemento.className = classe;
+        }
+        return elemento;
+    }
+
+    function criarBotaoAcao(acao, rotulo, id, classe = '') {
+        const botao = criarElemento('button', rotulo, classe ? `botao ${classe}` : 'botao');
+        botao.type = 'button';
+        botao.dataset.acao = acao;
+        if (id !== undefined && id !== null) {
+            botao.dataset.id = id;
+        }
+        return botao;
+    }
+
+    function obterPorId(id) {
+        return document.getElementById(id);
+    }
+
+    function reaisParaCentavos(valorTexto) {
+        const normalizado = String(valorTexto ?? '').trim().replace(',', '.');
+        if (normalizado === '') {
+            return NaN;
+        }
+        const numero = Number(normalizado);
+        if (!Number.isFinite(numero)) {
+            return NaN;
+        }
+        return Math.round(numero * 100);
+    }
+
+    function centavosParaInput(centavos) {
+        return (centavos / 100).toFixed(2);
+    }
+
+    function hojeISO() {
+        const agora = new Date();
+        const ano = agora.getFullYear();
+        const mes = String(agora.getMonth() + 1).padStart(2, '0');
+        const dia = String(agora.getDate()).padStart(2, '0');
+        return `${ano}-${mes}-${dia}`;
+    }
+
+    function horaAtualHHMM() {
+        const agora = new Date();
+        const horas = String(agora.getHours()).padStart(2, '0');
+        const minutos = String(agora.getMinutes()).padStart(2, '0');
+        return `${horas}:${minutos}`;
+    }
+
+    function formatarDataBR(dataIso) {
+        if (!dataIso || !/^\d{4}-\d{2}-\d{2}$/.test(dataIso)) {
+            return '';
+        }
+        return dataIso.split('-').reverse().join('/');
+    }
+
+    function normalizarTexto(texto) {
+        return String(texto ?? '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+    }
+
+    function horaParaMinutos(horario) {
+        if (!/^\d{2}:\d{2}$/.test(String(horario ?? ''))) {
+            return NaN;
+        }
+        return Number(horario.slice(0, 2)) * 60 + Number(horario.slice(3, 5));
+    }
+
+    function minutosParaHora(totalMinutos) {
+        const horas = String(Math.floor(totalMinutos / 60)).padStart(2, '0');
+        const minutos = String(totalMinutos % 60).padStart(2, '0');
+        return `${horas}:${minutos}`;
+    }
+
+    function pertenceA(objeto, chave) {
+        return Object.prototype.hasOwnProperty.call(objeto, chave);
+    }
+
+    function gerarId(prefixo = 'reg') {
+        if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+            return globalThis.crypto.randomUUID();
+        }
+        return `${prefixo}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    // Protege exportações CSV contra injeção de fórmulas em planilhas.
+    function escaparCampoCsv(valor) {
+        let texto = String(valor ?? '');
+        if (/^\s*[=+\-@\t\r]/.test(texto)) {
+            texto = "'" + texto;
+        }
+        return '"' + texto.replaceAll('"', '""') + '"';
+    }
+
+    function baixarCsv(nomeArquivo, cabecalho, linhas) {
+        const conteudo = [cabecalho, ...linhas]
+            .map(linha => linha.map(escaparCampoCsv).join(';'))
+            .join('\r\n');
+        const blob = new Blob(['\ufeff' + conteudo], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = nomeArquivo;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), CONFIGURACAO.atrasoRevogacaoBlobMs);
+    }
+
+    function preencherOpcoesSelect(select, itens, mapearOpcao, valorPreferido = select.value) {
+        while (select.options.length > 1) {
+            select.remove(1);
+        }
+        for (const item of itens) {
+            const { valor, rotulo, dataset } = mapearOpcao(item);
+            const opcao = criarElemento('option', rotulo);
+            opcao.value = valor;
+            if (dataset) {
+                for (const [chave, dado] of Object.entries(dataset)) {
+                    opcao.dataset[chave] = dado;
+                }
+            }
+            select.append(opcao);
+        }
+        select.value = [...select.options].some(o => o.value === valorPreferido) ? valorPreferido : '';
+    }
+
+    function preencherListaSimples(containerId, linhas, mensagemVazia) {
+        const container = obterPorId(containerId);
+        if (linhas.length === 0) {
+            container.replaceChildren(criarElemento('p', mensagemVazia, 'aviso-local'));
+            return;
+        }
+        container.replaceChildren(...linhas);
+    }
+
+    /* --- src/js/calculos.js --- */
+    /* ==========================================================================
+       CÁLCULOS DE DOMÍNIO (Funções puras sem acesso ao DOM, em centavos inteiros)
+       Refatorado de src/js/calculos.js (evoluindo calcularSubtotal para barbearia).
+       ========================================================================== */
+
+    function calcularSubtotal(precoServicoCentavos, adicionalProfissionalCentavos, somaAdicionaisCentavos, quantidade) {
+        const valores = [precoServicoCentavos, adicionalProfissionalCentavos, somaAdicionaisCentavos, quantidade];
+        for (const valor of valores) {
+            if (!Number.isFinite(valor)) {
+                return 0;
+            }
+        }
+        if (precoServicoCentavos < 0 || adicionalProfissionalCentavos < 0 || somaAdicionaisCentavos < 0) {
+            return 0;
+        }
+        if (!Number.isInteger(quantidade) || quantidade < CONFIGURACAO.limites.vagasMin || quantidade > CONFIGURACAO.limites.vagasMax) {
+            return 0;
+        }
+        return (precoServicoCentavos + adicionalProfissionalCentavos + somaAdicionaisCentavos) * quantidade;
+    }
+
+    const CalculadoraDominio = Object.freeze({
+        calcularValorCentavos(dados, servicos, adicionais) {
+            const servico = servicos.find(item => item.id === dados.servicoId);
+            const categoria = CATEGORIAS_PROFISSIONAL[dados.categoriaProfissional];
+            if (!servico || !categoria) {
+                return 0;
+            }
+            const adicionaisUnicos = [...new Set(dados.adicionaisIds || [])];
+            const somaAdicionais = adicionaisUnicos.reduce((total, id) => {
+                const extra = adicionais.find(item => item.id === id);
+                return total + (extra ? extra.precoCentavos : 0);
+            }, 0);
+            return calcularSubtotal(servico.precoCentavos, categoria.adicionalCentavos, somaAdicionais, dados.quantidade);
+        },
+
+        calcularDuracaoMinutos(dados, servicos, adicionais) {
+            const servico = servicos.find(item => item.id === dados.servicoId);
+            if (!servico) {
+                return 0;
+            }
+            const quantidade = Number.isInteger(dados.quantidade) && dados.quantidade >= 1 ? dados.quantidade : 1;
+            const adicionaisUnicos = [...new Set(dados.adicionaisIds || [])];
+            const somaExtras = adicionaisUnicos.reduce((total, id) => {
+                const extra = adicionais.find(item => item.id === id);
+                return total + (extra ? extra.duracaoMinutos : 0);
+            }, 0);
+            return (servico.duracaoMinutos + somaExtras) * quantidade;
+        },
+
+        calcularResumoInicio(agendamentos, pagamentos, dataHoje) {
+            const mapaPagamentos = new Map(pagamentos.map(p => [p.agendamentoId, p]));
+            const ativos = agendamentos.filter(item => item.status !== 'CANCELADO');
+            const hoje = ativos.filter(item => item.data === dataHoje).length;
+            const pendentes = agendamentos.filter(item => item.status === 'AGENDADO').length;
+            const concluidos = agendamentos.filter(item => item.status === 'ATENDIDO').length;
+            const faturamentoPrevisto = ativos.reduce((soma, item) => soma + item.valorCentavos, 0);
+            const faturamentoRecebido = agendamentos
+                .filter(item => item.status === 'ATENDIDO' && mapaPagamentos.has(item.id))
+                .reduce((soma, item) => soma + mapaPagamentos.get(item.id).valorCentavos, 0);
+            const ticketMedio = ativos.length > 0 ? Math.round(faturamentoPrevisto / ativos.length) : 0;
+
+            return {
+                hoje,
+                pendentes,
+                concluidos,
+                faturamentoPrevisto,
+                faturamentoRecebido,
+                ticketMedio
+            };
+        },
+
+        calcularResumoFinanceiro(agendamentosFiltrados, pagamentos) {
+            const mapaPagamentos = new Map(pagamentos.map(p => [p.agendamentoId, p]));
+            const agendados = agendamentosFiltrados.filter(item => item.status === 'AGENDADO');
+            const atendidos = agendamentosFiltrados.filter(item => item.status === 'ATENDIDO');
+            const pagos = atendidos.filter(item => mapaPagamentos.has(item.id));
+            const pendentes = atendidos.filter(item => !mapaPagamentos.has(item.id));
+
+            const previstoCentavos = agendados.reduce((soma, item) => soma + item.valorCentavos, 0);
+            const recebidoCentavos = pagos.reduce((soma, item) => soma + mapaPagamentos.get(item.id).valorCentavos, 0);
+            const pendenteCentavos = pendentes.reduce((soma, item) => soma + item.valorCentavos, 0);
+            const ticketMedioCentavos = pagos.length > 0
+                ? Math.round(recebidoCentavos / pagos.length)
+                : (atendidos.length > 0
+                    ? Math.round(atendidos.reduce((s, i) => s + i.valorCentavos, 0) / atendidos.length)
+                    : 0);
+
+            return {
+                previstoCentavos,
+                recebidoCentavos,
+                pendenteCentavos,
+                ticketMedioCentavos,
+                quantidadePagamentos: pagos.length
+            };
+        },
+
+        calcularGradeHorarios(data, profissionalId, agendamentos) {
+            const slots = [];
+            const { aberturaMinutos, fechamentoMinutos, intervaloGradeMinutos } = CONFIGURACAO.expediente;
+            const relevantes = agendamentos.filter(item =>
+                item.status !== 'CANCELADO' &&
+                item.data === data &&
+                (!profissionalId || item.profissionalId === profissionalId)
+            );
+
+            for (let minuto = aberturaMinutos; minuto < fechamentoMinutos; minuto += intervaloGradeMinutos) {
+                const horario = minutosParaHora(minuto);
+                const fimSlot = minuto + intervaloGradeMinutos;
+                const ocupado = relevantes.some(item => {
+                    const inicioItem = horaParaMinutos(item.horario);
+                    const fimItem = inicioItem + (item.duracaoMinutos || CONFIGURACAO.expediente.duracaoPadraoMinutos);
+                    return minuto < fimItem && inicioItem < fimSlot;
+                });
+                slots.push({ horario, ocupado });
+            }
+            return slots;
+        }
+    });
+
+    /* --- src/js/validacao.js --- */
+    /* ==========================================================================
+       VALIDAÇÃO DE DOMÍNIO E EXIBIÇÃO ACESSÍVEL DE ERROS
+       Refatorado de src/js/validacao.js (mantendo padrão ARIA e lista de problemas).
+       ========================================================================== */
+
+    function validarDadosClienteAgendamento(dados, limites, erros) {
+        if (!dados.clienteNome || dados.clienteNome.length > limites.nomeMax) {
+            erros.push({ campo: 'nome', mensagem: `Informe o nome do cliente (até ${limites.nomeMax} caracteres).` });
+        }
+        if (dados.telefone.length > limites.telefoneMax) {
+            erros.push({ campo: 'telefone', mensagem: 'O telefone excede o limite permitido.' });
+        }
+    }
+
+    function validarServicoEProfissionalAgendamento(dados, contexto, anterior, erros) {
+        const { servicos, adicionais, profissionais } = contexto;
+        const servico = servicos.find(item => item.id === dados.servicoId);
+
+        if (!servico) {
+            erros.push({ campo: 'servico', mensagem: 'Selecione um serviço principal.' });
+        } else if (!servico.ativo && (!anterior || anterior.servicoId !== servico.id)) {
+            erros.push({ campo: 'servico', mensagem: 'O serviço escolhido está inativo.' });
+        }
+
+        if (!pertenceA(CATEGORIAS_PROFISSIONAL, dados.categoriaProfissional)) {
+            erros.push({ campo: 'grupo-profissional', mensagem: 'Selecione a categoria do profissional.' });
+        }
+
+        if (dados.profissionalId) {
+            const profissional = profissionais.find(item => item.id === dados.profissionalId);
+            if (!profissional) {
+                erros.push({ campo: 'barbeiro', mensagem: 'O profissional selecionado não foi encontrado.' });
+            } else {
+                if (!profissional.ativo && (!anterior || anterior.profissionalId !== profissional.id)) {
+                    erros.push({ campo: 'barbeiro', mensagem: 'O profissional selecionado está inativo.' });
+                }
+                if (dados.categoriaProfissional && profissional.categoria !== dados.categoriaProfissional) {
+                    erros.push({ campo: 'barbeiro', mensagem: 'A categoria selecionada não corresponde ao profissional escolhido.' });
+                }
+            }
+        }
+
+        if (!Array.isArray(dados.adicionaisIds)) {
+            erros.push({ campo: 'grupo-adicionais', mensagem: 'Lista de cuidados extras inválida.' });
+        } else {
+            for (const idExtra of dados.adicionaisIds) {
+                const extra = adicionais.find(item => item.id === idExtra);
+                const jaEstavaNoAnterior = anterior && anterior.adicionaisIds.includes(idExtra);
+                if (!extra || (!extra.ativo && !jaEstavaNoAnterior)) {
+                    erros.push({ campo: 'grupo-adicionais', mensagem: 'Há cuidados extras indisponíveis ou inativos.' });
+                    break;
+                }
+            }
+        }
+
+        return servico;
+    }
+
+    function validarHorarioEModalidadeAgendamento(dados, contexto, servico, anterior, erros) {
+        const { limites, expediente } = CONFIGURACAO;
+
+        if (!Number.isInteger(dados.quantidade) || dados.quantidade < limites.vagasMin || dados.quantidade > limites.vagasMax) {
+            erros.push({ campo: 'quantidade', mensagem: `Informe de ${limites.vagasMin} a ${limites.vagasMax} vagas.` });
+        }
+        if (!Number.isInteger(dados.prioridade) || dados.prioridade < limites.prioridadeMin || dados.prioridade > limites.prioridadeMax) {
+            erros.push({ campo: 'prioridade', mensagem: `A prioridade deve estar entre ${limites.prioridadeMin} e ${limites.prioridadeMax}.` });
+        }
+        if (!pertenceA(MODALIDADES, dados.modalidade)) {
+            erros.push({ campo: 'grupo-modalidade', mensagem: 'Selecione a modalidade do atendimento.' });
+        }
+
+        if (!ValidadorDominio.validarDataISO(dados.data)) {
+            erros.push({ campo: 'data', mensagem: 'Informe uma data válida.' });
+        } else if (dados.data < hojeISO() && (!anterior || anterior.data !== dados.data)) {
+            erros.push({ campo: 'data', mensagem: 'Escolha uma data a partir de hoje.' });
+        }
+
+        const inicioMinutos = horaParaMinutos(dados.horario);
+        if (Number.isNaN(inicioMinutos) || inicioMinutos < expediente.aberturaMinutos || inicioMinutos >= expediente.fechamentoMinutos) {
+            erros.push({ campo: 'horario', mensagem: `Informe um horário dentro do expediente (${expediente.aberturaHora} às ${expediente.fechamentoHora}).` });
+        } else if (servico && Number.isInteger(dados.quantidade) && dados.quantidade >= limites.vagasMin) {
+            const duracao = CalculadoraDominio.calcularDuracaoMinutos(dados, contexto.servicos, contexto.adicionais);
+            if (inicioMinutos + duracao > expediente.fechamentoMinutos) {
+                erros.push({ campo: 'horario', mensagem: `O atendimento ultrapassa o encerramento do expediente às ${expediente.fechamentoHora}.` });
+            }
+        }
+
+        if (dados.observacoes.length > limites.observacoesMax) {
+            erros.push({ campo: 'observacoes', mensagem: `As observações excedem ${limites.observacoesMax} caracteres.` });
+        }
+    }
+
+    const ValidadorDominio = Object.freeze({
+        validarDataISO(dataTexto) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dataTexto ?? ''))) {
+                return false;
+            }
+            const data = new Date(dataTexto + 'T12:00:00Z');
+            return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === dataTexto;
+        },
+
+        validarAgendamento(dados, contexto, anterior = null) {
+            const erros = [];
+            validarDadosClienteAgendamento(dados, CONFIGURACAO.limites, erros);
+            const servico = validarServicoEProfissionalAgendamento(dados, contexto, anterior, erros);
+            validarHorarioEModalidadeAgendamento(dados, contexto, servico, anterior, erros);
+
+            if (erros.length > 0) {
+                throw new ErroAplicacao('VALIDACAO', erros[0].mensagem, erros, 400);
+            }
+        },
+
+        validarDisponibilidade(agendamento, agendamentosExistentes) {
+            if (agendamento.status === 'CANCELADO') {
+                return;
+            }
+            const inicio = horaParaMinutos(agendamento.horario);
+            const fim = inicio + agendamento.duracaoMinutos;
+
+            if (inicio < CONFIGURACAO.expediente.aberturaMinutos || fim > CONFIGURACAO.expediente.fechamentoMinutos) {
+                throw new ErroAplicacao(
+                    'FORA_EXPEDIENTE',
+                    `O atendimento deve ocorrer integralmente entre ${CONFIGURACAO.expediente.aberturaHora} e ${CONFIGURACAO.expediente.fechamentoHora}.`,
+                    [{ campo: 'horario', mensagem: 'Horário fora do expediente da barbearia.' }],
+                    409
+                );
+            }
+
+            const conflito = agendamentosExistentes.find(outro => {
+                if (outro.id === agendamento.id || outro.status === 'CANCELADO' || outro.data !== agendamento.data) {
+                    return false;
+                }
+                const inicioOutro = horaParaMinutos(outro.horario);
+                const fimOutro = inicioOutro + (outro.duracaoMinutos || CONFIGURACAO.expediente.duracaoPadraoMinutos);
+                const sobreposto = inicio < fimOutro && inicioOutro < fim;
+                if (!sobreposto) {
+                    return false;
+                }
+                if (agendamento.profissionalId && outro.profissionalId) {
+                    return agendamento.profissionalId === outro.profissionalId;
+                }
+                return !agendamento.profissionalId && !outro.profissionalId;
+            });
+
+            if (conflito) {
+                const duracaoConflito = conflito.duracaoMinutos || CONFIGURACAO.expediente.duracaoPadraoMinutos;
+                const terminoConflito = minutosParaHora(horaParaMinutos(conflito.horario) + duracaoConflito);
+                const mensagem = agendamento.profissionalId
+                    ? `Conflito de horário: o profissional selecionado já possui atendimento das ${conflito.horario} às ${terminoConflito}.`
+                    : `Conflito de horário: já existe atendimento sem profissional definido às ${conflito.horario}. Selecione outro horário ou atribua um profissional livre.`;
+                throw new ErroAplicacao('CONFLITO_HORARIO', mensagem, [{ campo: 'horario', mensagem }], 409);
+            }
+        },
+
+        validarCliente(dados) {
+            const erros = [];
+            if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+                erros.push({ campo: 'cliente-nome', mensagem: 'Informe o nome do cliente.' });
+            }
+            if (dados.telefone.length > CONFIGURACAO.limites.telefoneMax) {
+                erros.push({ campo: 'cliente-telefone', mensagem: 'Telefone excede o limite permitido.' });
+            }
+            if (dados.email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email) || dados.email.length > CONFIGURACAO.limites.emailMax)) {
+                erros.push({ campo: 'cliente-email', mensagem: 'Informe um e-mail válido.' });
+            }
+            if (erros.length > 0) {
+                throw new ErroAplicacao('VALIDACAO', erros[0].mensagem, erros, 400);
+            }
+        },
+
+        validarServico(dados) {
+            const erros = [];
+            if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+                erros.push({ campo: 'servico-nome', mensagem: 'Informe o nome do serviço.' });
+            }
+            if (!CATEGORIAS_SERVICO.includes(dados.categoria)) {
+                erros.push({ campo: 'servico-categoria', mensagem: 'Selecione uma categoria válida.' });
+            }
+            if (!Number.isInteger(dados.precoCentavos) || dados.precoCentavos < 0) {
+                erros.push({ campo: 'servico-preco', mensagem: 'Informe um preço válido (maior ou igual a zero).' });
+            }
+            if (!Number.isInteger(dados.duracaoMinutos) || dados.duracaoMinutos < CONFIGURACAO.limites.duracaoMinServico || dados.duracaoMinutos > CONFIGURACAO.limites.duracaoMaxServico) {
+                erros.push({ campo: 'servico-duracao', mensagem: `Informe a duração entre ${CONFIGURACAO.limites.duracaoMinServico} e ${CONFIGURACAO.limites.duracaoMaxServico} minutos.` });
+            }
+            if (erros.length > 0) {
+                throw new ErroAplicacao('VALIDACAO', erros[0].mensagem, erros, 400);
+            }
+        },
+
+        validarAdicional(dados) {
+            const erros = [];
+            if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+                erros.push({ campo: 'adicional-nome', mensagem: 'Informe o nome do adicional.' });
+            }
+            if (!Number.isInteger(dados.precoCentavos) || dados.precoCentavos < 0) {
+                erros.push({ campo: 'adicional-preco', mensagem: 'Informe um preço válido para o adicional.' });
+            }
+            if (!Number.isInteger(dados.duracaoMinutos) || dados.duracaoMinutos < 0 || dados.duracaoMinutos > CONFIGURACAO.limites.duracaoMaxAdicional) {
+                erros.push({ campo: 'adicional-duracao', mensagem: `Informe a duração entre 0 e ${CONFIGURACAO.limites.duracaoMaxAdicional} minutos.` });
+            }
+            if (erros.length > 0) {
+                throw new ErroAplicacao('VALIDACAO', erros[0].mensagem, erros, 400);
+            }
+        },
+
+        validarProfissional(dados) {
+            const erros = [];
+            if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+                erros.push({ campo: 'equipe-nome', mensagem: 'Informe o nome do profissional.' });
+            }
+            if (!pertenceA(CATEGORIAS_PROFISSIONAL, dados.categoria)) {
+                erros.push({ campo: 'equipe-categoria', mensagem: 'Selecione uma categoria válida.' });
+            }
+            if (dados.especialidade.length > CONFIGURACAO.limites.especialidadeMax) {
+                erros.push({ campo: 'equipe-especialidade', mensagem: `A especialidade excede ${CONFIGURACAO.limites.especialidadeMax} caracteres.` });
+            }
+            if (dados.disponibilidade.length > CONFIGURACAO.limites.disponibilidadeMax) {
+                erros.push({ campo: 'equipe-disponibilidade', mensagem: `A disponibilidade excede ${CONFIGURACAO.limites.disponibilidadeMax} caracteres.` });
+            }
+            if (erros.length > 0) {
+                throw new ErroAplicacao('VALIDACAO', erros[0].mensagem, erros, 400);
+            }
+        },
+
+        validarPagamento(dados) {
+            if (!dados.agendamentoId) {
+                throw new ErroAplicacao('VALIDACAO', 'Agendamento não informado para pagamento.', [], 400);
+            }
+            if (!pertenceA(FORMAS_PAGAMENTO, dados.formaPagamento)) {
+                throw new ErroAplicacao('VALIDACAO', 'Selecione uma forma de pagamento válida.', [], 400);
+            }
+            if (!Number.isInteger(dados.valorCentavos) || dados.valorCentavos < 0) {
+                throw new ErroAplicacao('VALIDACAO', 'Valor de pagamento inválido.', [], 400);
+            }
+        }
+    });
+
+    // Evolução direta de limparErros / exibirErros da base do Ariel (ARIA + foco acessível).
+    function limparErrosFormulario(containerId, formElement) {
+        const container = obterPorId(containerId);
+        if (container) {
+            container.replaceChildren();
+            container.hidden = true;
+        }
+        if (formElement) {
+            for (const campo of formElement.querySelectorAll('.campo-invalido')) {
+                campo.classList.remove('campo-invalido');
+                campo.removeAttribute('aria-invalid');
+                campo.removeAttribute('aria-describedby');
+            }
+        }
+    }
+
+    function exibirErrosFormulario(containerId, problemas, formElement) {
+        limparErrosFormulario(containerId, formElement);
+        if (!problemas || problemas.length === 0) {
+            return;
+        }
+
+        const container = obterPorId(containerId);
+        container.hidden = false;
+        let primeiroElemento = null;
+
+        for (const problema of problemas) {
+            const paragrafo = criarElemento('p', problema.mensagem);
+            if (problema.campo) {
+                paragrafo.id = `erro-${containerId}-${problema.campo}`;
+            }
+            container.append(paragrafo);
+
+            if (problema.campo) {
+                const alvo = obterPorId(problema.campo);
+                if (alvo) {
+                    alvo.classList.add('campo-invalido');
+                    alvo.setAttribute('aria-invalid', 'true');
+                    if (paragrafo.id) {
+                        alvo.setAttribute('aria-describedby', paragrafo.id);
+                    }
+                    if (!primeiroElemento) {
+                        primeiroElemento = alvo.matches('input, select, textarea')
+                            ? alvo
+                            : alvo.querySelector('input, select, textarea');
+                    }
+                }
+            }
+        }
+
+        if (primeiroElemento && typeof primeiroElemento.focus === 'function') {
+            primeiroElemento.focus();
+        }
+    }
+
+    /* --- src/js/fabricas.js --- */
+    /* ==========================================================================
+       SIMPLE FACTORIES — CONSTRUÇÃO DE ENTIDADES VÁLIDAS DE DOMÍNIO
+       Garante invariantes e snapshot de valor/duração no momento da criação.
+       ========================================================================== */
+
+    const FabricaEntidades = Object.freeze({
+        criarAgendamento(dados, contexto, anterior = null) {
+            ValidadorDominio.validarAgendamento(dados, contexto, anterior);
+            const servico = contexto.servicos.find(item => item.id === dados.servicoId);
+            const profissional = contexto.profissionais.find(item => item.id === dados.profissionalId) || null;
+            const adicionaisUnicos = [...new Set(dados.adicionaisIds)];
+            const adicionaisNomes = adicionaisUnicos
+                .map(id => contexto.adicionais.find(item => item.id === id)?.nome)
+                .filter(Boolean);
+
+            const valorCentavos = CalculadoraDominio.calcularValorCentavos(dados, contexto.servicos, contexto.adicionais);
+            const duracaoMinutos = CalculadoraDominio.calcularDuracaoMinutos(dados, contexto.servicos, contexto.adicionais);
+
+            return {
+                id: anterior ? anterior.id : gerarId('agd'),
+                clienteId: dados.clienteId || null,
+                clienteNome: dados.clienteNome,
+                telefone: dados.telefone,
+                servicoId: servico.id,
+                servicoNome: servico.nome,
+                categoriaProfissional: dados.categoriaProfissional,
+                profissionalId: profissional ? profissional.id : null,
+                profissionalNome: profissional ? profissional.nome : null,
+                adicionaisIds: adicionaisUnicos,
+                adicionaisNomes,
+                quantidade: dados.quantidade,
+                prioridade: dados.prioridade,
+                modalidade: dados.modalidade,
+                data: dados.data,
+                horario: dados.horario,
+                observacoes: dados.observacoes,
+                duracaoMinutos,
+                valorCentavos,
+                status: anterior ? anterior.status : 'AGENDADO',
+                criadoEm: anterior ? anterior.criadoEm : Date.now(),
+                atualizadoEm: Date.now()
+            };
+        },
+
+        criarCliente(dados, anterior = null) {
+            const normalizado = {
+                nome: String(dados.nome ?? '').trim(),
+                telefone: String(dados.telefone ?? '').trim(),
+                email: String(dados.email ?? '').trim(),
+                observacoes: String(dados.observacoes ?? '').trim()
+            };
+            ValidadorDominio.validarCliente(normalizado);
+            return {
+                id: anterior ? anterior.id : gerarId('cli'),
+                ...normalizado,
+                criadoEm: anterior ? anterior.criadoEm : Date.now()
+            };
+        },
+
+        criarServico(dados, anterior = null) {
+            const normalizado = {
+                nome: String(dados.nome ?? '').trim(),
+                categoria: String(dados.categoria ?? 'Corte').trim(),
+                precoCentavos: dados.precoCentavos,
+                duracaoMinutos: dados.duracaoMinutos,
+                ativo: anterior ? anterior.ativo : true
+            };
+            ValidadorDominio.validarServico(normalizado);
+            return {
+                id: anterior ? anterior.id : gerarId('srv'),
+                ...normalizado
+            };
+        },
+
+        criarAdicional(dados, anterior = null) {
+            const normalizado = {
+                nome: String(dados.nome ?? '').trim(),
+                precoCentavos: dados.precoCentavos,
+                duracaoMinutos: dados.duracaoMinutos,
+                ativo: anterior ? anterior.ativo : true
+            };
+            ValidadorDominio.validarAdicional(normalizado);
+            return {
+                id: anterior ? anterior.id : gerarId('add'),
+                ...normalizado
+            };
+        },
+
+        criarProfissional(dados, anterior = null) {
+            const normalizado = {
+                nome: String(dados.nome ?? '').trim(),
+                especialidade: String(dados.especialidade ?? '').trim(),
+                categoria: String(dados.categoria ?? 'JUNIOR').trim(),
+                disponibilidade: String(dados.disponibilidade ?? '').trim() || 'Seg a Sáb · 09h às 21h',
+                ativo: anterior ? anterior.ativo : true
+            };
+            ValidadorDominio.validarProfissional(normalizado);
+            return {
+                id: anterior ? anterior.id : gerarId('pro'),
+                ...normalizado
+            };
+        },
+
+        criarPagamento(dados) {
+            ValidadorDominio.validarPagamento(dados);
+            return {
+                id: gerarId('pag'),
+                agendamentoId: dados.agendamentoId,
+                formaPagamento: dados.formaPagamento,
+                valorCentavos: dados.valorCentavos,
+                registradoEm: new Date().toISOString()
+            };
+        }
+    });
+
+    /* --- src/js/api.js --- */
+    /* ==========================================================================
+       CAMADA DE PERSISTÊNCIA E COMUNICAÇÃO COM A API
+       Padrões: Repository + Adapter (local para dev / HTTP pronto para Spring Boot).
+       ========================================================================== */
+
+    function validarRegistroBasico(item) {
+        return item !== null && typeof item === 'object' && typeof item.id === 'string' && item.id.length > 0;
+    }
+
+    class RepositorioArmazenamentoLocal {
+        constructor(armazenamento, chave, dadosIniciais = null, validadorItem = validarRegistroBasico) {
+            this.armazenamento = armazenamento;
+            this.chave = chave;
+            this.dadosIniciais = dadosIniciais;
+            this.validadorItem = validadorItem;
+        }
+
+        async listar() {
+            let bruto;
+            try {
+                bruto = this.armazenamento.getItem(this.chave);
+            } catch {
+                throw new ErroAplicacao('ARMAZENAMENTO', 'Não foi possível acessar o armazenamento local do navegador.', [], 503);
+            }
+
+            if (bruto === null) {
+                if (this.dadosIniciais) {
+                    const copia = this.dadosIniciais.map(item => ({ ...item }));
+                    await this.gravarLista(copia);
+                    return copia;
+                }
+                return [];
+            }
+
+            let dados;
+            try {
+                dados = JSON.parse(bruto);
+            } catch {
+                throw new ErroAplicacao('ARMAZENAMENTO', `Os dados armazenados em "${this.chave}" estão corrompidos.`, [], 500);
+            }
+
+            if (!Array.isArray(dados) || dados.some(item => !this.validadorItem(item))) {
+                throw new ErroAplicacao('ARMAZENAMENTO', `Formato inválido encontrado em "${this.chave}".`, [], 500);
+            }
+            return dados;
+        }
+
+        async buscarPorId(id) {
+            const lista = await this.listar();
+            return lista.find(item => item.id === id) || null;
+        }
+
+        async salvar(entidade) {
+            const lista = await this.listar();
+            const indice = lista.findIndex(item => item.id === entidade.id);
+            if (indice < 0) {
+                lista.push(entidade);
+            } else {
+                lista[indice] = entidade;
+            }
+            await this.gravarLista(lista);
+            return entidade;
+        }
+
+        async excluir(id) {
+            const lista = await this.listar();
+            const filtrada = lista.filter(item => item.id !== id);
+            await this.gravarLista(filtrada);
+        }
+
+        async gravarLista(lista) {
+            try {
+                this.armazenamento.setItem(this.chave, JSON.stringify(lista));
+            } catch {
+                throw new ErroAplicacao('ARMAZENAMENTO', 'Falha ao salvar dados localmente. Verifique espaço disponível ou permissões do navegador.', [], 507);
+            }
+        }
+    }
+
+    class RepositorioPreferencias {
+        constructor(armazenamento, chaveTema) {
+            this.armazenamento = armazenamento;
+            this.chaveTema = chaveTema;
+        }
+
+        obterTema() {
+            try {
+                return this.armazenamento.getItem(this.chaveTema) === 'escuro' ? 'escuro' : 'claro';
+            } catch {
+                return 'claro';
+            }
+        }
+
+        salvarTema(tema) {
+            try {
+                this.armazenamento.setItem(this.chaveTema, tema);
+                return true;
+            } catch {
+                return false;
+            }
+        }
+    }
+
+    class AdaptadorApiLocal {
+        constructor(armazenamento, chaves) {
+            this.repoAgendamentos = new RepositorioArmazenamentoLocal(
+                armazenamento,
+                chaves.agendamentos,
+                null,
+                item => validarRegistroBasico(item) && typeof item.data === 'string' && typeof item.horario === 'string'
+            );
+            this.repoClientes = new RepositorioArmazenamentoLocal(
+                armazenamento,
+                chaves.clientes,
+                null,
+                item => validarRegistroBasico(item) && typeof item.nome === 'string'
+            );
+            this.repoServicos = new RepositorioArmazenamentoLocal(
+                armazenamento,
+                chaves.servicos,
+                SERVICOS_INICIAIS,
+                item => validarRegistroBasico(item) && typeof item.nome === 'string' && Number.isInteger(item.precoCentavos)
+            );
+            this.repoAdicionais = new RepositorioArmazenamentoLocal(
+                armazenamento,
+                chaves.adicionais,
+                ADICIONAIS_INICIAIS,
+                item => validarRegistroBasico(item) && typeof item.nome === 'string' && Number.isInteger(item.precoCentavos)
+            );
+            this.repoProfissionais = new RepositorioArmazenamentoLocal(
+                armazenamento,
+                chaves.profissionais,
+                null,
+                item => validarRegistroBasico(item) && typeof item.nome === 'string'
+            );
+            this.repoPagamentos = new RepositorioArmazenamentoLocal(
+                armazenamento,
+                chaves.pagamentos,
+                null,
+                item => validarRegistroBasico(item) && typeof item.agendamentoId === 'string' && Number.isInteger(item.valorCentavos)
+            );
+        }
+
+        async listarAgendamentos(filtros = {}) {
+            const lista = await this.repoAgendamentos.listar();
+            const termo = normalizarTexto(filtros.busca);
+            return lista.filter(item =>
+                (!filtros.data || item.data === filtros.data) &&
+                (!filtros.status || item.status === filtros.status) &&
+                (!filtros.modalidade || item.modalidade === filtros.modalidade) &&
+                (!filtros.profissionalId || item.profissionalId === filtros.profissionalId) &&
+                (!termo || normalizarTexto(`${item.clienteNome} ${item.servicoNome}`).includes(termo))
+            );
+        }
+
+        buscarAgendamento(id) { return this.repoAgendamentos.buscarPorId(id); }
+        criarAgendamento(item) { return this.repoAgendamentos.salvar(item); }
+        atualizarAgendamento(id, item) { return this.repoAgendamentos.salvar({ ...item, id }); }
+        excluirAgendamento(id) { return this.repoAgendamentos.excluir(id); }
+
+        async atualizarStatusAgendamento(id, status) {
+            const atual = await this.repoAgendamentos.buscarPorId(id);
+            if (!atual) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Agendamento não encontrado.', [], 404);
+            }
+            return this.repoAgendamentos.salvar({ ...atual, status, atualizadoEm: Date.now() });
+        }
+
+        async listarClientes(filtros = {}) {
+            const lista = await this.repoClientes.listar();
+            const termo = normalizarTexto(filtros.busca);
+            return termo
+                ? lista.filter(c => normalizarTexto(`${c.nome} ${c.telefone} ${c.email || ''}`).includes(termo))
+                : lista;
+        }
+
+        criarCliente(item) { return this.repoClientes.salvar(item); }
+        atualizarCliente(id, item) { return this.repoClientes.salvar({ ...item, id }); }
+        excluirCliente(id) { return this.repoClientes.excluir(id); }
+
+        async listarServicos(filtros = {}) {
+            const lista = await this.repoServicos.listar();
+            const termo = normalizarTexto(filtros.busca);
+            return lista.filter(s =>
+                (filtros.ativo === undefined || s.ativo === filtros.ativo) &&
+                (!termo || normalizarTexto(`${s.nome} ${s.categoria}`).includes(termo))
+            );
+        }
+
+        criarServico(item) { return this.repoServicos.salvar(item); }
+        atualizarServico(id, item) { return this.repoServicos.salvar({ ...item, id }); }
+
+        async listarAdicionais(filtros = {}) {
+            const lista = await this.repoAdicionais.listar();
+            return filtros.ativo === undefined ? lista : lista.filter(a => a.ativo === filtros.ativo);
+        }
+
+        criarAdicional(item) { return this.repoAdicionais.salvar(item); }
+        atualizarAdicional(id, item) { return this.repoAdicionais.salvar({ ...item, id }); }
+
+        async listarProfissionais(filtros = {}) {
+            const lista = await this.repoProfissionais.listar();
+            return filtros.ativo === undefined ? lista : lista.filter(p => p.ativo === filtros.ativo);
+        }
+
+        criarProfissional(item) { return this.repoProfissionais.salvar(item); }
+        atualizarProfissional(id, item) { return this.repoProfissionais.salvar({ ...item, id }); }
+        excluirProfissional(id) { return this.repoProfissionais.excluir(id); }
+
+        async listarPagamentos(filtros = {}) {
+            const lista = await this.repoPagamentos.listar();
+            return lista.filter(p => !filtros.formaPagamento || p.formaPagamento === filtros.formaPagamento);
+        }
+
+        criarPagamento(item) { return this.repoPagamentos.salvar(item); }
+        excluirPagamento(id) { return this.repoPagamentos.excluir(id); }
+
+        async obterResumoFinanceiro(filtros = {}) {
+            const [agendamentos, pagamentos] = await Promise.all([
+                this.listarAgendamentos(),
+                this.listarPagamentos()
+            ]);
+            const filtrados = agendamentos.filter(item =>
+                (!filtros.dataInicio || item.data >= filtros.dataInicio) &&
+                (!filtros.dataFim || item.data <= filtros.dataFim)
+            );
+            return CalculadoraDominio.calcularResumoFinanceiro(filtrados, pagamentos);
+        }
+    }
+
+    // Serializadores DTO para o contrato REST: nunca enviam campos autoritativos do backend (id em POST, valorCentavos de agendamento/pagamento, status, timestamps).
+    const SerializadorDtoHttp = Object.freeze({
+        agendamento(item) {
+            return {
+                clienteId: item.clienteId || null,
+                clienteNome: item.clienteNome,
+                telefone: item.telefone || '',
+                servicoId: item.servicoId,
+                categoriaProfissional: item.categoriaProfissional,
+                profissionalId: item.profissionalId || null,
+                adicionaisIds: Array.isArray(item.adicionaisIds) ? [...item.adicionaisIds] : [],
+                quantidade: item.quantidade,
+                prioridade: item.prioridade,
+                modalidade: item.modalidade,
+                data: item.data,
+                horario: item.horario,
+                observacoes: item.observacoes || ''
+            };
+        },
+
+        cliente(item) {
+            return {
+                nome: item.nome,
+                telefone: item.telefone || '',
+                email: item.email || '',
+                observacoes: item.observacoes || ''
+            };
+        },
+
+        servico(item, incluirAtivo = false) {
+            const dto = {
+                nome: item.nome,
+                categoria: item.categoria,
+                precoCentavos: item.precoCentavos,
+                duracaoMinutos: item.duracaoMinutos
+            };
+            if (incluirAtivo) {
+                dto.ativo = Boolean(item.ativo);
+            }
+            return dto;
+        },
+
+        adicional(item, incluirAtivo = false) {
+            const dto = {
+                nome: item.nome,
+                precoCentavos: item.precoCentavos,
+                duracaoMinutos: item.duracaoMinutos
+            };
+            if (incluirAtivo) {
+                dto.ativo = Boolean(item.ativo);
+            }
+            return dto;
+        },
+
+        profissional(item, incluirAtivo = false) {
+            const dto = {
+                nome: item.nome,
+                especialidade: item.especialidade || '',
+                categoria: item.categoria,
+                disponibilidade: item.disponibilidade || ''
+            };
+            if (incluirAtivo) {
+                dto.ativo = Boolean(item.ativo);
+            }
+            return dto;
+        },
+
+        pagamento(item) {
+            return {
+                agendamentoId: item.agendamentoId,
+                formaPagamento: item.formaPagamento
+            };
+        }
+    });
+
+    function montarQueryString(filtros = {}) {
+        const params = new URLSearchParams();
+        for (const [chave, valor] of Object.entries(filtros)) {
+            if (valor !== undefined && valor !== null && valor !== '') {
+                params.set(chave, String(valor));
+            }
+        }
+        const query = params.toString();
+        return query ? `?${query}` : '';
+    }
+
+    // Adapter HTTP pronto para Java 21 + Spring Boot. Nunca faz fallback silencioso para localStorage.
+    class AdaptadorApiHttp {
+        constructor(baseUrl, timeoutMs = 10000, fetchFn = null) {
+            this.baseUrl = baseUrl.replace(/\/$/, '');
+            this.timeoutMs = timeoutMs;
+            this.fetchFn = fetchFn || ((...args) => globalThis.fetch(...args));
+        }
+
+        async requisitar(metodo, caminho, corpo = null) {
+            const controlador = new AbortController();
+            const temporizador = setTimeout(() => controlador.abort(), this.timeoutMs);
+
+            try {
+                const resposta = await this.fetchFn(this.baseUrl + caminho, {
+                    method: metodo,
+                    headers: {
+                        'Accept': 'application/json',
+                        ...(corpo !== null ? { 'Content-Type': 'application/json' } : {})
+                    },
+                    body: corpo !== null ? JSON.stringify(corpo) : undefined,
+                    signal: controlador.signal
+                });
+
+                const texto = await resposta.text();
+                let payload = null;
+                let jsonValido = true;
+
+                if (texto) {
+                    try {
+                        payload = JSON.parse(texto);
+                    } catch {
+                        jsonValido = false;
+                    }
+                }
+
+                if (!resposta.ok) {
+                    const mensagem = (jsonValido && payload?.mensagem)
+                        ? payload.mensagem
+                        : `Erro HTTP ${resposta.status} ao comunicar com o servidor.`;
+                    const detalhes = (jsonValido && Array.isArray(payload?.detalhes)) ? payload.detalhes : [];
+                    const codigo = (jsonValido && payload?.codigo) ? payload.codigo : 'ERRO_HTTP';
+                    throw new ErroAplicacao(codigo, mensagem, detalhes, resposta.status);
+                }
+
+                if (texto && !jsonValido) {
+                    throw new ErroAplicacao('RESPOSTA_INVALIDA', 'Resposta inválida recebida do servidor.', [], resposta.status);
+                }
+
+                return payload;
+            } catch (erro) {
+                if (erro instanceof ErroAplicacao) {
+                    throw erro;
+                }
+                if (erro && erro.name === 'AbortError') {
+                    throw new ErroAplicacao('TIMEOUT', 'O servidor demorou além do limite esperado para responder.', [], 504);
+                }
+                throw new ErroAplicacao('REDE', 'Servidor indisponível. Verifique a conexão com a API.', [], 503);
+            } finally {
+                clearTimeout(temporizador);
+            }
+        }
+
+        listarAgendamentos(filtros = {}) { return this.requisitar('GET', `/agendamentos${montarQueryString(filtros)}`); }
+        buscarAgendamento(id) { return this.requisitar('GET', `/agendamentos/${encodeURIComponent(id)}`); }
+        criarAgendamento(item) { return this.requisitar('POST', '/agendamentos', SerializadorDtoHttp.agendamento(item)); }
+        atualizarAgendamento(id, item) { return this.requisitar('PUT', `/agendamentos/${encodeURIComponent(id)}`, SerializadorDtoHttp.agendamento(item)); }
+        excluirAgendamento(id) { return this.requisitar('DELETE', `/agendamentos/${encodeURIComponent(id)}`); }
+        atualizarStatusAgendamento(id, status) { return this.requisitar('PATCH', `/agendamentos/${encodeURIComponent(id)}/status`, { status }); }
+
+        listarClientes(filtros = {}) { return this.requisitar('GET', `/clientes${montarQueryString(filtros)}`); }
+        criarCliente(item) { return this.requisitar('POST', '/clientes', SerializadorDtoHttp.cliente(item)); }
+        atualizarCliente(id, item) { return this.requisitar('PUT', `/clientes/${encodeURIComponent(id)}`, SerializadorDtoHttp.cliente(item)); }
+        excluirCliente(id) { return this.requisitar('DELETE', `/clientes/${encodeURIComponent(id)}`); }
+
+        listarServicos(filtros = {}) { return this.requisitar('GET', `/servicos${montarQueryString(filtros)}`); }
+        criarServico(item) { return this.requisitar('POST', '/servicos', SerializadorDtoHttp.servico(item, false)); }
+        atualizarServico(id, item) { return this.requisitar('PUT', `/servicos/${encodeURIComponent(id)}`, SerializadorDtoHttp.servico(item, true)); }
+
+        listarAdicionais(filtros = {}) { return this.requisitar('GET', `/adicionais${montarQueryString(filtros)}`); }
+        criarAdicional(item) { return this.requisitar('POST', '/adicionais', SerializadorDtoHttp.adicional(item, false)); }
+        atualizarAdicional(id, item) { return this.requisitar('PUT', `/adicionais/${encodeURIComponent(id)}`, SerializadorDtoHttp.adicional(item, true)); }
+
+        listarProfissionais(filtros = {}) { return this.requisitar('GET', `/profissionais${montarQueryString(filtros)}`); }
+        criarProfissional(item) { return this.requisitar('POST', '/profissionais', SerializadorDtoHttp.profissional(item, false)); }
+        atualizarProfissional(id, item) { return this.requisitar('PUT', `/profissionais/${encodeURIComponent(id)}`, SerializadorDtoHttp.profissional(item, true)); }
+        excluirProfissional(id) { return this.requisitar('DELETE', `/profissionais/${encodeURIComponent(id)}`); }
+
+        listarPagamentos(filtros = {}) { return this.requisitar('GET', `/pagamentos${montarQueryString(filtros)}`); }
+        criarPagamento(item) { return this.requisitar('POST', '/pagamentos', SerializadorDtoHttp.pagamento(item)); }
+        excluirPagamento(id) { return this.requisitar('DELETE', `/pagamentos/${encodeURIComponent(id)}`); }
+
+        obterResumoFinanceiro(filtros = {}) {
+            return this.requisitar('GET', `/financeiro/resumo${montarQueryString(filtros)}`);
+        }
+    }
+
+    function obterArmazenamentoSeguro() {
+        try {
+            return globalThis.localStorage;
+        } catch {
+            return {
+                getItem() { throw new Error('Acesso ao armazenamento local bloqueado.'); },
+                setItem() { throw new Error('Acesso ao armazenamento local bloqueado.'); }
+            };
+        }
+    }
+
+    function criarAdaptadorApi(config) {
+        if (config.modoApi === 'http') {
+            return new AdaptadorApiHttp(config.apiBaseUrl, config.timeoutMs);
+        }
+        return new AdaptadorApiLocal(obterArmazenamentoSeguro(), config.chavesArmazenamento);
+    }
+
+    /* --- src/js/servicos.js --- */
+    /* ==========================================================================
+       ESTRATÉGIAS DE ORDENAÇÃO (Strategy) E SERVICE LAYER + FACADE (FachadaBarbearia)
+       Coordena regras de negócio e integridade referencial com injeção de dependência.
+       ========================================================================== */
+
+    const ESTRATEGIAS_ORDENACAO = Object.freeze({
+        horario: (a, b) => (a.data + a.horario).localeCompare(b.data + b.horario),
+        recente: (a, b) => b.criadoEm - a.criadoEm,
+        valor: (a, b) => b.valorCentavos - a.valorCentavos,
+        nome: (a, b) => a.clienteNome.localeCompare(b.clienteNome, 'pt-BR'),
+        prioridade: (a, b) => b.prioridade - a.prioridade || (a.data + a.horario).localeCompare(b.data + b.horario)
+    });
+
+    function filtrarEOrdenarAgendamentos(agendamentos, filtros) {
+        const termo = normalizarTexto(filtros.busca);
+        const comparador = ESTRATEGIAS_ORDENACAO[filtros.ordem] || ESTRATEGIAS_ORDENACAO.horario;
+
+        return agendamentos
+            .filter(item => {
+                if (termo) {
+                    const alvo = normalizarTexto(`${item.clienteNome} ${item.telefone} ${item.servicoNome} ${item.profissionalNome || ''}`);
+                    if (!alvo.includes(termo)) {
+                        return false;
+                    }
+                }
+                if (filtros.profissionalId && item.profissionalId !== filtros.profissionalId) {
+                    return false;
+                }
+                if (filtros.modalidade && item.modalidade !== filtros.modalidade) {
+                    return false;
+                }
+                if (filtros.status && item.status !== filtros.status) {
+                    return false;
+                }
+                if (filtros.data && item.data !== filtros.data) {
+                    return false;
+                }
+                return true;
+            })
+            .slice()
+            .sort(comparador);
+    }
+
+    class FachadaBarbearia {
+        constructor(adaptadorApi) {
+            this.api = adaptadorApi;
+            this.estado = {
+                agendamentos: [],
+                clientes: [],
+                servicos: [],
+                adicionais: [],
+                profissionais: [],
+                pagamentos: []
+            };
+        }
+
+        async carregarTudo() {
+            const [agendamentos, clientes, servicos, adicionais, profissionais, pagamentos] = await Promise.all([
+                this.api.listarAgendamentos(),
+                this.api.listarClientes(),
+                this.api.listarServicos(),
+                this.api.listarAdicionais(),
+                this.api.listarProfissionais(),
+                this.api.listarPagamentos()
+            ]);
+            this.estado = { agendamentos, clientes, servicos, adicionais, profissionais, pagamentos };
+            return this.estado;
+        }
+
+        obterEstado() {
+            return this.estado;
+        }
+
+        obterPagamentoDoAgendamento(agendamentoId) {
+            return this.estado.pagamentos.find(item => item.agendamentoId === agendamentoId) || null;
+        }
+
+        buscarAgendamento(id) {
+            return this.api.buscarAgendamento(id);
+        }
+
+        obterResumoFinanceiro(filtros = {}) {
+            return this.api.obterResumoFinanceiro(filtros);
+        }
+
+        async salvarAgendamento(dadosFormulario, idEdicao = null) {
+            const anterior = idEdicao ? this.estado.agendamentos.find(item => item.id === idEdicao) : null;
+            if (anterior && this.obterPagamentoDoAgendamento(anterior.id)) {
+                throw new ErroAplicacao('INTEGRIDADE', 'Estorne o pagamento registrado antes de editar este agendamento.', [], 409);
+            }
+
+            let clienteId = dadosFormulario.clienteId || null;
+            if (!clienteId && dadosFormulario.salvarNovoCliente && dadosFormulario.clienteNome) {
+                const existente = this.estado.clientes.find(c =>
+                    normalizarTexto(c.nome) === normalizarTexto(dadosFormulario.clienteNome) &&
+                    c.telefone === dadosFormulario.telefone
+                );
+                if (existente) {
+                    clienteId = existente.id;
+                } else {
+                    const novoCliente = FabricaEntidades.criarCliente({
+                        nome: dadosFormulario.clienteNome,
+                        telefone: dadosFormulario.telefone,
+                        email: '',
+                        observacoes: ''
+                    });
+                    const clienteSalvo = await this.api.criarCliente(novoCliente);
+                    clienteId = clienteSalvo?.id || novoCliente.id;
+                }
+            }
+
+            const agendamento = FabricaEntidades.criarAgendamento(
+                { ...dadosFormulario, clienteId },
+                this.estado,
+                anterior
+            );
+
+            ValidadorDominio.validarDisponibilidade(agendamento, this.estado.agendamentos);
+
+            if (anterior) {
+                await this.api.atualizarAgendamento(anterior.id, agendamento);
+            } else {
+                await this.api.criarAgendamento(agendamento);
+            }
+
+            await this.carregarTudo();
+            return agendamento;
+        }
+
+        async alterarStatusAgendamento(id, novoStatus) {
+            const atual = this.estado.agendamentos.find(item => item.id === id);
+            if (!atual) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Agendamento não encontrado.', [], 404);
+            }
+            if (this.obterPagamentoDoAgendamento(id) && novoStatus !== 'ATENDIDO') {
+                throw new ErroAplicacao('INTEGRIDADE', 'Estorne o pagamento registrado antes de alterar a situação deste agendamento.', [], 409);
+            }
+            if (novoStatus === 'AGENDADO') {
+                ValidadorDominio.validarDisponibilidade({ ...atual, status: 'AGENDADO' }, this.estado.agendamentos);
+            }
+            await this.api.atualizarStatusAgendamento(id, novoStatus);
+            await this.carregarTudo();
+        }
+
+        async excluirAgendamento(id) {
+            if (this.obterPagamentoDoAgendamento(id)) {
+                throw new ErroAplicacao('INTEGRIDADE', 'Estorne o pagamento registrado antes de excluir este agendamento.', [], 409);
+            }
+            await this.api.excluirAgendamento(id);
+            await this.carregarTudo();
+        }
+
+        async salvarCliente(dados, idEdicao = null) {
+            const anterior = idEdicao ? this.estado.clientes.find(item => item.id === idEdicao) : null;
+            const cliente = FabricaEntidades.criarCliente(dados, anterior);
+            if (anterior) {
+                await this.api.atualizarCliente(anterior.id, cliente);
+            } else {
+                await this.api.criarCliente(cliente);
+            }
+            await this.carregarTudo();
+            return cliente;
+        }
+
+        async excluirCliente(id) {
+            const possuiVinculo = this.estado.agendamentos.some(item => item.clienteId === id);
+            if (possuiVinculo) {
+                throw new ErroAplicacao('INTEGRIDADE', 'Não é possível excluir este cliente porque existem agendamentos vinculados ao histórico.', [], 409);
+            }
+            await this.api.excluirCliente(id);
+            await this.carregarTudo();
+        }
+
+        async salvarServico(dados, idEdicao = null) {
+            const anterior = idEdicao ? this.estado.servicos.find(item => item.id === idEdicao) : null;
+            const servico = FabricaEntidades.criarServico(dados, anterior);
+            if (anterior) {
+                await this.api.atualizarServico(anterior.id, servico);
+            } else {
+                await this.api.criarServico(servico);
+            }
+            await this.carregarTudo();
+            return servico;
+        }
+
+        async alternarAtivoServico(id) {
+            const atual = this.estado.servicos.find(item => item.id === id);
+            if (!atual) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Serviço não encontrado.', [], 404);
+            }
+            await this.api.atualizarServico(id, { ...atual, ativo: !atual.ativo });
+            await this.carregarTudo();
+        }
+
+        async salvarAdicional(dados, idEdicao = null) {
+            const anterior = idEdicao ? this.estado.adicionais.find(item => item.id === idEdicao) : null;
+            const adicional = FabricaEntidades.criarAdicional(dados, anterior);
+            if (anterior) {
+                await this.api.atualizarAdicional(anterior.id, adicional);
+            } else {
+                await this.api.criarAdicional(adicional);
+            }
+            await this.carregarTudo();
+            return adicional;
+        }
+
+        async alternarAtivoAdicional(id) {
+            const atual = this.estado.adicionais.find(item => item.id === id);
+            if (!atual) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Adicional não encontrado.', [], 404);
+            }
+            await this.api.atualizarAdicional(id, { ...atual, ativo: !atual.ativo });
+            await this.carregarTudo();
+        }
+
+        async salvarProfissional(dados, idEdicao = null) {
+            const anterior = idEdicao ? this.estado.profissionais.find(item => item.id === idEdicao) : null;
+            const profissional = FabricaEntidades.criarProfissional(dados, anterior);
+
+            if (anterior && anterior.categoria !== profissional.categoria) {
+                const possuiAgendados = this.estado.agendamentos.some(
+                    item => item.profissionalId === anterior.id && item.status === 'AGENDADO'
+                );
+                if (possuiAgendados) {
+                    throw new ErroAplicacao(
+                        'INTEGRIDADE',
+                        'Há agendamentos pendentes vinculados a este profissional. Reagende-os antes de alterar a categoria.',
+                        [],
+                        409
+                    );
+                }
+            }
+
+            if (anterior) {
+                await this.api.atualizarProfissional(anterior.id, profissional);
+            } else {
+                await this.api.criarProfissional(profissional);
+            }
+            await this.carregarTudo();
+            return profissional;
+        }
+
+        async alternarAtivoProfissional(id) {
+            const atual = this.estado.profissionais.find(item => item.id === id);
+            if (!atual) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Profissional não encontrado.', [], 404);
+            }
+            await this.api.atualizarProfissional(id, { ...atual, ativo: !atual.ativo });
+            await this.carregarTudo();
+        }
+
+        async excluirProfissional(id) {
+            const possuiVinculo = this.estado.agendamentos.some(item => item.profissionalId === id);
+            if (possuiVinculo) {
+                throw new ErroAplicacao('INTEGRIDADE', 'Não é possível excluir este profissional porque existem agendamentos vinculados. Utilize desativação.', [], 409);
+            }
+            await this.api.excluirProfissional(id);
+            await this.carregarTudo();
+        }
+
+        async registrarPagamento(agendamentoId, formaPagamento) {
+            const agendamento = this.estado.agendamentos.find(item => item.id === agendamentoId);
+            if (!agendamento) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Agendamento não encontrado.', [], 404);
+            }
+            if (agendamento.status !== 'ATENDIDO') {
+                throw new ErroAplicacao('INTEGRIDADE', 'Somente atendimentos concluídos podem receber registro de pagamento.', [], 409);
+            }
+            if (this.obterPagamentoDoAgendamento(agendamentoId)) {
+                throw new ErroAplicacao('CONFLITO', 'Este atendimento já possui um pagamento registrado.', [], 409);
+            }
+
+            const pagamento = FabricaEntidades.criarPagamento({
+                agendamentoId,
+                formaPagamento,
+                valorCentavos: agendamento.valorCentavos
+            });
+            await this.api.criarPagamento(pagamento);
+            await this.carregarTudo();
+            return pagamento;
+        }
+
+        async removerPagamento(pagamentoId) {
+            await this.api.excluirPagamento(pagamentoId);
+            await this.carregarTudo();
+        }
+    }
+
+    /* --- src/js/roteador.js --- */
+    /* ==========================================================================
+       ROTEADOR HASH SPA (Vanilla JS — 7 rotas + histórico + rotas inválidas)
+       ========================================================================== */
+
+    const ROTAS = Object.freeze({
+        inicio: Object.freeze({ titulo: 'Início', descricao: 'Acompanhe o movimento da barbearia.' }),
+        agenda: Object.freeze({ titulo: 'Agenda', descricao: 'Consulte os horários e organize as reservas.' }),
+        agendar: Object.freeze({ titulo: 'Agendar', descricao: 'Escolha cliente, serviço, profissional e horário.' }),
+        clientes: Object.freeze({ titulo: 'Clientes', descricao: 'Gerencie contatos e consulte o histórico.' }),
+        servicos: Object.freeze({ titulo: 'Serviços', descricao: 'Gerencie o catálogo de serviços e adicionais.' }),
+        equipe: Object.freeze({ titulo: 'Equipe', descricao: 'Gerencie os profissionais e sua disponibilidade.' }),
+        financeiro: Object.freeze({ titulo: 'Financeiro', descricao: 'Acompanhe pagamentos e valores do período.' })
+    });
+
+    class RoteadorHash {
+        constructor(aoMudarRota, aoRotaInvalida) {
+            this.aoMudarRota = aoMudarRota;
+            this.aoRotaInvalida = aoRotaInvalida;
+            this.rotaAtual = 'inicio';
+        }
+
+        iniciar() {
+            window.addEventListener('hashchange', () => this.sincronizar());
+            this.sincronizar();
+        }
+
+        obterRotaDoHash() {
+            const bruto = window.location.hash.replace(/^#\/?/, '').split('?')[0].trim();
+            if (!bruto) {
+                return { rota: 'inicio', invalida: false, vazio: true };
+            }
+            if (pertenceA(ROTAS, bruto)) {
+                return { rota: bruto, invalida: false, vazio: false };
+            }
+            return { rota: 'inicio', invalida: true, solicitada: bruto, vazio: false };
+        }
+
+        navegar(rota) {
+            const destino = pertenceA(ROTAS, rota) ? rota : 'inicio';
+            if (window.location.hash !== `#/${destino}`) {
+                window.location.hash = `/${destino}`;
+            } else {
+                this.aplicarRota(destino);
+            }
+            window.scrollTo(0, 0);
+        }
+
+        sincronizar() {
+            const analise = this.obterRotaDoHash();
+            if (analise.vazio) {
+                window.history.replaceState(null, '', '#/inicio');
+            } else if (analise.invalida) {
+                window.history.replaceState(null, '', '#/inicio');
+                if (this.aoRotaInvalida) {
+                    this.aoRotaInvalida(analise.solicitada);
+                }
+            }
+            this.aplicarRota(analise.rota);
+        }
+
+        aplicarRota(rota) {
+            this.rotaAtual = rota;
+            for (const pagina of document.querySelectorAll('[data-pagina]')) {
+                pagina.hidden = pagina.dataset.pagina !== rota;
+            }
+            for (const link of document.querySelectorAll('[data-rota]')) {
+                if (link.dataset.rota === rota) {
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
+            }
+
+            const metadados = ROTAS[rota];
+            obterPorId('caminho-pagina').textContent = `Recepção / ${rota}`;
+            obterPorId('titulo-pagina').textContent = metadados.titulo;
+            obterPorId('descricao-pagina').textContent = metadados.descricao;
+            document.title = `Ferro & Navalha | ${metadados.titulo}`;
+
+            if (this.aoMudarRota) {
+                this.aoMudarRota(rota);
+            }
+        }
+    }
+
+    /* --- src/js/formulario.js --- */
+    /* ==========================================================================
+       VIEW DO FORMULÁRIO DE AGENDAMENTO (#/agendar)
+       Refatorado de src/js/formulario.js (corrigindo seletores legados Byte Burger).
+       ========================================================================== */
+
+    const ViewFormularioAgendamento = {
+        montarCategoriasProfissional() {
+            const container = obterPorId('profissionais');
+            container.replaceChildren();
+            for (const cat of Object.values(CATEGORIAS_PROFISSIONAL)) {
+                const label = criarElemento('label', undefined, 'opcao');
+                const input = criarElemento('input');
+                input.type = 'radio';
+                input.name = 'profissional';
+                input.value = cat.codigo;
+                input.required = true;
+                input.dataset.preco = (cat.adicionalCentavos / 100).toFixed(2);
+
+                const rotuloValor = cat.adicionalCentavos > 0
+                    ? `+ ${formatarMoeda(cat.adicionalCentavos)}`
+                    : 'Incluso';
+                label.append(input, criarElemento('span', cat.rotulo), criarElemento('span', rotuloValor, 'valor'));
+                container.append(label);
+            }
+        },
+
+        sincronizarOpcoes(estado, itemEmEdicao = null) {
+            preencherOpcoesSelect(
+                obterPorId('cliente-cadastrado'),
+                estado.clientes,
+                cliente => ({
+                    valor: cliente.id,
+                    rotulo: cliente.telefone ? `${cliente.nome} (${cliente.telefone})` : cliente.nome
+                })
+            );
+
+            const selectServico = obterPorId('servico');
+            const servicoAtual = itemEmEdicao ? itemEmEdicao.servicoId : selectServico.value;
+            const servicosVisiveis = estado.servicos.filter(s => s.ativo || s.id === servicoAtual);
+            preencherOpcoesSelect(
+                selectServico,
+                servicosVisiveis,
+                servico => ({
+                    valor: servico.id,
+                    rotulo: `${servico.nome}${servico.ativo ? '' : ' [Inativo]'} — ${formatarMoeda(servico.precoCentavos)} (${servico.duracaoMinutos} min)`,
+                    dataset: {
+                        preco: (servico.precoCentavos / 100).toFixed(2),
+                        duracao: String(servico.duracaoMinutos)
+                    }
+                }),
+                servicoAtual
+            );
+
+            const selectBarbeiro = obterPorId('barbeiro');
+            const barbeiroAtual = itemEmEdicao ? (itemEmEdicao.profissionalId || '') : selectBarbeiro.value;
+            const barbeirosVisiveis = estado.profissionais.filter(p => p.ativo || p.id === barbeiroAtual);
+            preencherOpcoesSelect(
+                selectBarbeiro,
+                barbeirosVisiveis,
+                prof => {
+                    const cat = CATEGORIAS_PROFISSIONAL[prof.categoria]?.rotulo || prof.categoria;
+                    return {
+                        valor: prof.id,
+                        rotulo: `${prof.nome} · ${cat}${prof.ativo ? '' : ' [Inativo]'}`
+                    };
+                },
+                barbeiroAtual
+            );
+
+            this.sincronizarAdicionais(estado.adicionais, itemEmEdicao);
+        },
+
+        sincronizarAdicionais(adicionais, itemEmEdicao = null) {
+            const selecionadosExtras = itemEmEdicao
+                ? new Set(itemEmEdicao.adicionaisIds)
+                : new Set([...document.querySelectorAll('#form-reserva input[name="adicional"]:checked')].map(el => el.value));
+
+            const containerExtras = obterPorId('adicionais');
+            containerExtras.replaceChildren();
+            for (const extra of adicionais) {
+                if (!extra.ativo && !selecionadosExtras.has(extra.id)) {
+                    continue;
+                }
+                const label = criarElemento('label', undefined, 'opcao');
+                const input = criarElemento('input');
+                input.type = 'checkbox';
+                input.name = 'adicional';
+                input.value = extra.id;
+                input.checked = selecionadosExtras.has(extra.id);
+                input.dataset.preco = (extra.precoCentavos / 100).toFixed(2);
+                input.dataset.duracao = String(extra.duracaoMinutos);
+
+                const rotuloValor = extra.precoCentavos > 0 ? `+ ${formatarMoeda(extra.precoCentavos)}` : 'Cortesia';
+                const textoExtra = extra.ativo ? extra.nome : `${extra.nome} [Inativo]`;
+                label.append(input, criarElemento('span', textoExtra), criarElemento('span', rotuloValor, 'valor'));
+                containerExtras.append(label);
+            }
+        },
+
+        lerFormulario() {
+            const dados = new FormData(obterPorId('form-reserva'));
+            return {
+                clienteId: obterPorId('cliente-cadastrado').value || null,
+                clienteNome: String(dados.get('nome') ?? '').trim(),
+                telefone: String(dados.get('telefone') ?? '').trim(),
+                salvarNovoCliente: obterPorId('salvar-novo-cliente').checked,
+                servicoId: String(dados.get('servico') ?? ''),
+                categoriaProfissional: String(dados.get('profissional') ?? ''),
+                profissionalId: String(dados.get('barbeiro') ?? '') || null,
+                adicionaisIds: dados.getAll('adicional').map(String),
+                quantidade: Number(dados.get('quantidade')),
+                prioridade: Number(dados.get('prioridade')),
+                modalidade: String(dados.get('modalidade') ?? ''),
+                data: String(dados.get('data') ?? ''),
+                horario: String(dados.get('horario') ?? ''),
+                observacoes: String(dados.get('observacoes') ?? '').trim()
+            };
+        },
+
+        preencherParaEdicao(item, estado) {
+            this.sincronizarOpcoes(estado, item);
+            obterPorId('cliente-cadastrado').value = item.clienteId || '';
+            obterPorId('nome').value = item.clienteNome;
+            obterPorId('telefone').value = item.telefone || '';
+            obterPorId('salvar-novo-cliente').checked = false;
+            obterPorId('servico').value = item.servicoId;
+            obterPorId('barbeiro').value = item.profissionalId || '';
+            obterPorId('quantidade').value = String(item.quantidade);
+            obterPorId('prioridade').value = String(item.prioridade);
+            obterPorId('data').value = item.data;
+            obterPorId('horario').value = item.horario;
+            obterPorId('observacoes').value = item.observacoes || '';
+
+            for (const radio of document.querySelectorAll('#form-reserva input[type="radio"]')) {
+                if (radio.name === 'profissional') {
+                    radio.checked = radio.value === item.categoriaProfissional;
+                } else if (radio.name === 'modalidade') {
+                    radio.checked = radio.value === item.modalidade;
+                }
+            }
+            for (const checkbox of document.querySelectorAll('#form-reserva input[name="adicional"]')) {
+                checkbox.checked = item.adicionaisIds.includes(checkbox.value);
+            }
+
+            obterPorId('titulo-formulario').textContent = 'Editar agendamento';
+            obterPorId('btn-adicionar').textContent = 'Salvar alterações';
+            obterPorId('btn-cancelar-edicao').hidden = false;
+            limparErrosFormulario('mensagens', obterPorId('form-reserva'));
+            this.atualizarPrevia(estado);
+        },
+
+        limpar(estado) {
+            obterPorId('form-reserva').reset();
+            obterPorId('data').value = hojeISO();
+            obterPorId('quantidade').value = '1';
+            obterPorId('prioridade').value = '0';
+            obterPorId('titulo-formulario').textContent = 'Novo agendamento';
+            obterPorId('btn-adicionar').textContent = 'Registrar agendamento';
+            obterPorId('btn-cancelar-edicao').hidden = true;
+            this.sincronizarOpcoes(estado, null);
+            limparErrosFormulario('mensagens', obterPorId('form-reserva'));
+            this.atualizarPrevia(estado);
+        },
+
+        atualizarPrevia(estado) {
+            obterPorId('valor-prioridade').value = `${obterPorId('prioridade').value}/5`;
+            obterPorId('container-salvar-cliente').hidden = Boolean(obterPorId('cliente-cadastrado').value);
+
+            const dados = this.lerFormulario();
+            const valor = CalculadoraDominio.calcularValorCentavos(dados, estado.servicos, estado.adicionais);
+            const duracao = CalculadoraDominio.calcularDuracaoMinutos(dados, estado.servicos, estado.adicionais);
+
+            obterPorId('valor-tempo-real').textContent = formatarMoeda(valor);
+
+            const aviso = obterPorId('fim-previsto');
+            aviso.classList.remove('ajuda-alerta');
+
+            if (dados.horario && duracao > 0) {
+                const inicio = horaParaMinutos(dados.horario);
+                const fim = inicio + duracao;
+                let texto = `Duração estimada: ${duracao} min · término previsto às ${minutosParaHora(fim)}.`;
+                if (inicio < CONFIGURACAO.expediente.aberturaMinutos || fim > CONFIGURACAO.expediente.fechamentoMinutos) {
+                    texto += ` Atenção: fora do expediente (${CONFIGURACAO.expediente.aberturaHora} às ${CONFIGURACAO.expediente.fechamentoHora}).`;
+                    aviso.classList.add('ajuda-alerta');
+                }
+                aviso.textContent = texto;
+            } else if (duracao > 0) {
+                aviso.textContent = `Duração estimada: ${duracao} min.`;
+            } else {
+                aviso.textContent = '';
+            }
+        }
+    };
+
+    /* --- src/js/pedidos.js --- */
+    /* ==========================================================================
+       VIEW DA AGENDA (#/agenda) E MODAL PRÓPRIA DE CONFIRMAÇÃO (<dialog>)
+       Refatorado de src/js/pedidos.js (substituindo cartões Byte Burger pela tabela V3).
+       ========================================================================== */
+
+    const ViewModalConfirmacao = {
+        acaoConfirmada: null,
+        elementoRetorno: null,
+
+        abrir({ titulo, descricao, rotuloConfirmar = 'Confirmar', aoConfirmar }) {
+            this.elementoRetorno = document.activeElement;
+            this.acaoConfirmada = aoConfirmar;
+            obterPorId('titulo-modal').textContent = titulo;
+            obterPorId('texto-modal').textContent = descricao;
+            obterPorId('btn-confirmar-remocao').textContent = rotuloConfirmar;
+            obterPorId('modal-confirmacao').showModal();
+        },
+
+        fechar() {
+            const modal = obterPorId('modal-confirmacao');
+            if (modal.open) {
+                modal.close();
+            }
+        },
+
+        configurar() {
+            const modal = obterPorId('modal-confirmacao');
+            obterPorId('btn-cancelar-remocao').addEventListener('click', () => this.fechar());
+            obterPorId('btn-confirmar-remocao').addEventListener('click', () => {
+                const callback = this.acaoConfirmada;
+                this.acaoConfirmada = null;
+                this.fechar();
+                if (callback) {
+                    callback();
+                }
+            });
+            modal.addEventListener('close', () => {
+                this.acaoConfirmada = null;
+                if (this.elementoRetorno && document.contains(this.elementoRetorno)) {
+                    this.elementoRetorno.focus();
+                }
+                this.elementoRetorno = null;
+            });
+        }
+    };
+
+    const ViewAgenda = {
+        lerFiltros() {
+            return {
+                busca: obterPorId('busca-cliente').value,
+                profissionalId: obterPorId('filtro-profissional').value,
+                modalidade: obterPorId('filtro-modalidade').value,
+                status: obterPorId('filtro-status').value,
+                data: obterPorId('filtro-data').value,
+                ordem: obterPorId('ordenar-lista').value
+            };
+        },
+
+        atualizarFiltroProfissional(profissionais) {
+            preencherOpcoesSelect(
+                obterPorId('filtro-profissional'),
+                profissionais,
+                prof => ({
+                    valor: prof.id,
+                    rotulo: `${prof.nome}${prof.ativo ? '' : ' (inativo)'}`
+                })
+            );
+        },
+
+        criarLinhaTabela(item, temPagamento) {
+            const linha = criarElemento('tr');
+
+            const tdHorario = criarElemento('td');
+            const fimTexto = minutosParaHora(horaParaMinutos(item.horario) + (item.duracaoMinutos || CONFIGURACAO.expediente.duracaoPadraoMinutos));
+            tdHorario.append(
+                criarElemento('strong', item.horario, 'numero'),
+                criarElemento('small', `${formatarDataBR(item.data)} · até ${fimTexto}`)
+            );
+
+            const tdCliente = criarElemento('td');
+            tdCliente.append(
+                criarElemento('strong', item.clienteNome),
+                criarElemento('small', `${item.servicoNome} · ${MODALIDADES[item.modalidade] || item.modalidade} · ${item.quantidade} vaga(s) · prioridade ${item.prioridade}/5`)
+            );
+            if (item.telefone) {
+                tdCliente.append(criarElemento('small', item.telefone));
+            }
+            if (item.adicionaisNomes && item.adicionaisNomes.length > 0) {
+                tdCliente.append(criarElemento('small', `Extras: ${item.adicionaisNomes.join(', ')}`));
+            }
+            if (item.observacoes) {
+                tdCliente.append(criarElemento('small', `Obs.: ${item.observacoes}`));
+            }
+
+            const tdProfissional = criarElemento('td');
+            const categoriaRotulo = CATEGORIAS_PROFISSIONAL[item.categoriaProfissional]?.rotulo || item.categoriaProfissional;
+            tdProfissional.append(
+                criarElemento('strong', item.profissionalNome || 'Não definido'),
+                criarElemento('small', `Categoria ${categoriaRotulo}`)
+            );
+
+            const tdValor = criarElemento('td');
+            tdValor.append(criarElemento('strong', formatarMoeda(item.valorCentavos), 'numero'));
+            if (temPagamento) {
+                tdValor.append(criarElemento('small', 'Pago'));
+            }
+
+            const tdStatus = criarElemento('td');
+            const badge = criarElemento('span', STATUS_AGENDAMENTO[item.status] || item.status, 'status');
+            badge.dataset.status = item.status;
+            tdStatus.append(badge);
+
+            const tdAcoes = criarElemento('td');
+            const acoes = criarElemento('div', undefined, 'acoes-linha');
+            acoes.append(
+                criarBotaoAcao('editar', 'Editar', item.id),
+                criarBotaoAcao(
+                    'alternar',
+                    item.status === 'ATENDIDO' ? 'Reabrir' : (item.status === 'CANCELADO' ? 'Reativar' : 'Concluir'),
+                    item.id
+                )
+            );
+            if (item.status === 'AGENDADO') {
+                acoes.append(criarBotaoAcao('cancelar', 'Cancelar', item.id));
+            }
+            acoes.append(criarBotaoAcao('excluir', 'Excluir', item.id, 'perigo'));
+            tdAcoes.append(acoes);
+
+            linha.append(tdHorario, tdCliente, tdProfissional, tdValor, tdStatus, tdAcoes);
+            return linha;
+        },
+
+        renderizarGradeHorarios(estado, filtros) {
+            const dataReferencia = filtros.data || hojeISO();
+            const profissional = estado.profissionais.find(p => p.id === filtros.profissionalId) || null;
+            const slots = CalculadoraDominio.calcularGradeHorarios(dataReferencia, filtros.profissionalId, estado.agendamentos);
+            const livres = slots.filter(slot => !slot.ocupado).length;
+
+            const alvoTexto = profissional ? ` · ${profissional.nome}` : ' · visão geral da barbearia';
+            obterPorId('subtitulo-grade-horarios').textContent =
+                `${formatarDataBR(dataReferencia)}${alvoTexto} · ${livres} de ${slots.length} faixa(s) livres (clique para agendar)`;
+
+            const botoes = slots.map(slot => {
+                const botao = criarElemento('button', slot.horario, 'slot-horario');
+                botao.type = 'button';
+                botao.dataset.acao = 'agendar-horario';
+                botao.dataset.data = dataReferencia;
+                botao.dataset.horario = slot.horario;
+                botao.dataset.profissionalId = filtros.profissionalId || '';
+                botao.dataset.ocupado = String(slot.ocupado);
+                if (slot.ocupado) {
+                    botao.disabled = true;
+                    botao.setAttribute('aria-label', `Horário ${slot.horario} ocupado`);
+                } else {
+                    botao.setAttribute('aria-label', `Agendar para ${formatarDataBR(dataReferencia)} às ${slot.horario}`);
+                }
+                return botao;
+            });
+
+            obterPorId('grade-horarios-lista').replaceChildren(...botoes);
+        },
+
+        renderizar(estado) {
+            this.atualizarFiltroProfissional(estado.profissionais);
+            const filtros = this.lerFiltros();
+            const visiveis = filtrarEOrdenarAgendamentos(estado.agendamentos, filtros);
+            const idsPagos = new Set(estado.pagamentos.map(p => p.agendamentoId));
+
+            obterPorId('lista-reservas').replaceChildren(
+                ...visiveis.map(item => this.criarLinhaTabela(item, idsPagos.has(item.id)))
+            );
+            obterPorId('resultado').textContent = `${visiveis.length} de ${estado.agendamentos.length} agendamento(s)`;
+            obterPorId('lista-vazia').hidden = visiveis.length > 0;
+            obterPorId('texto-vazio').textContent = estado.agendamentos.length > 0
+                ? 'Nenhum agendamento corresponde aos filtros aplicados.'
+                : 'Registre o primeiro atendimento na página Agendar.';
+
+            this.renderizarGradeHorarios(estado, filtros);
+        }
+    };
+
+    /* --- src/js/resumo.js --- */
+    /* ==========================================================================
+       VIEW DE RESUMO E VISÃO GERAL (#/inicio)
+       Refatorado de src/js/resumo.js (desacoplando o cálculo do DOM de cartões).
+       ========================================================================== */
+
+    const ViewInicio = {
+        renderizar(estado) {
+            const hoje = hojeISO();
+            const resumo = CalculadoraDominio.calcularResumoInicio(estado.agendamentos, estado.pagamentos, hoje);
+
+            obterPorId('resumo-hoje').textContent = String(resumo.hoje);
+            obterPorId('resumo-pendentes').textContent = String(resumo.pendentes);
+            obterPorId('resumo-atendidos').textContent = String(resumo.concluidos);
+            obterPorId('total-geral').textContent = formatarMoeda(resumo.faturamentoPrevisto);
+            obterPorId('resumo-recebido').textContent = `Recebido: ${formatarMoeda(resumo.faturamentoRecebido)}`;
+            obterPorId('ticket-medio').textContent = formatarMoeda(resumo.ticketMedio);
+
+            const agora = horaAtualHHMM();
+            const proximos = estado.agendamentos
+                .filter(item => item.status === 'AGENDADO' && (item.data > hoje || (item.data === hoje && item.horario >= agora)))
+                .slice()
+                .sort(ESTRATEGIAS_ORDENACAO.horario)
+                .slice(0, CONFIGURACAO.limites.proximosInicioMax);
+
+            const linhas = proximos.map(item => {
+                const linha = criarElemento('div', undefined, 'linha-cadastro');
+                const info = criarElemento('div');
+                const titulo = `${item.horario} · ${item.clienteNome}`;
+                const subtexto = [
+                    formatarDataBR(item.data),
+                    item.servicoNome,
+                    item.profissionalNome || CATEGORIAS_PROFISSIONAL[item.categoriaProfissional]?.rotulo || ''
+                ].filter(Boolean).join(' · ');
+                info.append(criarElemento('strong', titulo), criarElemento('small', subtexto));
+
+                const acoes = criarElemento('div', undefined, 'acoes-linha');
+                acoes.append(
+                    criarBotaoAcao('inicio-ver-agenda', 'Abrir na agenda', item.id),
+                    criarBotaoAcao('inicio-atender', 'Concluir', item.id, 'primario')
+                );
+                linha.append(info, acoes);
+                return linha;
+            });
+
+            preencherListaSimples('proximos', linhas, 'Nenhum atendimento futuro pendente.');
+        }
+    };
+
+    /* --- src/js/modulos.js --- */
+    /* ==========================================================================
+       VIEWS DOS MÓDULOS DE GESTÃO: CLIENTES, SERVIÇOS, EQUIPE E FINANCEIRO
+       ========================================================================== */
+
+    const ViewClientes = {
+        historicoAbertoId: null,
+
+        obterHistorico(cliente, agendamentos) {
+            const telLimpo = cliente.telefone.replace(/\D/g, '');
+            return agendamentos
+                .filter(ag => ag.clienteId === cliente.id || (!ag.clienteId && telLimpo && ag.telefone.replace(/\D/g, '') === telLimpo))
+                .slice()
+                .sort(ESTRATEGIAS_ORDENACAO.horario)
+                .reverse();
+        },
+
+        renderizar(estado) {
+            const termo = normalizarTexto(obterPorId('busca-cadastro').value);
+            const filtrados = estado.clientes.filter(c =>
+                normalizarTexto(`${c.nome} ${c.telefone} ${c.email}`).includes(termo)
+            );
+
+            const linhas = filtrados.map(cliente => {
+                const historico = this.obterHistorico(cliente, estado.agendamentos);
+                const concluidos = historico.filter(h => h.status === 'ATENDIDO').length;
+                const contato = [
+                    cliente.telefone || 'Sem telefone',
+                    cliente.email || null,
+                    `${historico.length} reserva(s)`,
+                    `${concluidos} concluído(s)`
+                ].filter(Boolean).join(' · ');
+
+                const linha = criarElemento('div', undefined, 'linha-cadastro');
+                const info = criarElemento('div');
+                info.append(criarElemento('strong', cliente.nome), criarElemento('small', contato));
+                if (cliente.observacoes) {
+                    info.append(criarElemento('small', `Obs.: ${cliente.observacoes}`));
+                }
+
+                const acoes = criarElemento('div', undefined, 'acoes-linha');
+                acoes.append(
+                    criarBotaoAcao('cliente-agendar', 'Agendar', cliente.id),
+                    criarBotaoAcao('cliente-historico', this.historicoAbertoId === cliente.id ? 'Ocultar histórico' : 'Histórico', cliente.id),
+                    criarBotaoAcao('cliente-editar', 'Editar', cliente.id),
+                    criarBotaoAcao('cliente-excluir', 'Excluir', cliente.id, 'perigo')
+                );
+
+                linha.append(info, acoes);
+
+                if (this.historicoAbertoId === cliente.id) {
+                    const bloco = criarElemento('div', undefined, 'historico-inline');
+                    bloco.append(criarElemento('strong', `Histórico de atendimentos (${historico.length})`));
+                    if (historico.length === 0) {
+                        bloco.append(criarElemento('p', 'Nenhum atendimento registrado para este cliente.', 'ajuda'));
+                    } else {
+                        const lista = criarElemento('ul');
+                        for (const item of historico) {
+                            const texto = `${formatarDataBR(item.data)} ${item.horario} — ${item.servicoNome} (${STATUS_AGENDAMENTO[item.status]}) · ${formatarMoeda(item.valorCentavos)}`;
+                            lista.append(criarElemento('li', texto));
+                        }
+                        bloco.append(lista);
+                    }
+                    linha.append(bloco);
+                }
+
+                return linha;
+            });
+
+            preencherListaSimples('lista-clientes', linhas, 'Nenhum cliente cadastrado.');
+        }
+    };
+
+    const ViewServicos = {
+        renderizar(estado) {
+            this.renderizarServicos(estado);
+            this.renderizarAdicionais(estado.adicionais);
+        },
+
+        renderizarServicos(estado) {
+            const termo = normalizarTexto(obterPorId('busca-servico').value);
+            const filtroAtivo = obterPorId('filtro-servico-ativo').value;
+
+            const servicosFiltrados = estado.servicos.filter(servico => {
+                if (termo && !normalizarTexto(`${servico.nome} ${servico.categoria}`).includes(termo)) {
+                    return false;
+                }
+                if (filtroAtivo === 'ativos' && !servico.ativo) {
+                    return false;
+                }
+                if (filtroAtivo === 'inativos' && servico.ativo) {
+                    return false;
+                }
+                return true;
+            });
+
+            const linhasServicos = servicosFiltrados.map(servico => {
+                const tr = criarElemento('tr');
+                const concluidos = estado.agendamentos.filter(a => a.servicoId === servico.id && a.status === 'ATENDIDO').length;
+
+                tr.append(
+                    criarElemento('td', servico.nome),
+                    criarElemento('td', servico.categoria),
+                    criarElemento('td', `${servico.duracaoMinutos} min`, 'numero'),
+                    criarElemento('td', formatarMoeda(servico.precoCentavos), 'numero')
+                );
+
+                const tdSituacao = criarElemento('td');
+                const status = criarElemento('span', servico.ativo ? 'Ativo' : 'Inativo', 'status');
+                status.dataset.status = servico.ativo ? 'ATIVO' : 'INATIVO';
+                tdSituacao.append(status);
+                tr.append(tdSituacao);
+
+                tr.append(criarElemento('td', String(concluidos), 'numero'));
+
+                const tdAcoes = criarElemento('td');
+                const acoes = criarElemento('div', undefined, 'acoes-linha');
+                acoes.append(
+                    criarBotaoAcao('servico-editar', 'Editar', servico.id),
+                    criarBotaoAcao('servico-alternar', servico.ativo ? 'Desativar' : 'Ativar', servico.id, servico.ativo ? 'perigo' : '')
+                );
+                tdAcoes.append(acoes);
+                tr.append(tdAcoes);
+
+                return tr;
+            });
+
+            if (linhasServicos.length === 0) {
+                const tr = criarElemento('tr');
+                const td = criarElemento('td', 'Nenhum serviço encontrado.', 'aviso-local');
+                td.colSpan = 7;
+                tr.append(td);
+                obterPorId('lista-servicos').replaceChildren(tr);
+                return;
+            }
+            obterPorId('lista-servicos').replaceChildren(...linhasServicos);
+        },
+
+        renderizarAdicionais(adicionais) {
+            const linhasExtras = adicionais.map(extra => {
+                const linha = criarElemento('div', undefined, 'linha-cadastro');
+                const info = criarElemento('div');
+                const precoTexto = extra.precoCentavos > 0 ? formatarMoeda(extra.precoCentavos) : 'Cortesia';
+                const detalhes = `${precoTexto} · ${extra.duracaoMinutos} min · ${extra.ativo ? 'Ativo' : 'Inativo'}`;
+                info.append(criarElemento('strong', extra.nome), criarElemento('small', detalhes));
+
+                const acoes = criarElemento('div', undefined, 'acoes-linha');
+                acoes.append(
+                    criarBotaoAcao('adicional-editar', 'Editar', extra.id),
+                    criarBotaoAcao('adicional-alternar', extra.ativo ? 'Desativar' : 'Ativar', extra.id, extra.ativo ? 'perigo' : '')
+                );
+
+                linha.append(info, acoes);
+                return linha;
+            });
+
+            preencherListaSimples('lista-extras', linhasExtras, 'Nenhum cuidado extra cadastrado.');
+        }
+    };
+
+    const ViewEquipe = {
+        renderizar(estado) {
+            const linhas = estado.profissionais.map(prof => {
+                const pendentes = estado.agendamentos.filter(a => a.profissionalId === prof.id && a.status === 'AGENDADO').length;
+                const concluidos = estado.agendamentos.filter(a => a.profissionalId === prof.id && a.status === 'ATENDIDO').length;
+                const cat = CATEGORIAS_PROFISSIONAL[prof.categoria]?.rotulo || prof.categoria;
+                const linhaDetalhes = [
+                    cat,
+                    prof.especialidade || 'Especialidade geral',
+                    prof.disponibilidade,
+                    prof.ativo ? 'Ativo' : 'Inativo',
+                    `${pendentes} pendente(s)`,
+                    `${concluidos} concluído(s)`
+                ].filter(Boolean).join(' · ');
+
+                const linha = criarElemento('div', undefined, 'linha-cadastro');
+                const info = criarElemento('div');
+                info.append(criarElemento('strong', prof.nome), criarElemento('small', linhaDetalhes));
+
+                const acoes = criarElemento('div', undefined, 'acoes-linha');
+                acoes.append(
+                    criarBotaoAcao('equipe-atendimentos', 'Atendimentos', prof.id),
+                    criarBotaoAcao('equipe-editar', 'Editar', prof.id),
+                    criarBotaoAcao('equipe-alternar', prof.ativo ? 'Desativar' : 'Ativar', prof.id),
+                    criarBotaoAcao('equipe-excluir', 'Excluir', prof.id, 'perigo')
+                );
+
+                linha.append(info, acoes);
+                return linha;
+            });
+
+            preencherListaSimples('lista-equipe', linhas, 'Cadastre o primeiro profissional da equipe.');
+        }
+    };
+
+    const ViewFinanceiro = {
+        lerFiltros() {
+            return {
+                dataInicio: obterPorId('fin-data-inicio').value,
+                dataFim: obterPorId('fin-data-fim').value,
+                forma: obterPorId('fin-forma').value
+            };
+        },
+
+        filtrarAgendamentosPeriodo(estado, filtros) {
+            return estado.agendamentos.filter(item =>
+                (!filtros.dataInicio || item.data >= filtros.dataInicio) &&
+                (!filtros.dataFim || item.data <= filtros.dataFim)
+            );
+        },
+
+        renderizar(estado) {
+            const filtros = this.lerFiltros();
+            const noPeriodo = this.filtrarAgendamentosPeriodo(estado, filtros);
+            const resumo = CalculadoraDominio.calcularResumoFinanceiro(noPeriodo, estado.pagamentos);
+            const mapaPagamentos = new Map(estado.pagamentos.map(p => [p.agendamentoId, p]));
+
+            obterPorId('fin-previsto').textContent = formatarMoeda(resumo.previstoCentavos);
+            obterPorId('fin-recebido').textContent = formatarMoeda(resumo.recebidoCentavos);
+            obterPorId('fin-pendente').textContent = formatarMoeda(resumo.pendenteCentavos);
+            obterPorId('fin-ticket-medio').textContent = formatarMoeda(resumo.ticketMedioCentavos);
+            obterPorId('fin-qtd').textContent = String(resumo.quantidadePagamentos);
+
+            const atendidos = noPeriodo
+                .filter(item => item.status === 'ATENDIDO')
+                .filter(item => {
+                    const pag = mapaPagamentos.get(item.id);
+                    if (filtros.forma === 'PENDENTE') {
+                        return !pag;
+                    }
+                    if (filtros.forma) {
+                        return pag && pag.formaPagamento === filtros.forma;
+                    }
+                    return true;
+                })
+                .slice()
+                .sort(ESTRATEGIAS_ORDENACAO.horario)
+                .reverse();
+
+            const linhas = atendidos.map(item => {
+                const pagamento = mapaPagamentos.get(item.id);
+                const linha = criarElemento('div', undefined, 'linha-cadastro');
+                const info = criarElemento('div');
+                info.append(
+                    criarElemento('strong', `${item.clienteNome} · ${formatarMoeda(item.valorCentavos)}`),
+                    criarElemento(
+                        'small',
+                        `${formatarDataBR(item.data)} às ${item.horario} · ${item.servicoNome} · ${
+                            pagamento ? `Recebido via ${FORMAS_PAGAMENTO[pagamento.formaPagamento] || pagamento.formaPagamento}` : 'Pagamento pendente'
+                        }`
+                    )
+                );
+
+                const acoes = criarElemento('div', undefined, 'acoes-linha');
+                if (pagamento) {
+                    acoes.append(criarBotaoAcao('fin-estornar', 'Estornar registro', pagamento.id, 'perigo'));
+                } else {
+                    const select = criarElemento('select');
+                    select.dataset.formaSelect = item.id;
+                    select.setAttribute('aria-label', `Forma de pagamento de ${item.clienteNome}`);
+                    for (const [codigo, rotulo] of Object.entries(FORMAS_PAGAMENTO)) {
+                        const op = criarElemento('option', rotulo);
+                        op.value = codigo;
+                        select.append(op);
+                    }
+                    acoes.append(select, criarBotaoAcao('fin-pagar', 'Registrar pagamento', item.id, 'primario'));
+                }
+
+                linha.append(info, acoes);
+                return linha;
+            });
+
+            preencherListaSimples('lista-financeiro', linhas, 'Nenhum atendimento concluído encontrado no período selecionado.');
+        }
+    };
+
+    /* --- src/js/principal.js --- */
+    /* ==========================================================================
+       CONTROLLER PRINCIPAL, EVENT DELEGATION E COMPOSITION ROOT
+       Refatorado de src/js/principal.js (coordenando todas as 7 rotas via DI).
+       ========================================================================== */
+
+    class ControladorAplicacao {
+        constructor(fachada, preferencias) {
+            this.fachada = fachada;
+            this.preferencias = preferencias;
+            this.idEdicaoAgendamento = null;
+            this.emExecucao = false;
+            this.armazenamentoDisponivel = true;
+            this.roteador = new RoteadorHash(
+                () => this.aoTrocarRota(),
+                rotaInvalida => this.notificar(`Rota "#/${rotaInvalida}" não encontrada. Redirecionado para Início.`)
+            );
+        }
+
+        notificar(mensagem) {
+            obterPorId('notificacao').textContent = mensagem;
+        }
+
+        definirCarregamento(ativo) {
+            this.emExecucao = ativo;
+            obterPorId('indicador-carregamento').hidden = !ativo;
+            obterPorId('conteudo').setAttribute('aria-busy', String(ativo));
+            for (const id of ['btn-adicionar', 'btn-salvar-cliente', 'btn-salvar-servico', 'btn-salvar-adicional', 'btn-salvar-equipe']) {
+                const botao = obterPorId(id);
+                if (botao) {
+                    botao.disabled = ativo || !this.armazenamentoDisponivel;
+                }
+            }
+        }
+
+        async executarAcaoAssincrona(operacao, containerErroId = null, formElement = null) {
+            if (this.emExecucao) {
+                return false;
+            }
+            if (!this.armazenamentoDisponivel) {
+                this.notificar('Operação indisponível: falha no acesso aos dados.');
+                return false;
+            }
+
+            if (containerErroId) {
+                limparErrosFormulario(containerErroId, formElement);
+            }
+
+            this.definirCarregamento(true);
+            try {
+                await operacao();
+                this.renderizarTudo();
+                return true;
+            } catch (erro) {
+                const mensagem = erro instanceof ErroAplicacao
+                    ? erro.message
+                    : 'Não foi possível concluir a operação.';
+                if (containerErroId && erro instanceof ErroAplicacao && erro.detalhes.length > 0) {
+                    exibirErrosFormulario(containerErroId, erro.detalhes, formElement);
+                } else if (containerErroId) {
+                    exibirErrosFormulario(containerErroId, [{ campo: null, mensagem }], formElement);
+                } else {
+                    this.notificar(mensagem);
+                }
+                return false;
+            } finally {
+                this.definirCarregamento(false);
+            }
+        }
+
+        aplicarTema(tema) {
+            const escuro = tema === 'escuro';
+            document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
+            obterPorId('btn-tema').textContent = escuro ? 'Tema claro' : 'Tema escuro';
+            obterPorId('btn-tema').setAttribute('aria-pressed', String(escuro));
+        }
+
+        renderizarTudo() {
+            const estado = this.fachada.obterEstado();
+            const itemEdicao = this.idEdicaoAgendamento
+                ? estado.agendamentos.find(a => a.id === this.idEdicaoAgendamento)
+                : null;
+
+            ViewInicio.renderizar(estado);
+            ViewAgenda.renderizar(estado);
+            ViewFormularioAgendamento.sincronizarOpcoes(estado, itemEdicao);
+            ViewFormularioAgendamento.atualizarPrevia(estado);
+            ViewClientes.renderizar(estado);
+            ViewServicos.renderizar(estado);
+            ViewEquipe.renderizar(estado);
+            ViewFinanceiro.renderizar(estado);
+        }
+
+        aoTrocarRota() {
+            if (this.roteador.rotaAtual === 'agendar' && !this.idEdicaoAgendamento) {
+                ViewFormularioAgendamento.atualizarPrevia(this.fachada.obterEstado());
+            }
+        }
+
+        iniciarNovoAgendamentoComContexto({ clienteId = '', data = '', horario = '', profissionalId = '' } = {}) {
+            const estado = this.fachada.obterEstado();
+            this.idEdicaoAgendamento = null;
+            ViewFormularioAgendamento.limpar(estado);
+
+            if (clienteId) {
+                obterPorId('cliente-cadastrado').value = clienteId;
+                this.preencherDadosClienteSelecionado();
+            }
+            if (data) {
+                obterPorId('data').value = data;
+            }
+            if (horario) {
+                obterPorId('horario').value = horario;
+            }
+            if (profissionalId) {
+                obterPorId('barbeiro').value = profissionalId;
+                this.sincronizarCategoriaDoBarbeiro();
+            }
+
+            ViewFormularioAgendamento.atualizarPrevia(estado);
+            this.roteador.navegar('agendar');
+            obterPorId('nome').focus();
+        }
+
+        preencherDadosClienteSelecionado() {
+            const id = obterPorId('cliente-cadastrado').value;
+            const cliente = this.fachada.obterEstado().clientes.find(c => c.id === id);
+            if (cliente) {
+                obterPorId('nome').value = cliente.nome;
+                obterPorId('telefone').value = cliente.telefone;
+                obterPorId('salvar-novo-cliente').checked = false;
+            }
+            ViewFormularioAgendamento.atualizarPrevia(this.fachada.obterEstado());
+        }
+
+        sincronizarCategoriaDoBarbeiro() {
+            const id = obterPorId('barbeiro').value;
+            const prof = this.fachada.obterEstado().profissionais.find(p => p.id === id);
+            if (prof) {
+                for (const radio of document.querySelectorAll('#form-reserva input[name="profissional"]')) {
+                    radio.checked = radio.value === prof.categoria;
+                }
+            }
+            ViewFormularioAgendamento.atualizarPrevia(this.fachada.obterEstado());
+        }
+
+        exportarCsvAgenda() {
+            const estado = this.fachada.obterEstado();
+            const filtrados = filtrarEOrdenarAgendamentos(estado.agendamentos, ViewAgenda.lerFiltros());
+            const cabecalho = ['Data', 'Horário', 'Cliente', 'Telefone', 'Serviço', 'Profissional', 'Modalidade', 'Situação', 'Valor (R$)'];
+            const linhas = filtrados.map(item => [
+                item.data,
+                item.horario,
+                item.clienteNome,
+                item.telefone,
+                item.servicoNome,
+                item.profissionalNome || CATEGORIAS_PROFISSIONAL[item.categoriaProfissional]?.rotulo || '',
+                MODALIDADES[item.modalidade] || item.modalidade,
+                STATUS_AGENDAMENTO[item.status] || item.status,
+                (item.valorCentavos / 100).toFixed(2).replace('.', ',')
+            ]);
+            baixarCsv('agenda-ferro-e-navalha.csv', cabecalho, linhas);
+            this.notificar(`Arquivo CSV exportado com ${filtrados.length} registro(s).`);
+        }
+
+        exportarCsvFinanceiro() {
+            const estado = this.fachada.obterEstado();
+            const filtros = ViewFinanceiro.lerFiltros();
+            const mapaPagamentos = new Map(estado.pagamentos.map(p => [p.agendamentoId, p]));
+            const noPeriodo = ViewFinanceiro.filtrarAgendamentosPeriodo(estado, filtros)
+                .filter(item => item.status === 'ATENDIDO')
+                .filter(item => {
+                    const pag = mapaPagamentos.get(item.id);
+                    if (filtros.forma === 'PENDENTE') return !pag;
+                    if (filtros.forma) return pag && pag.formaPagamento === filtros.forma;
+                    return true;
+                });
+
+            const cabecalho = ['Data', 'Horário', 'Cliente', 'Serviço', 'Situação financeira', 'Forma de pagamento', 'Valor (R$)'];
+            const linhas = noPeriodo.map(item => {
+                const pag = mapaPagamentos.get(item.id);
+                return [
+                    item.data,
+                    item.horario,
+                    item.clienteNome,
+                    item.servicoNome,
+                    pag ? 'Recebido' : 'Pendente',
+                    pag ? (FORMAS_PAGAMENTO[pag.formaPagamento] || pag.formaPagamento) : '-',
+                    (item.valorCentavos / 100).toFixed(2).replace('.', ',')
+                ];
+            });
+            baixarCsv('financeiro-ferro-e-navalha.csv', cabecalho, linhas);
+            this.notificar(`Relatório financeiro CSV exportado com ${noPeriodo.length} atendimento(s).`);
+        }
+
+        configurarEventos() {
+            this.configurarEventosGlobais();
+            this.configurarEventosInicio();
+            this.configurarEventosAgendar();
+            this.configurarEventosAgenda();
+            this.configurarEventosClientes();
+            this.configurarEventosServicos();
+            this.configurarEventosEquipe();
+            this.configurarEventosFinanceiro();
+        }
+
+        configurarEventosGlobais() {
+            ViewModalConfirmacao.configurar();
+
+            document.querySelector('.pular').addEventListener('click', evento => {
+                evento.preventDefault();
+                obterPorId('conteudo').focus();
+            });
+
+            obterPorId('btn-tema').addEventListener('click', () => {
+                const proximo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro';
+                this.aplicarTema(proximo);
+                if (!this.preferencias.salvarTema(proximo)) {
+                    this.notificar('Tema aplicado, mas não foi possível salvar a preferência no navegador.');
+                }
+            });
+        }
+
+        configurarEventosInicio() {
+            obterPorId('proximos').addEventListener('click', evento => {
+                const botao = evento.target.closest('button[data-acao]');
+                if (!botao) return;
+                if (botao.dataset.acao === 'inicio-ver-agenda') {
+                    this.roteador.navegar('agenda');
+                } else if (botao.dataset.acao === 'inicio-atender') {
+                    this.executarAcaoAssincrona(async () => {
+                        await this.fachada.alterarStatusAgendamento(botao.dataset.id, 'ATENDIDO');
+                        this.notificar('Atendimento marcado como concluído.');
+                    });
+                }
+            });
+        }
+
+        configurarEventosAgendar() {
+            const formReserva = obterPorId('form-reserva');
+            formReserva.addEventListener('submit', async evento => {
+                evento.preventDefault();
+                const editando = Boolean(this.idEdicaoAgendamento);
+                const dados = ViewFormularioAgendamento.lerFormulario();
+
+                const ok = await this.executarAcaoAssincrona(async () => {
+                    await this.fachada.salvarAgendamento(dados, this.idEdicaoAgendamento);
+                    this.idEdicaoAgendamento = null;
+                    ViewFormularioAgendamento.limpar(this.fachada.obterEstado());
+                    this.notificar(editando ? 'Agendamento atualizado com sucesso.' : 'Agendamento registrado com sucesso.');
+                    this.roteador.navegar('agenda');
+                }, 'mensagens', formReserva);
+
+                if (ok) {
+                    obterPorId('titulo-agenda').setAttribute('tabindex', '-1');
+                    obterPorId('titulo-agenda').focus();
+                }
+            });
+
+            formReserva.addEventListener('input', () => ViewFormularioAgendamento.atualizarPrevia(this.fachada.obterEstado()));
+            formReserva.addEventListener('change', () => ViewFormularioAgendamento.atualizarPrevia(this.fachada.obterEstado()));
+            obterPorId('cliente-cadastrado').addEventListener('change', () => this.preencherDadosClienteSelecionado());
+            obterPorId('barbeiro').addEventListener('change', () => this.sincronizarCategoriaDoBarbeiro());
+
+            obterPorId('btn-limpar').addEventListener('click', () => {
+                this.idEdicaoAgendamento = null;
+                ViewFormularioAgendamento.limpar(this.fachada.obterEstado());
+                obterPorId('nome').focus();
+            });
+
+            obterPorId('btn-cancelar-edicao').addEventListener('click', () => {
+                this.idEdicaoAgendamento = null;
+                ViewFormularioAgendamento.limpar(this.fachada.obterEstado());
+                this.roteador.navegar('agenda');
+            });
+        }
+
+        configurarEventosAgenda() {
+            for (const id of ['busca-cliente', 'filtro-profissional', 'filtro-modalidade', 'filtro-status', 'filtro-data', 'ordenar-lista']) {
+                obterPorId(id).addEventListener(id === 'busca-cliente' ? 'input' : 'change', () => {
+                    ViewAgenda.renderizar(this.fachada.obterEstado());
+                });
+            }
+
+            obterPorId('btn-limpar-filtros').addEventListener('click', () => {
+                for (const id of ['busca-cliente', 'filtro-profissional', 'filtro-modalidade', 'filtro-status', 'filtro-data']) {
+                    obterPorId(id).value = '';
+                }
+                obterPorId('ordenar-lista').value = 'horario';
+                ViewAgenda.renderizar(this.fachada.obterEstado());
+            });
+
+            obterPorId('btn-exportar').addEventListener('click', () => this.exportarCsvAgenda());
+
+            obterPorId('grade-horarios-lista').addEventListener('click', evento => {
+                const botao = evento.target.closest('button[data-acao="agendar-horario"]');
+                if (!botao || botao.disabled) return;
+                this.iniciarNovoAgendamentoComContexto({
+                    data: botao.dataset.data,
+                    horario: botao.dataset.horario,
+                    profissionalId: botao.dataset.profissionalId
+                });
+            });
+
+            obterPorId('lista-reservas').addEventListener('click', evento => this.tratarAcaoAgenda(evento));
+        }
+
+        tratarAcaoAgenda(evento) {
+            const botao = evento.target.closest('button[data-acao]');
+            if (!botao || this.emExecucao) return;
+            const item = this.fachada.obterEstado().agendamentos.find(a => a.id === botao.dataset.id);
+            if (!item) return;
+
+            switch (botao.dataset.acao) {
+                case 'editar':
+                    if (this.fachada.obterPagamentoDoAgendamento(item.id)) {
+                        this.notificar('Estorne o pagamento registrado antes de editar este agendamento.');
+                        return;
+                    }
+                    this.idEdicaoAgendamento = item.id;
+                    ViewFormularioAgendamento.preencherParaEdicao(item, this.fachada.obterEstado());
+                    this.roteador.navegar('agendar');
+                    obterPorId('nome').focus();
+                    break;
+
+                case 'alternar': {
+                    const proximoStatus = item.status === 'AGENDADO' ? 'ATENDIDO' : 'AGENDADO';
+                    this.executarAcaoAssincrona(async () => {
+                        await this.fachada.alterarStatusAgendamento(item.id, proximoStatus);
+                        this.notificar(`Situação alterada para ${STATUS_AGENDAMENTO[proximoStatus]}.`);
+                    });
+                    break;
+                }
+
+                case 'cancelar':
+                    this.executarAcaoAssincrona(async () => {
+                        await this.fachada.alterarStatusAgendamento(item.id, 'CANCELADO');
+                        this.notificar('Agendamento cancelado.');
+                    });
+                    break;
+
+                case 'excluir':
+                    if (this.fachada.obterPagamentoDoAgendamento(item.id)) {
+                        this.notificar('Estorne o pagamento registrado antes de excluir este agendamento.');
+                        return;
+                    }
+                    ViewModalConfirmacao.abrir({
+                        titulo: 'Excluir agendamento?',
+                        descricao: `Deseja excluir permanentemente o agendamento de ${item.clienteNome} (${formatarDataBR(item.data)} às ${item.horario})?`,
+                        rotuloConfirmar: 'Excluir definitivamente',
+                        aoConfirmar: () => {
+                            this.executarAcaoAssincrona(async () => {
+                                await this.fachada.excluirAgendamento(item.id);
+                                if (this.idEdicaoAgendamento === item.id) {
+                                    this.idEdicaoAgendamento = null;
+                                    ViewFormularioAgendamento.limpar(this.fachada.obterEstado());
+                                }
+                                this.notificar('Agendamento excluído.');
+                            });
+                        }
+                    });
+                    break;
+            }
+        }
+
+        configurarEventosClientes() {
+            const formCliente = obterPorId('form-cliente');
+            formCliente.addEventListener('submit', async evento => {
+                evento.preventDefault();
+                const id = obterPorId('cliente-id').value || null;
+                await this.executarAcaoAssincrona(async () => {
+                    await this.fachada.salvarCliente({
+                        nome: obterPorId('cliente-nome').value,
+                        telefone: obterPorId('cliente-telefone').value,
+                        email: obterPorId('cliente-email').value,
+                        observacoes: obterPorId('cliente-observacoes').value
+                    }, id);
+                    formCliente.reset();
+                    obterPorId('cliente-id').value = '';
+                    this.notificar(id ? 'Cliente atualizado.' : 'Cliente cadastrado.');
+                }, 'mensagens-cliente', formCliente);
+            });
+
+            formCliente.addEventListener('reset', () => {
+                obterPorId('cliente-id').value = '';
+                limparErrosFormulario('mensagens-cliente', formCliente);
+            });
+
+            obterPorId('busca-cadastro').addEventListener('input', () => ViewClientes.renderizar(this.fachada.obterEstado()));
+
+            obterPorId('lista-clientes').addEventListener('click', evento => {
+                const botao = evento.target.closest('button[data-acao]');
+                if (!botao || this.emExecucao) return;
+                const cliente = this.fachada.obterEstado().clientes.find(c => c.id === botao.dataset.id);
+                if (!cliente) return;
+
+                switch (botao.dataset.acao) {
+                    case 'cliente-agendar':
+                        this.iniciarNovoAgendamentoComContexto({ clienteId: cliente.id });
+                        break;
+                    case 'cliente-historico':
+                        ViewClientes.historicoAbertoId = ViewClientes.historicoAbertoId === cliente.id ? null : cliente.id;
+                        ViewClientes.renderizar(this.fachada.obterEstado());
+                        break;
+                    case 'cliente-editar':
+                        obterPorId('cliente-id').value = cliente.id;
+                        obterPorId('cliente-nome').value = cliente.nome;
+                        obterPorId('cliente-telefone').value = cliente.telefone;
+                        obterPorId('cliente-email').value = cliente.email || '';
+                        obterPorId('cliente-observacoes').value = cliente.observacoes || '';
+                        obterPorId('cliente-nome').focus();
+                        break;
+                    case 'cliente-excluir':
+                        ViewModalConfirmacao.abrir({
+                            titulo: 'Excluir cliente?',
+                            descricao: `Deseja excluir o cadastro de ${cliente.nome}? A exclusão é permitida apenas quando não há agendamentos vinculados.`,
+                            rotuloConfirmar: 'Excluir cliente',
+                            aoConfirmar: () => {
+                                this.executarAcaoAssincrona(async () => {
+                                    await this.fachada.excluirCliente(cliente.id);
+                                    this.notificar('Cliente excluído.');
+                                });
+                            }
+                        });
+                        break;
+                }
+            });
+        }
+
+        configurarEventosServicos() {
+            const formServico = obterPorId('form-servico');
+            formServico.addEventListener('submit', async evento => {
+                evento.preventDefault();
+                const id = obterPorId('servico-id').value || null;
+                await this.executarAcaoAssincrona(async () => {
+                    await this.fachada.salvarServico({
+                        nome: obterPorId('servico-nome').value,
+                        categoria: obterPorId('servico-categoria').value,
+                        precoCentavos: reaisParaCentavos(obterPorId('servico-preco').value),
+                        duracaoMinutos: Number(obterPorId('servico-duracao').value)
+                    }, id);
+                    formServico.reset();
+                    obterPorId('servico-id').value = '';
+                    this.notificar(id ? 'Serviço atualizado.' : 'Serviço cadastrado.');
+                }, 'mensagens-servico', formServico);
+            });
+
+            formServico.addEventListener('reset', () => {
+                obterPorId('servico-id').value = '';
+                limparErrosFormulario('mensagens-servico', formServico);
+            });
+
+            obterPorId('busca-servico').addEventListener('input', () => ViewServicos.renderizar(this.fachada.obterEstado()));
+            obterPorId('filtro-servico-ativo').addEventListener('change', () => ViewServicos.renderizar(this.fachada.obterEstado()));
+
+            obterPorId('lista-servicos').addEventListener('click', evento => {
+                const botao = evento.target.closest('button[data-acao]');
+                if (!botao || this.emExecucao) return;
+                const servico = this.fachada.obterEstado().servicos.find(s => s.id === botao.dataset.id);
+                if (!servico) return;
+
+                if (botao.dataset.acao === 'servico-editar') {
+                    obterPorId('servico-id').value = servico.id;
+                    obterPorId('servico-nome').value = servico.nome;
+                    obterPorId('servico-categoria').value = servico.categoria;
+                    obterPorId('servico-preco').value = centavosParaInput(servico.precoCentavos);
+                    obterPorId('servico-duracao').value = String(servico.duracaoMinutos);
+                    obterPorId('servico-nome').focus();
+                } else if (botao.dataset.acao === 'servico-alternar') {
+                    this.executarAcaoAssincrona(async () => {
+                        await this.fachada.alternarAtivoServico(servico.id);
+                        this.notificar(servico.ativo ? 'Serviço desativado.' : 'Serviço reativado.');
+                    });
+                }
+            });
+
+            const formAdicional = obterPorId('form-adicional');
+            formAdicional.addEventListener('submit', async evento => {
+                evento.preventDefault();
+                const id = obterPorId('adicional-id').value || null;
+                await this.executarAcaoAssincrona(async () => {
+                    await this.fachada.salvarAdicional({
+                        nome: obterPorId('adicional-nome').value,
+                        precoCentavos: reaisParaCentavos(obterPorId('adicional-preco').value),
+                        duracaoMinutos: Number(obterPorId('adicional-duracao').value)
+                    }, id);
+                    formAdicional.reset();
+                    obterPorId('adicional-id').value = '';
+                    this.notificar(id ? 'Adicional atualizado.' : 'Adicional cadastrado.');
+                }, 'mensagens-adicional', formAdicional);
+            });
+
+            formAdicional.addEventListener('reset', () => {
+                obterPorId('adicional-id').value = '';
+                limparErrosFormulario('mensagens-adicional', formAdicional);
+            });
+
+            obterPorId('lista-extras').addEventListener('click', evento => {
+                const botao = evento.target.closest('button[data-acao]');
+                if (!botao || this.emExecucao) return;
+                const extra = this.fachada.obterEstado().adicionais.find(a => a.id === botao.dataset.id);
+                if (!extra) return;
+
+                if (botao.dataset.acao === 'adicional-editar') {
+                    obterPorId('adicional-id').value = extra.id;
+                    obterPorId('adicional-nome').value = extra.nome;
+                    obterPorId('adicional-preco').value = centavosParaInput(extra.precoCentavos);
+                    obterPorId('adicional-duracao').value = String(extra.duracaoMinutos);
+                    obterPorId('adicional-nome').focus();
+                } else if (botao.dataset.acao === 'adicional-alternar') {
+                    this.executarAcaoAssincrona(async () => {
+                        await this.fachada.alternarAtivoAdicional(extra.id);
+                        this.notificar(extra.ativo ? 'Adicional desativado.' : 'Adicional reativado.');
+                    });
+                }
+            });
+        }
+
+        configurarEventosEquipe() {
+            const formEquipe = obterPorId('form-equipe');
+            formEquipe.addEventListener('submit', async evento => {
+                evento.preventDefault();
+                const id = obterPorId('equipe-id').value || null;
+                await this.executarAcaoAssincrona(async () => {
+                    await this.fachada.salvarProfissional({
+                        nome: obterPorId('equipe-nome').value,
+                        especialidade: obterPorId('equipe-especialidade').value,
+                        categoria: obterPorId('equipe-categoria').value,
+                        disponibilidade: obterPorId('equipe-disponibilidade').value
+                    }, id);
+                    formEquipe.reset();
+                    obterPorId('equipe-id').value = '';
+                    this.notificar(id ? 'Profissional atualizado.' : 'Profissional cadastrado.');
+                }, 'mensagens-equipe', formEquipe);
+            });
+
+            formEquipe.addEventListener('reset', () => {
+                obterPorId('equipe-id').value = '';
+                limparErrosFormulario('mensagens-equipe', formEquipe);
+            });
+
+            obterPorId('lista-equipe').addEventListener('click', evento => {
+                const botao = evento.target.closest('button[data-acao]');
+                if (!botao || this.emExecucao) return;
+                const prof = this.fachada.obterEstado().profissionais.find(p => p.id === botao.dataset.id);
+                if (!prof) return;
+
+                switch (botao.dataset.acao) {
+                    case 'equipe-atendimentos':
+                        obterPorId('busca-cliente').value = '';
+                        obterPorId('filtro-modalidade').value = '';
+                        obterPorId('filtro-status').value = '';
+                        obterPorId('filtro-data').value = '';
+                        ViewAgenda.atualizarFiltroProfissional(this.fachada.obterEstado().profissionais);
+                        obterPorId('filtro-profissional').value = prof.id;
+                        ViewAgenda.renderizar(this.fachada.obterEstado());
+                        this.roteador.navegar('agenda');
+                        break;
+                    case 'equipe-editar':
+                        obterPorId('equipe-id').value = prof.id;
+                        obterPorId('equipe-nome').value = prof.nome;
+                        obterPorId('equipe-especialidade').value = prof.especialidade || '';
+                        obterPorId('equipe-categoria').value = prof.categoria;
+                        obterPorId('equipe-disponibilidade').value = prof.disponibilidade || '';
+                        obterPorId('equipe-nome').focus();
+                        break;
+                    case 'equipe-alternar':
+                        this.executarAcaoAssincrona(async () => {
+                            await this.fachada.alternarAtivoProfissional(prof.id);
+                            this.notificar(prof.ativo ? 'Profissional desativado.' : 'Profissional reativado.');
+                        });
+                        break;
+                    case 'equipe-excluir':
+                        ViewModalConfirmacao.abrir({
+                            titulo: 'Excluir profissional?',
+                            descricao: `Deseja excluir ${prof.nome} da equipe? A exclusão é permitida apenas sem agendamentos vinculados.`,
+                            rotuloConfirmar: 'Excluir profissional',
+                            aoConfirmar: () => {
+                                this.executarAcaoAssincrona(async () => {
+                                    await this.fachada.excluirProfissional(prof.id);
+                                    this.notificar('Profissional excluído.');
+                                });
+                            }
+                        });
+                        break;
+                }
+            });
+        }
+
+        configurarEventosFinanceiro() {
+            for (const id of ['fin-data-inicio', 'fin-data-fim', 'fin-forma']) {
+                obterPorId(id).addEventListener('change', () => ViewFinanceiro.renderizar(this.fachada.obterEstado()));
+            }
+
+            obterPorId('btn-limpar-fin').addEventListener('click', () => {
+                obterPorId('fin-data-inicio').value = '';
+                obterPorId('fin-data-fim').value = '';
+                obterPorId('fin-forma').value = '';
+                ViewFinanceiro.renderizar(this.fachada.obterEstado());
+            });
+
+            obterPorId('btn-exportar-financeiro').addEventListener('click', () => this.exportarCsvFinanceiro());
+
+            obterPorId('lista-financeiro').addEventListener('click', evento => {
+                const botao = evento.target.closest('button[data-acao]');
+                if (!botao || this.emExecucao) return;
+
+                if (botao.dataset.acao === 'fin-pagar') {
+                    const linha = botao.closest('.linha-cadastro');
+                    const select = linha ? linha.querySelector('select[data-forma-select]') : null;
+                    const forma = select ? select.value : 'PIX';
+                    this.executarAcaoAssincrona(async () => {
+                        await this.fachada.registrarPagamento(botao.dataset.id, forma);
+                        this.notificar('Pagamento registrado.');
+                    });
+                } else if (botao.dataset.acao === 'fin-estornar') {
+                    const pagamentoId = botao.dataset.id;
+                    ViewModalConfirmacao.abrir({
+                        titulo: 'Estornar registro de pagamento?',
+                        descricao: 'Esta ação remove o registro de pagamento deste atendimento no controle interno. Nenhuma transação bancária real é executada.',
+                        rotuloConfirmar: 'Confirmar estorno',
+                        aoConfirmar: () => {
+                            this.executarAcaoAssincrona(async () => {
+                                await this.fachada.removerPagamento(pagamentoId);
+                                this.notificar('Registro de pagamento estornado.');
+                            });
+                        }
+                    });
+                }
+            });
+        }
+
+        async iniciar() {
+            ViewFormularioAgendamento.montarCategoriasProfissional();
+            this.configurarEventos();
+            this.aplicarTema(this.preferencias.obterTema());
+            obterPorId('data-hoje').textContent = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(new Date());
+
+            if (CONFIGURACAO.modoApi === 'http') {
+                obterPorId('aviso-origem-dados').textContent = `Conectado à API em ${CONFIGURACAO.apiBaseUrl}.`;
+            }
+
+            this.roteador.iniciar();
+
+            this.definirCarregamento(true);
+            try {
+                await this.fachada.carregarTudo();
+                this.armazenamentoDisponivel = true;
+                ViewFormularioAgendamento.limpar(this.fachada.obterEstado());
+                this.renderizarTudo();
+            } catch (erro) {
+                this.armazenamentoDisponivel = false;
+                const mensagem = erro instanceof ErroAplicacao ? erro.message : 'Armazenamento indisponível.';
+                this.notificar(`Armazenamento indisponível: ${mensagem}`);
+                this.renderizarTudo();
+            } finally {
+                this.definirCarregamento(false);
+            }
+        }
+    }
+
+    function iniciarAplicacao() {
+        const adaptadorApi = criarAdaptadorApi(CONFIGURACAO);
+        const fachada = new FachadaBarbearia(adaptadorApi);
+        const preferencias = new RepositorioPreferencias(obterArmazenamentoSeguro(), CONFIGURACAO.chavesArmazenamento.tema);
+        const controlador = new ControladorAplicacao(fachada, preferencias);
+        controlador.iniciar();
+    }
+
+    iniciarAplicacao();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!-- Página SPA Equipe: cadastro, especialidade, categoria, disponibilidade, ativação e atendimentos. -->
+<div class="pagina" data-pagina="equipe" hidden>
+    <section class="painel" aria-labelledby="titulo-equipe">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-equipe">Profissionais da barbearia</h2>
+            </div>
+        </div>
+
+        <form class="cadastro" id="form-equipe" novalidate>
+            <input id="equipe-id" type="hidden">
+            <div class="campo">
+                <label for="equipe-nome">Nome *</label>
+                <input id="equipe-nome" maxlength="100" placeholder="Nome do profissional" required type="text">
+            </div>
+            <div class="campo">
+                <label for="equipe-especialidade">Especialidade</label>
+                <input id="equipe-especialidade" maxlength="100" placeholder="Ex.: Degradê e barba clássica" type="text">
+            </div>
+            <div class="campo campo-compacto">
+                <label for="equipe-categoria">Categoria *</label>
+                <select id="equipe-categoria" required>
+                    <option value="JUNIOR">Júnior</option>
+                    <option value="SENIOR">Sênior</option>
+                    <option value="MASTER">Master</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label for="equipe-disponibilidade">Disponibilidade</label>
+                <input id="equipe-disponibilidade" maxlength="100" placeholder="Ex.: Seg a Sáb · 09h às 21h" type="text">
+            </div>
+            <button class="botao primario" id="btn-salvar-equipe" type="submit">Salvar profissional</button>
+            <button class="botao" id="btn-limpar-equipe" type="reset">Limpar</button>
+        </form>
+
+        <div class="erro" hidden id="mensagens-equipe" role="alert"></div>
+
+        <div class="agenda-corpo">
+            <div class="lista-simples" id="lista-equipe"></div>
+        </div>
+    </section>
+</div>

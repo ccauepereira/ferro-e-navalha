@@ -1,0 +1,44 @@
+<!-- Página SPA Clientes: cadastro, busca, edição, histórico inline e exclusão com integridade. -->
+<div class="pagina" data-pagina="clientes" hidden>
+    <section class="painel" aria-labelledby="titulo-clientes">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-clientes">Cadastro de clientes</h2>
+            </div>
+        </div>
+
+        <form class="cadastro" id="form-cliente" novalidate>
+            <input id="cliente-id" type="hidden">
+            <div class="campo">
+                <label for="cliente-nome">Nome *</label>
+                <input id="cliente-nome" maxlength="100" placeholder="Nome completo" required type="text">
+            </div>
+            <div class="campo campo-compacto">
+                <label for="cliente-telefone">Telefone</label>
+                <input id="cliente-telefone" maxlength="24" placeholder="(85) 99999-0000" type="tel">
+            </div>
+            <div class="campo">
+                <label for="cliente-email">E-mail</label>
+                <input id="cliente-email" maxlength="120" placeholder="cliente@exemplo.com" type="email">
+            </div>
+            <div class="campo">
+                <label for="cliente-observacoes">Observações</label>
+                <input id="cliente-observacoes" maxlength="200" placeholder="Preferências de atendimento" type="text">
+            </div>
+            <button class="botao primario" id="btn-salvar-cliente" type="submit">Salvar cliente</button>
+            <button class="botao" id="btn-limpar-cliente" type="reset">Limpar</button>
+        </form>
+
+        <div class="erro" hidden id="mensagens-cliente" role="alert"></div>
+
+        <div class="agenda-corpo">
+            <div class="barra-busca">
+                <div class="campo">
+                    <label for="busca-cadastro">Buscar cliente</label>
+                    <input id="busca-cadastro" placeholder="Nome, telefone ou e-mail" type="search">
+                </div>
+            </div>
+            <div class="lista-simples" id="lista-clientes"></div>
+        </div>
+    </section>
+</div>

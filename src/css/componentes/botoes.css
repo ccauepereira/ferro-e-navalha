@@ -1,101 +1,78 @@
 /* ==========================================================================
-   BOTÕES DO FORMULÁRIO E AÇÕES DOS CARTÕES
+   BOTÕES E AÇÕES DE LINHA
+   Refatorado de src/css/componentes/botoes.css para estética objetiva V3.
    ========================================================================== */
 
-.botoes-formulario {
+.botoes {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 2px;
+    gap: 8px;
 }
 
 .botao {
-    padding: 12px 20px;
-    border: 1px solid transparent;
-    border-radius: var(--raio-pequeno);
-    font-family: inherit;
-    font-size: 0.92rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color var(--transicao), border-color var(--transicao), transform var(--transicao);
-}
-
-.botao:active {
-    transform: translateY(1px);
-}
-
-.botao-principal {
-    flex: 1;
-    background-color: var(--cor-primaria);
-    color: var(--cor-primaria-texto);
-}
-
-.botao-principal:hover {
-    background-color: var(--cor-primaria-hover);
-}
-
-.botao-secundario {
-    background-color: var(--bg-superficie);
-    color: var(--texto-principal);
-    border-color: var(--borda-forte);
-}
-
-.botao-secundario:hover {
-    background-color: var(--bg-card-hover);
-}
-
-.botao-fantasma {
-    background-color: transparent;
-    color: var(--texto-secundario);
-    border-color: var(--borda-sutil);
-}
-
-.botao-fantasma:hover {
-    color: var(--texto-principal);
-    border-color: var(--borda-forte);
-}
-
-.botao-perigo {
-    background-color: var(--cor-perigo);
-    color: #ffffff;
-}
-
-.botao-perigo:hover {
-    background-color: var(--cor-perigo-hover);
-}
-
-.btn-acao {
+    min-height: 35px;
+    border: 1px solid var(--linha);
+    border-radius: 3px;
+    background: var(--superficie);
+    color: var(--texto);
     padding: 7px 12px;
-    border-radius: var(--raio-pequeno);
-    border: 1px solid var(--borda-forte);
-    background-color: var(--bg-painel);
-    color: var(--texto-principal);
-    font-family: inherit;
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color var(--transicao), border-color var(--transicao), color var(--transicao);
+    font-size: 13px;
+    font-weight: 500;
 }
 
-.btn-concluir:hover {
-    border-color: var(--cor-sucesso);
-    color: var(--cor-sucesso);
-    background-color: var(--cor-sucesso-suave);
+.botao:hover:not(:disabled) {
+    border-color: var(--suave);
 }
 
-.btn-editar:hover {
-    border-color: var(--cor-primaria);
-    color: var(--cor-primaria);
-    background-color: var(--bg-destaque-suave);
+.primario {
+    background: var(--acao);
+    color: var(--sobre-acao);
+    border-color: var(--acao);
+    font-weight: 600;
 }
 
-.btn-remover {
-    border-color: rgba(224, 82, 82, 0.45);
-    color: var(--cor-perigo);
+.primario:hover:not(:disabled) {
+    opacity: 0.92;
 }
 
-.btn-remover:hover {
-    background-color: var(--cor-perigo);
-    border-color: var(--cor-perigo);
-    color: #ffffff;
+.perigo {
+    color: var(--erro);
+}
+
+a.botao {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.acoes-linha {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 8px;
+    align-items: center;
+}
+
+.acoes-linha button {
+    background: transparent;
+    border-color: transparent;
+    padding: 4px 5px;
+    min-height: 30px;
+    font-size: 12px;
+}
+
+.acoes-linha button:hover:not(:disabled) {
+    text-decoration: underline;
+    border-color: transparent;
+}
+
+.acoes-linha .primario {
+    background: var(--acao);
+    color: var(--sobre-acao);
+    border-color: var(--acao);
+    padding: 5px 10px;
+}
+
+.acoes-linha .primario:hover:not(:disabled) {
+    text-decoration: none;
 }

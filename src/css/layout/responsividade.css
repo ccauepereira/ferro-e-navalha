@@ -1,60 +1,166 @@
 /* ==========================================================================
-   RESPONSIVIDADE (@media) — TABLET E CELULAR
+   RESPONSIVIDADE (@media) — 1920, 1366, 768 E 375 PX
+   Adaptado de src/css/layout/responsividade.css sem overflow horizontal.
    ========================================================================== */
 
-@media (max-width: 1040px) {
-    #container {
-        grid-template-columns: 1fr;
-        max-width: 780px;
+@media (max-width: 1120px) {
+    .topo-conteudo {
+        flex-wrap: wrap;
+        gap: 0;
+        padding: 10px 20px 0;
     }
 
-    .painel-resumo {
-        grid-template-columns: repeat(2, 1fr);
+    .navegacao {
+        order: 3;
+        flex: 1 0 100%;
+    }
+
+    .nav-interno a {
+        min-height: 42px;
+        padding: 0 11px;
+    }
+
+    [data-pagina="agenda"] .agenda-corpo {
+        grid-template-columns: 1fr;
+    }
+
+    .metricas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 0;
+    }
+
+    .metrica {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--linha);
+    }
+
+    .metrica:first-child {
+        padding-left: 14px;
+    }
+
+    .metrica:nth-child(3) {
+        border-right: 0;
     }
 }
 
-@media (max-width: 640px) {
-    .cabecalho-interno {
-        padding: 14px 16px;
-        flex-wrap: wrap;
+@media (max-width: 768px) {
+    .filtros {
+        grid-template-columns: 1fr 1fr;
     }
 
-    .status-expediente {
-        display: none;
+    .filtros-financeiro {
+        grid-template-columns: 1fr 1fr;
     }
 
-    #container {
-        padding: 0 14px;
-        margin: 18px auto 28px;
-        gap: 18px;
+    .filtros-financeiro .botao {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 700px) {
+    main {
+        padding: 20px 14px 32px;
     }
 
-    .painel {
-        padding: 20px 16px;
+    .topo-conteudo {
+        padding: 10px 14px 0;
     }
 
-    .grade-dupla,
-    .opcoes-tres,
-    .opcoes-duas,
-    .grade-adicionais,
-    .controles-lista {
+    .marca strong {
+        font-size: 16px;
+    }
+
+    .nav-interno a {
+        padding: 0 10px;
+    }
+
+    .introducao {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 15px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .metricas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 0;
+    }
+
+    .metrica {
+        padding: 12px;
+        border-right: 1px solid var(--linha);
+        border-bottom: 1px solid var(--linha);
+    }
+
+    .metrica:nth-child(2n) {
+        border-right: 0;
+    }
+
+    .metrica:nth-child(3) {
+        border-right: 1px solid var(--linha);
+    }
+
+    .metrica:last-child {
+        grid-column: 1 / -1;
+        border-right: 0;
+        border-bottom: 0;
+    }
+
+    .metrica dd {
+        font-size: 20px;
+    }
+
+    .formulario {
+        padding: 16px;
+    }
+
+    .filtros {
         grid-template-columns: 1fr;
     }
 
-    .botoes-formulario {
-        flex-direction: column;
+    .filtros-secundarios {
+        grid-template-columns: 1fr 1fr;
     }
 
-    .previa-valor {
-        flex-direction: column;
-        align-items: flex-start;
+    .filtros-secundarios .botao {
+        grid-column: 1 / -1;
     }
 
-    .modal-acoes {
-        flex-direction: column-reverse;
+    .tabela-wrap {
+        max-width: 100%;
     }
 
-    .modal-acoes .botao {
-        width: 100%;
+    [data-pagina="agenda"] table {
+        min-width: 720px;
+    }
+
+    [data-pagina="servicos"] table {
+        min-width: 580px;
+    }
+
+    .rodape {
+        padding: 12px 14px;
+        flex-wrap: wrap;
+    }
+
+    .painel-titulo {
+        flex-wrap: wrap;
+    }
+
+    .cadastro .campo,
+    .cadastro .campo-compacto {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .dupla,
+    .filtros-secundarios,
+    .filtros-financeiro {
+        grid-template-columns: 1fr;
     }
 }

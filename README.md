@@ -1,113 +1,134 @@
-# Ferro & Navalha — Barbearia Clássica
+# Ferro & Navalha — Sistema de Gestão de Barbearia
 
-Sistema de agendamento e controle de comandas para barbearia fictícia, evoluído a partir da base da Byte Burger para o **Projeto Final (Avaliação Parcial 04)** de **Programação Web I** (IFCE — Campus Maracanaú, Prof. Daniel Ferreira).
+Sistema web de gestão de barbearia desenvolvido para a disciplina **Programação Web I** do **IFCE — Campus Maracanaú** (semestre 2026.2, Prof. Daniel Ferreira), evoluído incrementalmente a partir da base modular estruturada no commit `fb3eb5c` (ATT1) e preparado arquiteturalmente para integração futura com backend em **Java 21, Spring Boot e MySQL**.
 
-## Estrutura do projeto
+## Estrutura do repositório
+
+O diretório `src/` é a **única fonte de verdade** do front-end. O diretório `dist/` contém apenas artefatos gerados automaticamente por `scripts/build.mjs`.
 
 ```text
 byte-burger/
 ├── src/
 │   ├── html/
 │   │   ├── index.html
-│   │   └── componentes/
-│   │       ├── cabecalho.html
-│   │       ├── formulario.html
-│   │       ├── resumo.html
-│   │       ├── pedidos.html
-│   │       └── modal.html
+│   │   └── componentes/ (cabecalho, inicio, pedidos, formulario, resumo, clientes, servicos, equipe, financeiro, modal)
 │   ├── css/
 │   │   ├── base/ (tokens.css, reset.css, tipografia.css)
 │   │   ├── layout/ (cabecalho.css, principal.css, responsividade.css)
 │   │   └── componentes/ (marca, campos, seletores, botoes, mensagens, resumo, comandas, modal)
-│   └── js/ (módulos JavaScript para adaptação e integração da equipe)
-├── dist/
+│   └── js/ (configuracao, utilitarios, calculos, validacao, fabricas, api, servicos, roteador, formulario, pedidos, resumo, modulos, principal)
+├── dist/                      # Artefatos gerados automaticamente a partir de src/
 │   ├── index.html
 │   ├── style.css
-│   └── script.js
-└── README.md
+│   ├── script.js
+│   └── autocontido.html       # Versão autocontida de arquivo único gerada automaticamente
+├── docs/                      # Documentação técnica e acadêmica
+├── testes/                    # Testes estáticos, testes E2E (Playwright) e capturas
+├── scripts/                   # Build determinístico (build.mjs) e servidor local
+├── AGENTS.md                  # Regras de colaboração e limites da equipe
+├── README.md
+└── .gitignore
 ```
 
 ---
 
-## a) Nome e tema do sistema
+## Como compilar e executar
 
-- **Nome fictício:** Ferro & Navalha — Barbearia Clássica
-- **Tema:** Reservas e agendamentos de barbearia (cadastro de clientes, escolha de serviço, categoria do barbeiro, cuidados extras, prioridade, modalidade e horário).
+1. **Gerar `dist/` a partir de `src/` (sempre após editar qualquer arquivo em `src/`):**
+   ```bash
+   node scripts/build.mjs
+   ```
+2. **Servir localmente (recompila automaticamente e sobe servidor HTTP estático):**
+   ```bash
+   ./scripts/servir-local.sh
+   ```
+   Acesse `http://localhost:8080/#/inicio`.
+3. **Versão autocontida em arquivo único:** abra `dist/autocontido.html` (gerado automaticamente por `scripts/build.mjs` a partir de `src/`, sem código duplicado mantido à mão).
+4. **GitHub Pages:** publique o diretório `dist/` (ou utilize o artefato gerado); o roteamento baseado em hash (`#/inicio`, `#/agenda`, `#/agendar`, `#/clientes`, `#/servicos`, `#/equipe`, `#/financeiro`) funciona sem configuração adicional de servidor.
 
 ---
 
-## b) Tabela de adaptação dos campos (Byte Burger → Ferro & Navalha)
+## Divisão de responsabilidades da equipe
 
-| Byte Burger | Elemento | Regra mantida | Ferro & Navalha (Sistema Atual) | `id` / `name` no HTML |
+| Integrante | Responsabilidades |
+| :--- | :--- |
+| **Cauê** | Backend (Java 21 / Spring Boot / MySQL), arquitetura geral, contrato da API, regras de negócio e integração. |
+| **Segundo integrante (Ariel)** | Front-end, experiência do usuário (UX), estruturação modular em `src/html` e `src/css`, estilização visual e acessibilidade. |
+
+Regras detalhadas de governança constam em [AGENTS.md](AGENTS.md).
+
+---
+
+## Requisitos acadêmicos (Programação Web I)
+
+### a) Nome e tema do sistema
+
+- **Nome fictício:** Ferro & Navalha — Barbearia Clássica.
+- **Tema:** Sistema administrativo de recepção, agendamentos, clientes, catálogo de serviços, equipe de barbeiros e controle financeiro demonstrativo para barbearia.
+
+### b) Tabela de adaptação dos campos (Byte Burger → Ferro & Navalha)
+
+| Byte Burger | Elemento HTML | Regra preservada | Ferro & Navalha (`#/agendar`) | Identificador / `name` |
 | :--- | :--- | :--- | :--- | :--- |
 | Nome do cliente | `input type="text"` | Obrigatório | Nome do cliente | `id="nome"` / `name="nome"` |
 | Telefone | `input type="tel"` | Opcional | Telefone / WhatsApp | `id="telefone"` / `name="telefone"` |
-| Lanche | `select` | Obrigatório; ≥ 4 opções com `data-preco` | Serviço principal (6 opções com `data-preco`) | `id="servico"` / `name="servico"` |
+| Lanche | `select` | Obrigatório; ≥ 4 opções com `data-preco` | Serviço principal (6 serviços iniciais com `data-preco`) | `id="servico"` / `name="servico"` |
 | Tamanho | `radio` | Obrigatório; `data-preco` | Categoria do profissional (Júnior, Sênior, Master) | `name="profissional"` |
-| Quantidade | `input type="number"` | Mínimo (`1`), máximo (`5`) e valor inicial (`1`) | Quantidade de vagas | `id="quantidade"` / `name="quantidade"` |
-| Adicionais | `checkbox` | ≥ 5 opções com `data-preco` | Cuidados extras (6 opções com `data-preco`) | `name="adicional"` |
-| Nível de pimenta | `input type="range"` | Valor exibido ao vivo (`0` a `5`) | Nível de prioridade / pontualidade (`0` a `5`) | `id="prioridade"` (`#valor-prioridade`) |
-| Entrega | `radio` | Obrigatório | Local do atendimento (Na Barbearia / Em Domicílio) | `name="modalidade"` |
-| Horário | `input type="time"` | Obrigatório | Horário desejado | `id="horario"` / `name="horario"` |
-| Observações | `textarea` | Opcional | Observações do estilo | `id="observacoes"` / `name="observacoes"` |
+| Quantidade | `input type="number"` | `min="1"`, `max="5"`, `value="1"` | Quantidade de vagas | `id="quantidade"` / `name="quantidade"` |
+| Adicionais | `checkbox` | ≥ 5 opções com `data-preco` | Cuidados extras (6 adicionais iniciais com `data-preco`) | `name="adicional"` |
+| Nível de pimenta | `input type="range"` | Valor exibido ao vivo (`0` a `5`) | Nível de prioridade (`0` a `5`) | `id="prioridade"` (`#valor-prioridade`) |
+| Entrega | `radio` | Obrigatório | Modalidade (Na barbearia / Em domicílio) | `name="modalidade"` |
+| Horário | `input type="time"` | Obrigatório | Horário desejado (`09:00` às `20:59`, acompanhado de `#data`) | `id="horario"` / `name="horario"` |
+| Observações | `textarea` | Opcional | Observações de atendimento | `id="observacoes"` / `name="observacoes"` |
+
+### c) Funcionalidades extras implementadas (conforme referência da disciplina)
+
+> Os níveis abaixo refletem estritamente os itens documentados no enunciado original registrado no repositório, sem invenção de critérios adicionais.
+
+| Funcionalidade extra | Nível | Implementação atual |
+| :--- | :---: | :--- |
+| Valor exibido em tempo real durante o preenchimento do formulário | Nível 1 | `#valor-tempo-real` (em `src/html/componentes/resumo.html`) e `#fim-previsto` |
+| Layout responsivo com `@media` | Nível 1 | `src/css/layout/responsividade.css` cobrindo `1920px`, `1366px`, `768px` e `375px` |
+| Marcar atendimento como concluído / alterar situação | Nível 1 | Ações `Concluir`, `Reabrir`, `Cancelar` e `Reativar` na Agenda e em Início |
+| Alternância entre tema claro e escuro com persistência local | Nível 2 | `#btn-tema` alternando `:root[data-tema="escuro"]` (claro padrão) via `RepositorioPreferencias` |
+| Busca instantânea enquanto o usuário digita (`input`) | Nível 2 | `#busca-cliente` na Agenda, `#busca-cadastro` em Clientes e `#busca-servico` em Serviços |
+| Filtros da lista por categoria/atributo | Nível 2 | Filtros por profissional, modalidade, situação e data na Agenda; período e forma no Financeiro |
+| Ordenação da lista | Nível 2 | `#ordenar-lista` com padrão GoF Strategy (`horario`, `recente`, `valor`, `nome`, `prioridade`) |
+| Painel de resumo operacional e financeiro | Nível 2 | Métricas em `#/inicio` e `#/financeiro` |
+| Modal de confirmação própria antes de exclusões e estornos | Nível 3 | `<dialog id="modal-confirmacao">` em `src/html/componentes/modal.html` (sem `confirm()`) |
+
+### d) Instruções para testar
+
+```bash
+# Recompilar dist/ a partir de src/
+node scripts/build.mjs
+
+# Executar testes estáticos, de arquitetura modular e de contrato
+node testes/unidade-dominio.mjs
+
+# Executar testes E2E em navegador Chromium via Playwright
+node testes/e2e-playwright.mjs
+```
 
 ---
 
-## c) Recursos novos e pontuação de extensão
+## Documentação técnica
 
-> **Nota para a equipe:** Todo o front-end (`src/html`, `src/css`, `dist/index.html` e `dist/style.css`) já está estruturado e estilizado para os recursos abaixo. O JavaScript em `src/js/` e `dist/script.js` deve ser adaptado para conectar os eventos e regras aos novos seletores.
-
-| Recurso | Nível | Pontos | Hooks no Front-end (`dist/index.html` / `dist/style.css`) |
-| :--- | :---: | :---: | :--- |
-| Valor do item exibido em tempo real enquanto o formulário é preenchido | Nível 1 | 1 | `#valor-tempo-real` dentro de `.previa-valor` |
-| Layout responsivo (funciona bem em celular) com `@media` | Nível 1 | 1 | `@media (max-width: 1040px)` e `@media (max-width: 640px)` |
-| Botão que marca o item como concluído/atendido (`classList.toggle()`) | Nível 1 | 1 | `.btn-concluir` + classe `.concluido` no `.card-reserva` |
-| Alternância entre tema claro e escuro, guardando escolha em `localStorage` | Nível 2 | 2 | `#btn-tema`, `#texto-tema` + classe `body.tema-claro` |
-| Busca por nome enquanto o usuário digita (evento `input`) | Nível 2 | 2 | `#busca-cliente` |
-| Filtro da lista por uma categoria | Nível 2 | 2 | `#filtro-modalidade` (`todos`, `Na Barbearia`, `Em Domicílio`) |
-| Ordenação da lista (horário, valor ou nome) | Nível 2 | 2 | `#ordenar-lista` (`recente`, `horario`, `valor-desc`, `nome`) |
-| Painel de resumo (reservas, atendidos, ticket médio, total geral) | Nível 2 | 2 | `#resumo-qtd`, `#resumo-concluidos`, `#ticket-medio`, `#total-geral` |
-| Janela de confirmação própria (modal) antes de remover | Nível 3 | 3 | `#modal-confirmacao`, `#btn-cancelar-remocao`, `#btn-confirmar-remocao` |
-
-**Pontuação planejada:** Mínimo de **6 pontos** com os recursos iniciais (`Tema claro/escuro [2]` + `Layout responsivo [1]` + `Valor em tempo real [1]` + `Busca por nome [2]`) e margem extra de até **16 pontos** com os demais módulos já preparados na interface.
+- [Arquitetura do Sistema](docs/arquitetura.md)
+- [Contrato Definitivo da API REST](docs/contrato-api.md) e [Especificação OpenAPI 3.1](docs/openapi.yaml)
+- [Modelo de Domínio e ER (MySQL)](docs/modelo-dominio.md)
+- [Requisitos, Regras de Negócio e Casos de Uso](docs/requisitos.md)
+- [Engenharia de Software e Padrões](docs/engenharia-software.md)
+- [Guia de Front-end e Identidade Visual V3](docs/frontend.md)
+- [Plano e Resultados de Testes](docs/testes.md)
+- [Relatório de Auditoria P1.1](docs/auditoria-p1-1.md)
 
 ---
 
-## d) Instruções para testar cada recurso novo
+## e) Registro de uso de Inteligência Artificial
 
-1. **Tema claro/escuro:** Clique em `#btn-tema` no cabeçalho para alternar `body.tema-claro`, recarregue a página e valide a persistência via `localStorage`.
-2. **Valor em tempo real:** Altere `#servico`, `input[name="profissional"]`, `input[name="adicional"]` e `#quantidade`; verifique `#valor-tempo-real` atualizar ao vivo.
-3. **Layout responsivo:** Teste em largura móvel (ex.: `375px` no DevTools) para confirmar o empilhamento do formulário, KPIs (`2x2`), filtros e botões sem overflow horizontal.
-4. **Busca por nome e filtro:** Digite em `#busca-cliente` e selecione opções em `#filtro-modalidade` para filtrar os cartões exibidos em `#lista-reservas`.
-5. **Marcar como concluído:** Clique no botão `.btn-concluir` de um cartão para alternar `.concluido` e atualizar `#resumo-concluidos`.
-6. **Painel de resumo:** Adicione, conclua e remova agendamentos para conferir `#resumo-qtd`, `#resumo-concluidos`, `#ticket-medio` e `#total-geral`.
-7. **Modal de confirmação:** Clique em `.btn-remover` em um cartão e valide abertura de `#modal-confirmacao` sem `confirm()`, testando cancelar e confirmar.
-
----
-
-## Guia rápido de integração para o JavaScript (`src/js/` e `dist/script.js`)
-
-Os arquivos em `src/js/` e `dist/script.js` foram preservados com o código original da Byte Burger para adaptação da equipe aos novos seletores:
-
-- **Formulário (`#form-reserva`):** interceptar `submit` com `event.preventDefault()`; usar `#btn-limpar` e `#btn-cancelar-edicao` (classe `.oculto`).
-- **Range (RF01):** `#prioridade` atualiza `#valor-prioridade`.
-- **Cálculo (RF04):** `(servico.dataset.preco + profissionalMarcado.dataset.preco + somaAdicionais) * Number(quantidade.value)`.
-- **Validação (RF03):** adicionar `<p class="erro-mensagem">` em `#mensagens` via `createElement()` e aplicar `.erro` nos campos inválidos.
-- **Cartões (RF05, RF06):** inserir `<article class="card-reserva">` em `#lista-reservas` com `dataset.subtotal`, `.card-topo` (`.card-titulo`, `.card-badges` com `.badge`), `.card-detalhes`, `.card-lista-extras` (só se houver extras), `.card-obs` (só se houver observações) e `.card-rodape` (`.subtotal` + `.card-acoes` com `.btn-acao.btn-concluir`, `.btn-acao.btn-editar`, `.btn-acao.btn-remover`). Quando vazio, exibir `.lista-vazia`.
-
----
-
-## e) Uso de IA
-
-> **Importante:** Revise e complemente esta seção após finalizar o JavaScript em `src/js/` e `dist/script.js`.
-
-- **a) Ferramentas utilizadas:** Antigravity (modelo Gemini).
-- **b) Para que foram utilizadas:** Reestruturação semântica do HTML para o tema de barbearia, criação do sistema de design CSS com suporte a tema escuro e claro (`body.tema-claro`), organização modular em `src/` e geração dos artefatos em `dist/`.
-- **c) Partes geradas/modificadas com ajuda da IA:**
-  - `src/html/index.html` e `src/html/componentes/*.html`: novos campos equivalentes aos da Byte Burger, prévia em tempo real, painel de resumo, controles de busca/filtro/ordenação e modal de confirmação.
-  - `src/css/base/*`, `src/css/layout/*` e `src/css/componentes/*`: tokens de cores para os dois temas, cards interativos, layout responsivo e estilos de comandas/modal.
-  - `dist/index.html` e `dist/style.css`: compilação direta dos módulos de `src/`.
-  - `README.md`: tabela de adaptação de campos, pontuação de extensão e guia de integração do DOM.
-- **d) Exemplos dos principais prompts utilizados:**
-  - *"Adapte o projeto da Byte Burger em `src/` e `dist/` para o tema de barbearia mantendo todos os tipos de campos obrigatórios e criando um front-end responsivo com tema claro e escuro, busca, painel de resumo e modal de confirmação prontos para integração no JavaScript."*
-- **e) O que foi alterado, corrigido ou aprendido:** A equipe validou os 10 campos exigidos pela disciplina, conferiu os atributos `data-preco` nos elementos `<option>` e `<input>`, e assumiu a implementação e explicação integral da lógica DOM em `src/js/` e `dist/script.js`.
+- **a) Ferramentas utilizadas:** assistente de codificação baseado em LLM (Antigravity / Gemini).
+- **b) Finalidade de uso:** auditoria do commit `fb3eb5c` (ATT1), classificação arquivo a arquivo das contribuições do Ariel, refatoração incremental dos módulos em `src/html/`, `src/css/` e `src/js/` tomando a V3 como referência visual/funcional, criação do gerador determinístico `scripts/build.mjs` para `dist/`, documentação em `docs/` e execução de testes automatizados com Playwright.
+- **c) Partes criadas ou modificadas com apoio de IA:** refatoração incremental de `src/html/*`, `src/css/*` e `src/js/*`; geração de `dist/*` via `scripts/build.mjs`; documentação em `README.md`, `AGENTS.md` e `docs/*.md`; suítes de testes em `testes/`.
+- **d) Principais direcionamentos utilizados:** preservação integral da arquitetura modular criada pelo Ariel em `src/`, eliminação do código legado Byte Burger em `src/js/`, adoção da identidade visual V3, preparação da camada `AdaptadorApiHttp` sem fallback silencioso para `localStorage`, e garantia de que `dist/` seja sempre derivado de `src/`.
+- **e) Revisão, validação e aprendizado da equipe:** o processo de refatoração manteve a autoria e o histórico do repositório, substituiu acoplamentos do DOM por camadas coesas e validou todas as 7 rotas, regras de negócio e resoluções em navegador real.

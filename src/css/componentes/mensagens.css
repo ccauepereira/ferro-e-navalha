@@ -1,39 +1,48 @@
 /* ==========================================================================
-   MENSAGENS DE VALIDAÇÃO E DESTAQUES DE ERRO (RF03)
+   MENSAGENS DE VALIDAÇÃO, NOTIFICAÇÕES E TEXTOS DE APOIO
+   Refatorado de src/css/componentes/mensagens.css.
    ========================================================================== */
 
-.obrigatorio {
-    color: var(--cor-primaria);
-}
-
 .erro {
-    border-color: var(--cor-perigo) !important;
-    box-shadow: 0 0 0 3px var(--cor-perigo-suave) !important;
+    color: var(--erro);
+    font-size: 13px;
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--erro);
+    background: var(--selecionado);
 }
 
-.opcao-card:has(input.erro),
-fieldset.erro {
-    border: 1.5px solid var(--cor-perigo) !important;
-    border-radius: var(--raio-medio);
+.erro p + p {
+    margin-top: 4px;
 }
 
-#mensagens:not(:empty) {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 12px 14px;
-    background-color: var(--cor-perigo-suave);
-    border: 1px solid var(--cor-perigo);
-    border-radius: var(--raio-pequeno);
+.notificacao {
+    padding: 9px 12px;
+    border-left: 3px solid var(--acao);
+    background: var(--selecionado);
+    margin-bottom: 16px;
+    font-size: 13px;
 }
 
-.erro-mensagem {
-    color: var(--cor-perigo);
-    font-size: 0.84rem;
-    font-weight: 600;
+.notificacao:empty {
+    display: none;
 }
 
-.nota-campos {
-    font-size: 0.78rem;
-    color: var(--texto-suave);
+.aviso-local,
+.ajuda {
+    color: var(--suave);
+    font-size: 12px;
+}
+
+.aviso-rodape-secao {
+    margin-top: 10px;
+}
+
+.ajuda-alerta {
+    color: var(--erro);
+}
+
+.resultado {
+    color: var(--suave);
+    font-size: 12px;
 }

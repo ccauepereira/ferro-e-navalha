@@ -1,0 +1,39 @@
+<!-- Página SPA Início: visão geral operacional baseada nos KPIs do Ariel e no layout V3. -->
+<div class="pagina" data-pagina="inicio" hidden>
+    <dl aria-label="Resumo operacional da barbearia" class="metricas">
+        <div class="metrica">
+            <dt>Atendimentos hoje</dt>
+            <dd id="resumo-hoje">0</dd>
+        </div>
+        <div class="metrica">
+            <dt>Pendentes</dt>
+            <dd id="resumo-pendentes">0</dd>
+        </div>
+        <div class="metrica">
+            <dt>Concluídos</dt>
+            <dd id="resumo-atendidos">0</dd>
+        </div>
+        <div class="metrica">
+            <dt>Faturamento</dt>
+            <dd>
+                <span id="total-geral">R$ 0,00</span>
+                <small id="resumo-recebido">Recebido: R$ 0,00</small>
+            </dd>
+        </div>
+        <div class="metrica">
+            <dt>Ticket médio</dt>
+            <dd id="ticket-medio">R$ 0,00</dd>
+        </div>
+    </dl>
+
+    <section class="painel" aria-labelledby="titulo-proximos">
+        <div class="painel-titulo">
+            <div>
+                <h2 id="titulo-proximos">Próximos atendimentos</h2>
+            </div>
+            <a class="botao primario" href="#/agendar">+ Novo agendamento</a>
+        </div>
+        <div class="lista-simples" id="proximos"></div>
+        <a class="link-rodape-secao" href="#/agenda">Abrir agenda completa</a>
+    </section>
+</div>
