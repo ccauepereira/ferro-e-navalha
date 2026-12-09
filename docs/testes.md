@@ -2,8 +2,8 @@
 
 ## 1. Estratégia de testes (3 suítes automatizadas)
 
-1. **Testes unitários de domínio, integridade de build e segurança (`testes/unidade-dominio.mjs`)**: executa os módulos reais de `src/js/` em `node:vm` validando centavos inteiros, deduplicação de adicionais, fronteiras exatas do expediente (`08:59`, `09:00`, `20:30+30m=21:00`, `20:31+30m`), sobreposições/adjacências de horário, pagamentos/estornos/integridade, referências inválidas, proteção CSV contra fórmulas, detecção de `localStorage` corrompido e sincronismo exato `src/` → `dist/`.
-2. **Testes de contrato HTTP real (`testes/contrato-api-http.mjs`)**: sobe um servidor HTTP local (`node:http`) e exercita `AdaptadorApiHttp` + `FachadaBarbearia` em fluxos reais (`GET`, `POST`, `PATCH`, `DELETE 204`, `GET /financeiro/resumo`), comprovando envio de DTOs autoritativos sem `valorCentavos`/`duracaoMinutos`/`id`, uso do `id` retornado pelo servidor, tratamento de erros `404`, `409`, `502` HTML não-JSON, `504` timeout, `503` rede offline e **zero fallback silencioso para `localStorage`**.
+1. **Testes unitários de domínio, integridade de build e segurança (`testes/unidade-dominio.mjs`)**: executa os módulos reais de `src/js/` em `node:vm` validando centavos inteiros (incluindo rejeição de ponto flutuante), deduplicação de adicionais, fronteiras exatas do expediente (`08:59`, `09:00`, `20:30+30m=21:00`, `20:31+30m`) e rejeição de horários impossíveis (`09:75`, `25:00`), sobreposições/adjacências de horário, pagamentos/estornos/máquina de estados/atomicidade de `salvarNovoCliente`, referências inválidas (`clienteId`, serviço, profissional, adicional), proteção CSV contra fórmulas, detecção de `localStorage` corrompido, integridade do OpenAPI 3.1 e sincronismo exato `src/` → `dist/`.
+2. **Testes de contrato HTTP real (`testes/contrato-api-http.mjs`)**: sobe um servidor HTTP local (`node:http`) e exercita `AdaptadorApiHttp` + `FachadaBarbearia` cobrindo todas as **24 operações** (14 rotas REST) e paridade estrita com `AdaptadorApiLocal`, comprovando envio de DTOs autoritativos sem `valorCentavos`/`duracaoMinutos`/`id`, retorno dos objetos/IDs do servidor, tratamento de erros `400`, `404`, `409`, `502` HTML não-JSON, `200` malformado (`RESPOSTA_INVALIDA`), `504` timeout, `503` rede offline e **zero fallback silencioso para `localStorage`**.
 3. **Testes E2E em navegador real (`testes/e2e-playwright.mjs`)**: executa 17 grupos de cenários no **Chromium (Playwright)** servindo `dist/`, incluindo validação de `dist/autocontido.html`, acessibilidade por teclado e capturas reais nas 4 resoluções (`1920×1080`, `1366×768`, `768×1024`, `375×812`).
 
 ### Como executar
@@ -47,9 +47,9 @@ node testes/e2e-playwright.mjs
 
 - **Data da execução:** 09/12/2026
 - **Build (`node scripts/build.mjs`):** aprovado (`dist/index.html`, `dist/style.css`, `dist/script.js`, `dist/autocontido.html`)
-- **Suíte 1 — `node testes/unidade-dominio.mjs`:** **7/7 aprovados**
-- **Suíte 2 — `node testes/contrato-api-http.mjs`:** **6/6 aprovados**
-- **Suíte 3 — `node testes/e2e-playwright.mjs` (Chromium Headless):** **17/17 grupos aprovados**, `0` erros no console, `0` `pageerror`, `0` overflow horizontal
+- **Suíte 1 — `node testes/unidade-dominio.mjs`:** **8/8 aprovados**
+- **Suíte 2 — `node testes/contrato-api-http.mjs`:** **9/9 aprovados**
+- **Suíte 3 — `node testes/e2e-playwright.mjs` (Chromium Headless):** última execução registrada em `testes/capturas/resumo-execucao.json` com **17/17 grupos aprovados**, `0` erros no console, `0` `pageerror`, `0` overflow horizontal *(observação: nesta revisão final de P1.1, a suíte Playwright não foi re-executada por ausência do pacote `playwright` no `node_modules` local sem rede; a integridade do bundle `dist/` e todos os fluxos de domínio/API foram revalidados diretamente em Node.js).*
 
 ---
 

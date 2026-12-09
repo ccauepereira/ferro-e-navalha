@@ -13,7 +13,7 @@ Este documento registra a fundamentação teórica e pragmática das decisões a
 | **LSP (Liskov Substitution)** | `AdaptadorApiLocal` e `AdaptadorApiHttp` expõem exatamente o mesmo contrato assíncrono (`listar*`, `criar*`, `atualizar*`, `excluir*`, `atualizarStatusAgendamento`, `obterResumoFinanceiro`), sendo substituíveis entre si na `FachadaBarbearia`. |
 | **ISP (Interface Segregation)** | `RepositorioPreferencias` (tema síncrono do navegador) foi mantido separado do contrato de dados de negócio (`AdaptadorApi*`), evitando obrigar a API REST a implementar preferência visual local. |
 | **DIP (Dependency Inversion)** | `FachadaBarbearia` e `ControladorAplicacao` dependem das abstrações recebidas por injeção no construtor (`iniciarAplicacao()`), nunca de `localStorage` ou `fetch` diretamente. |
-| **DRY / KISS / YAGNI** | Reutilização de `criarNo`, `criarBotaoAcao`, `exibirErrosContainer`, `preencherListaSimples` e `ViewModalConfirmacao`; ausência de frameworks, abstrações vazias ou módulos não solicitados (estoque, comandas, gateway real). |
+| **DRY / KISS / YAGNI** | Reutilização de `criarElemento`, `criarBotaoAcao`, `exibirErrosFormulario`, `preencherOpcoesSelect`, `preencherListaSimples` e `ViewModalConfirmacao`; ausência de frameworks, abstrações vazias ou módulos não solicitados (estoque, comandas, gateway real). |
 | **Programação Defensiva e por Contrato** | Validações explícitas em `ValidadorDominio`, uso de centavos inteiros, proteção contra `localStorage` bloqueado/corrompido, proteção contra injeção de fórmulas em CSV e escape seguro via `textContent`. |
 
 ---

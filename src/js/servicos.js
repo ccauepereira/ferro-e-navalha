@@ -84,23 +84,37 @@ class FachadaBarbearia {
     }
 
     async salvarAgendamento(dadosFormulario, idEdicao = null) {
-        const anterior = idEdicao ? this.estado.agendamentos.find(item => item.id === idEdicao) : null;
-        if (anterior && this.obterPagamentoDoAgendamento(anterior.id)) {
-            throw new ErroAplicacao('INTEGRIDADE', 'Estorne o pagamento registrado antes de editar este agendamento.', [], 409);
+        let anterior = null;
+        if (idEdicao) {
+            anterior = this.estado.agendamentos.find(item => item.id === idEdicao) || null;
+            if (!anterior) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Agendamento não encontrado.', [], 404);
+            }
+            if (this.obterPagamentoDoAgendamento(anterior.id)) {
+                throw new ErroAplicacao('INTEGRIDADE', 'Estorne o pagamento registrado antes de editar este agendamento.', [], 409);
+            }
         }
 
-        let clienteId = dadosFormulario.clienteId || null;
-        if (!clienteId && dadosFormulario.salvarNovoCliente && dadosFormulario.clienteNome) {
+        // Valida agendamento e disponibilidade ANTES de criar cliente novo (evita cliente órfão em erro).
+        const previa = FabricaEntidades.criarAgendamento(
+            { ...dadosFormulario, clienteId: dadosFormulario.clienteId || null },
+            this.estado,
+            anterior
+        );
+        ValidadorDominio.validarDisponibilidade(previa, this.estado.agendamentos);
+
+        let clienteId = previa.clienteId;
+        if (!clienteId && dadosFormulario.salvarNovoCliente && previa.clienteNome) {
             const existente = this.estado.clientes.find(c =>
-                normalizarTexto(c.nome) === normalizarTexto(dadosFormulario.clienteNome) &&
-                c.telefone === dadosFormulario.telefone
+                normalizarTexto(c.nome) === normalizarTexto(previa.clienteNome) &&
+                c.telefone === previa.telefone
             );
             if (existente) {
                 clienteId = existente.id;
             } else {
                 const novoCliente = FabricaEntidades.criarCliente({
-                    nome: dadosFormulario.clienteNome,
-                    telefone: dadosFormulario.telefone,
+                    nome: previa.clienteNome,
+                    telefone: previa.telefone,
                     email: '',
                     observacoes: ''
                 });
@@ -109,25 +123,19 @@ class FachadaBarbearia {
             }
         }
 
-        const agendamento = FabricaEntidades.criarAgendamento(
-            { ...dadosFormulario, clienteId },
-            this.estado,
-            anterior
-        );
-
-        ValidadorDominio.validarDisponibilidade(agendamento, this.estado.agendamentos);
-
-        if (anterior) {
-            await this.api.atualizarAgendamento(anterior.id, agendamento);
-        } else {
-            await this.api.criarAgendamento(agendamento);
-        }
+        const agendamento = clienteId === previa.clienteId ? previa : { ...previa, clienteId };
+        const salvo = anterior
+            ? await this.api.atualizarAgendamento(anterior.id, agendamento)
+            : await this.api.criarAgendamento(agendamento);
 
         await this.carregarTudo();
-        return agendamento;
+        return salvo || agendamento;
     }
 
     async alterarStatusAgendamento(id, novoStatus) {
+        if (!pertenceA(STATUS_AGENDAMENTO, novoStatus)) {
+            throw new ErroAplicacao('VALIDACAO', 'Situação de agendamento inválida.', [{ campo: 'status', mensagem: 'Valor inválido.' }], 400);
+        }
         const atual = this.estado.agendamentos.find(item => item.id === id);
         if (!atual) {
             throw new ErroAplicacao('NAO_ENCONTRADO', 'Agendamento não encontrado.', [], 404);
@@ -135,11 +143,15 @@ class FachadaBarbearia {
         if (this.obterPagamentoDoAgendamento(id) && novoStatus !== 'ATENDIDO') {
             throw new ErroAplicacao('INTEGRIDADE', 'Estorne o pagamento registrado antes de alterar a situação deste agendamento.', [], 409);
         }
+        if (atual.status === 'CANCELADO' && novoStatus === 'ATENDIDO') {
+            throw new ErroAplicacao('INTEGRIDADE', 'Reative o agendamento cancelado antes de marcá-lo como atendido.', [], 409);
+        }
         if (novoStatus === 'AGENDADO') {
             ValidadorDominio.validarDisponibilidade({ ...atual, status: 'AGENDADO' }, this.estado.agendamentos);
         }
-        await this.api.atualizarStatusAgendamento(id, novoStatus);
+        const salvo = await this.api.atualizarStatusAgendamento(id, novoStatus);
         await this.carregarTudo();
+        return salvo;
     }
 
     async excluirAgendamento(id) {
@@ -151,15 +163,19 @@ class FachadaBarbearia {
     }
 
     async salvarCliente(dados, idEdicao = null) {
-        const anterior = idEdicao ? this.estado.clientes.find(item => item.id === idEdicao) : null;
-        const cliente = FabricaEntidades.criarCliente(dados, anterior);
-        if (anterior) {
-            await this.api.atualizarCliente(anterior.id, cliente);
-        } else {
-            await this.api.criarCliente(cliente);
+        let anterior = null;
+        if (idEdicao) {
+            anterior = this.estado.clientes.find(item => item.id === idEdicao) || null;
+            if (!anterior) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Cliente não encontrado.', [], 404);
+            }
         }
+        const cliente = FabricaEntidades.criarCliente(dados, anterior);
+        const salvo = anterior
+            ? await this.api.atualizarCliente(anterior.id, cliente)
+            : await this.api.criarCliente(cliente);
         await this.carregarTudo();
-        return cliente;
+        return salvo || cliente;
     }
 
     async excluirCliente(id) {
@@ -172,15 +188,19 @@ class FachadaBarbearia {
     }
 
     async salvarServico(dados, idEdicao = null) {
-        const anterior = idEdicao ? this.estado.servicos.find(item => item.id === idEdicao) : null;
-        const servico = FabricaEntidades.criarServico(dados, anterior);
-        if (anterior) {
-            await this.api.atualizarServico(anterior.id, servico);
-        } else {
-            await this.api.criarServico(servico);
+        let anterior = null;
+        if (idEdicao) {
+            anterior = this.estado.servicos.find(item => item.id === idEdicao) || null;
+            if (!anterior) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Serviço não encontrado.', [], 404);
+            }
         }
+        const servico = FabricaEntidades.criarServico(dados, anterior);
+        const salvo = anterior
+            ? await this.api.atualizarServico(anterior.id, servico)
+            : await this.api.criarServico(servico);
         await this.carregarTudo();
-        return servico;
+        return salvo || servico;
     }
 
     async alternarAtivoServico(id) {
@@ -193,15 +213,19 @@ class FachadaBarbearia {
     }
 
     async salvarAdicional(dados, idEdicao = null) {
-        const anterior = idEdicao ? this.estado.adicionais.find(item => item.id === idEdicao) : null;
-        const adicional = FabricaEntidades.criarAdicional(dados, anterior);
-        if (anterior) {
-            await this.api.atualizarAdicional(anterior.id, adicional);
-        } else {
-            await this.api.criarAdicional(adicional);
+        let anterior = null;
+        if (idEdicao) {
+            anterior = this.estado.adicionais.find(item => item.id === idEdicao) || null;
+            if (!anterior) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Adicional não encontrado.', [], 404);
+            }
         }
+        const adicional = FabricaEntidades.criarAdicional(dados, anterior);
+        const salvo = anterior
+            ? await this.api.atualizarAdicional(anterior.id, adicional)
+            : await this.api.criarAdicional(adicional);
         await this.carregarTudo();
-        return adicional;
+        return salvo || adicional;
     }
 
     async alternarAtivoAdicional(id) {
@@ -214,7 +238,13 @@ class FachadaBarbearia {
     }
 
     async salvarProfissional(dados, idEdicao = null) {
-        const anterior = idEdicao ? this.estado.profissionais.find(item => item.id === idEdicao) : null;
+        let anterior = null;
+        if (idEdicao) {
+            anterior = this.estado.profissionais.find(item => item.id === idEdicao) || null;
+            if (!anterior) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Profissional não encontrado.', [], 404);
+            }
+        }
         const profissional = FabricaEntidades.criarProfissional(dados, anterior);
 
         if (anterior && anterior.categoria !== profissional.categoria) {
@@ -231,13 +261,11 @@ class FachadaBarbearia {
             }
         }
 
-        if (anterior) {
-            await this.api.atualizarProfissional(anterior.id, profissional);
-        } else {
-            await this.api.criarProfissional(profissional);
-        }
+        const salvo = anterior
+            ? await this.api.atualizarProfissional(anterior.id, profissional)
+            : await this.api.criarProfissional(profissional);
         await this.carregarTudo();
-        return profissional;
+        return salvo || profissional;
     }
 
     async alternarAtivoProfissional(id) {
@@ -275,9 +303,9 @@ class FachadaBarbearia {
             formaPagamento,
             valorCentavos: agendamento.valorCentavos
         });
-        await this.api.criarPagamento(pagamento);
+        const salvo = await this.api.criarPagamento(pagamento);
         await this.carregarTudo();
-        return pagamento;
+        return salvo || pagamento;
     }
 
     async removerPagamento(pagamentoId) {

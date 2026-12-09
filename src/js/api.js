@@ -62,10 +62,26 @@ class RepositorioArmazenamentoLocal {
         return entidade;
     }
 
-    async excluir(id) {
+    async atualizar(id, entidade, mensagemNaoEncontrado = 'Registro não encontrado.') {
         const lista = await this.listar();
-        const filtrada = lista.filter(item => item.id !== id);
-        await this.gravarLista(filtrada);
+        const indice = lista.findIndex(item => item.id === id);
+        if (indice < 0) {
+            throw new ErroAplicacao('NAO_ENCONTRADO', mensagemNaoEncontrado, [], 404);
+        }
+        const atualizado = { ...entidade, id };
+        lista[indice] = atualizado;
+        await this.gravarLista(lista);
+        return atualizado;
+    }
+
+    async excluir(id, mensagemNaoEncontrado = 'Registro não encontrado.') {
+        const lista = await this.listar();
+        const indice = lista.findIndex(item => item.id === id);
+        if (indice < 0) {
+            throw new ErroAplicacao('NAO_ENCONTRADO', mensagemNaoEncontrado, [], 404);
+        }
+        lista.splice(indice, 1);
+        await this.gravarLista(lista);
     }
 
     async gravarLista(lista) {
@@ -149,21 +165,31 @@ class AdaptadorApiLocal {
             (!filtros.status || item.status === filtros.status) &&
             (!filtros.modalidade || item.modalidade === filtros.modalidade) &&
             (!filtros.profissionalId || item.profissionalId === filtros.profissionalId) &&
-            (!termo || normalizarTexto(`${item.clienteNome} ${item.servicoNome}`).includes(termo))
+            (!termo || normalizarTexto(`${item.clienteNome} ${item.telefone || ''} ${item.servicoNome} ${item.profissionalNome || ''}`).includes(termo))
         );
     }
 
-    buscarAgendamento(id) { return this.repoAgendamentos.buscarPorId(id); }
+    async buscarAgendamento(id) {
+        const item = await this.repoAgendamentos.buscarPorId(id);
+        if (!item) {
+            throw new ErroAplicacao('NAO_ENCONTRADO', 'Agendamento não encontrado.', [], 404);
+        }
+        return item;
+    }
+
     criarAgendamento(item) { return this.repoAgendamentos.salvar(item); }
-    atualizarAgendamento(id, item) { return this.repoAgendamentos.salvar({ ...item, id }); }
-    excluirAgendamento(id) { return this.repoAgendamentos.excluir(id); }
+    atualizarAgendamento(id, item) { return this.repoAgendamentos.atualizar(id, item, 'Agendamento não encontrado.'); }
+    excluirAgendamento(id) { return this.repoAgendamentos.excluir(id, 'Agendamento não encontrado.'); }
 
     async atualizarStatusAgendamento(id, status) {
+        if (!pertenceA(STATUS_AGENDAMENTO, status)) {
+            throw new ErroAplicacao('VALIDACAO', 'Situação de agendamento inválida.', [{ campo: 'status', mensagem: 'Valor inválido.' }], 400);
+        }
         const atual = await this.repoAgendamentos.buscarPorId(id);
         if (!atual) {
             throw new ErroAplicacao('NAO_ENCONTRADO', 'Agendamento não encontrado.', [], 404);
         }
-        return this.repoAgendamentos.salvar({ ...atual, status, atualizadoEm: Date.now() });
+        return this.repoAgendamentos.atualizar(id, { ...atual, status, atualizadoEm: Date.now() }, 'Agendamento não encontrado.');
     }
 
     async listarClientes(filtros = {}) {
@@ -175,37 +201,43 @@ class AdaptadorApiLocal {
     }
 
     criarCliente(item) { return this.repoClientes.salvar(item); }
-    atualizarCliente(id, item) { return this.repoClientes.salvar({ ...item, id }); }
-    excluirCliente(id) { return this.repoClientes.excluir(id); }
+    atualizarCliente(id, item) { return this.repoClientes.atualizar(id, item, 'Cliente não encontrado.'); }
+    excluirCliente(id) { return this.repoClientes.excluir(id, 'Cliente não encontrado.'); }
 
     async listarServicos(filtros = {}) {
         const lista = await this.repoServicos.listar();
         const termo = normalizarTexto(filtros.busca);
+        const filtrarAtivo = filtros.ativo !== undefined && filtros.ativo !== null && filtros.ativo !== '';
+        const ativoEsperado = filtros.ativo === true || filtros.ativo === 'true';
         return lista.filter(s =>
-            (filtros.ativo === undefined || s.ativo === filtros.ativo) &&
+            (!filtrarAtivo || s.ativo === ativoEsperado) &&
             (!termo || normalizarTexto(`${s.nome} ${s.categoria}`).includes(termo))
         );
     }
 
     criarServico(item) { return this.repoServicos.salvar(item); }
-    atualizarServico(id, item) { return this.repoServicos.salvar({ ...item, id }); }
+    atualizarServico(id, item) { return this.repoServicos.atualizar(id, item, 'Serviço não encontrado.'); }
 
     async listarAdicionais(filtros = {}) {
         const lista = await this.repoAdicionais.listar();
-        return filtros.ativo === undefined ? lista : lista.filter(a => a.ativo === filtros.ativo);
+        const filtrarAtivo = filtros.ativo !== undefined && filtros.ativo !== null && filtros.ativo !== '';
+        const ativoEsperado = filtros.ativo === true || filtros.ativo === 'true';
+        return filtrarAtivo ? lista.filter(a => a.ativo === ativoEsperado) : lista;
     }
 
     criarAdicional(item) { return this.repoAdicionais.salvar(item); }
-    atualizarAdicional(id, item) { return this.repoAdicionais.salvar({ ...item, id }); }
+    atualizarAdicional(id, item) { return this.repoAdicionais.atualizar(id, item, 'Adicional não encontrado.'); }
 
     async listarProfissionais(filtros = {}) {
         const lista = await this.repoProfissionais.listar();
-        return filtros.ativo === undefined ? lista : lista.filter(p => p.ativo === filtros.ativo);
+        const filtrarAtivo = filtros.ativo !== undefined && filtros.ativo !== null && filtros.ativo !== '';
+        const ativoEsperado = filtros.ativo === true || filtros.ativo === 'true';
+        return filtrarAtivo ? lista.filter(p => p.ativo === ativoEsperado) : lista;
     }
 
     criarProfissional(item) { return this.repoProfissionais.salvar(item); }
-    atualizarProfissional(id, item) { return this.repoProfissionais.salvar({ ...item, id }); }
-    excluirProfissional(id) { return this.repoProfissionais.excluir(id); }
+    atualizarProfissional(id, item) { return this.repoProfissionais.atualizar(id, item, 'Profissional não encontrado.'); }
+    excluirProfissional(id) { return this.repoProfissionais.excluir(id, 'Profissional não encontrado.'); }
 
     async listarPagamentos(filtros = {}) {
         const lista = await this.repoPagamentos.listar();
@@ -213,7 +245,7 @@ class AdaptadorApiLocal {
     }
 
     criarPagamento(item) { return this.repoPagamentos.salvar(item); }
-    excluirPagamento(id) { return this.repoPagamentos.excluir(id); }
+    excluirPagamento(id) { return this.repoPagamentos.excluir(id, 'Pagamento não encontrado.'); }
 
     async obterResumoFinanceiro(filtros = {}) {
         const [agendamentos, pagamentos] = await Promise.all([
@@ -238,7 +270,7 @@ const SerializadorDtoHttp = Object.freeze({
             servicoId: item.servicoId,
             categoriaProfissional: item.categoriaProfissional,
             profissionalId: item.profissionalId || null,
-            adicionaisIds: Array.isArray(item.adicionaisIds) ? [...item.adicionaisIds] : [],
+            adicionaisIds: Array.isArray(item.adicionaisIds) ? [...new Set(item.adicionaisIds)] : [],
             quantidade: item.quantidade,
             prioridade: item.prioridade,
             modalidade: item.modalidade,
@@ -367,7 +399,7 @@ class AdaptadorApiHttp {
             if (erro instanceof ErroAplicacao) {
                 throw erro;
             }
-            if (erro && erro.name === 'AbortError') {
+            if (erro && (erro.name === 'AbortError' || erro.name === 'TimeoutError')) {
                 throw new ErroAplicacao('TIMEOUT', 'O servidor demorou além do limite esperado para responder.', [], 504);
             }
             throw new ErroAplicacao('REDE', 'Servidor indisponível. Verifique a conexão com a API.', [], 503);

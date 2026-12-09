@@ -5,35 +5,45 @@
 
 const FabricaEntidades = Object.freeze({
     criarAgendamento(dados, contexto, anterior = null) {
-        ValidadorDominio.validarAgendamento(dados, contexto, anterior);
-        const servico = contexto.servicos.find(item => item.id === dados.servicoId);
-        const profissional = contexto.profissionais.find(item => item.id === dados.profissionalId) || null;
-        const adicionaisUnicos = [...new Set(dados.adicionaisIds)];
+        const normalizado = {
+            ...dados,
+            clienteId: dados.clienteId || null,
+            clienteNome: String(dados.clienteNome ?? '').trim(),
+            telefone: String(dados.telefone ?? '').trim(),
+            profissionalId: dados.profissionalId || null,
+            adicionaisIds: Array.isArray(dados.adicionaisIds) ? [...new Set(dados.adicionaisIds)] : dados.adicionaisIds,
+            observacoes: String(dados.observacoes ?? '').trim()
+        };
+
+        ValidadorDominio.validarAgendamento(normalizado, contexto, anterior);
+        const servico = contexto.servicos.find(item => item.id === normalizado.servicoId);
+        const profissional = contexto.profissionais.find(item => item.id === normalizado.profissionalId) || null;
+        const adicionaisUnicos = [...new Set(normalizado.adicionaisIds)];
         const adicionaisNomes = adicionaisUnicos
             .map(id => contexto.adicionais.find(item => item.id === id)?.nome)
             .filter(Boolean);
 
-        const valorCentavos = CalculadoraDominio.calcularValorCentavos(dados, contexto.servicos, contexto.adicionais);
-        const duracaoMinutos = CalculadoraDominio.calcularDuracaoMinutos(dados, contexto.servicos, contexto.adicionais);
+        const valorCentavos = CalculadoraDominio.calcularValorCentavos(normalizado, contexto.servicos, contexto.adicionais);
+        const duracaoMinutos = CalculadoraDominio.calcularDuracaoMinutos(normalizado, contexto.servicos, contexto.adicionais);
 
         return {
             id: anterior ? anterior.id : gerarId('agd'),
-            clienteId: dados.clienteId || null,
-            clienteNome: dados.clienteNome,
-            telefone: dados.telefone,
+            clienteId: normalizado.clienteId,
+            clienteNome: normalizado.clienteNome,
+            telefone: normalizado.telefone,
             servicoId: servico.id,
             servicoNome: servico.nome,
-            categoriaProfissional: dados.categoriaProfissional,
+            categoriaProfissional: normalizado.categoriaProfissional,
             profissionalId: profissional ? profissional.id : null,
             profissionalNome: profissional ? profissional.nome : null,
             adicionaisIds: adicionaisUnicos,
             adicionaisNomes,
-            quantidade: dados.quantidade,
-            prioridade: dados.prioridade,
-            modalidade: dados.modalidade,
-            data: dados.data,
-            horario: dados.horario,
-            observacoes: dados.observacoes,
+            quantidade: normalizado.quantidade,
+            prioridade: normalizado.prioridade,
+            modalidade: normalizado.modalidade,
+            data: normalizado.data,
+            horario: normalizado.horario,
+            observacoes: normalizado.observacoes,
             duracaoMinutos,
             valorCentavos,
             status: anterior ? anterior.status : 'AGENDADO',

@@ -6,14 +6,14 @@
 function calcularSubtotal(precoServicoCentavos, adicionalProfissionalCentavos, somaAdicionaisCentavos, quantidade) {
     const valores = [precoServicoCentavos, adicionalProfissionalCentavos, somaAdicionaisCentavos, quantidade];
     for (const valor of valores) {
-        if (!Number.isFinite(valor)) {
+        if (!Number.isInteger(valor)) {
             return 0;
         }
     }
     if (precoServicoCentavos < 0 || adicionalProfissionalCentavos < 0 || somaAdicionaisCentavos < 0) {
         return 0;
     }
-    if (!Number.isInteger(quantidade) || quantidade < CONFIGURACAO.limites.vagasMin || quantidade > CONFIGURACAO.limites.vagasMax) {
+    if (quantidade < CONFIGURACAO.limites.vagasMin || quantidade > CONFIGURACAO.limites.vagasMax) {
         return 0;
     }
     return (precoServicoCentavos + adicionalProfissionalCentavos + somaAdicionaisCentavos) * quantidade;

@@ -26,6 +26,7 @@
             telefoneMax: 24,
             emailMax: 120,
             observacoesMax: 500,
+            observacoesClienteMax: 200,
             especialidadeMax: 100,
             disponibilidadeMax: 100,
             vagasMin: 1,
@@ -160,7 +161,8 @@
     }
 
     function centavosParaInput(centavos) {
-        return (centavos / 100).toFixed(2);
+        const seguro = Number.isFinite(centavos) ? centavos : 0;
+        return (seguro / 100).toFixed(2);
     }
 
     function hojeISO() {
@@ -194,10 +196,16 @@
     }
 
     function horaParaMinutos(horario) {
-        if (!/^\d{2}:\d{2}$/.test(String(horario ?? ''))) {
+        const texto = String(horario ?? '');
+        if (!/^\d{2}:\d{2}$/.test(texto)) {
             return NaN;
         }
-        return Number(horario.slice(0, 2)) * 60 + Number(horario.slice(3, 5));
+        const horas = Number(texto.slice(0, 2));
+        const minutos = Number(texto.slice(3, 5));
+        if (horas > 23 || minutos > 59) {
+            return NaN;
+        }
+        return horas * 60 + minutos;
     }
 
     function minutosParaHora(totalMinutos) {
@@ -277,14 +285,14 @@
     function calcularSubtotal(precoServicoCentavos, adicionalProfissionalCentavos, somaAdicionaisCentavos, quantidade) {
         const valores = [precoServicoCentavos, adicionalProfissionalCentavos, somaAdicionaisCentavos, quantidade];
         for (const valor of valores) {
-            if (!Number.isFinite(valor)) {
+            if (!Number.isInteger(valor)) {
                 return 0;
             }
         }
         if (precoServicoCentavos < 0 || adicionalProfissionalCentavos < 0 || somaAdicionaisCentavos < 0) {
             return 0;
         }
-        if (!Number.isInteger(quantidade) || quantidade < CONFIGURACAO.limites.vagasMin || quantidade > CONFIGURACAO.limites.vagasMax) {
+        if (quantidade < CONFIGURACAO.limites.vagasMin || quantidade > CONFIGURACAO.limites.vagasMax) {
             return 0;
         }
         return (precoServicoCentavos + adicionalProfissionalCentavos + somaAdicionaisCentavos) * quantidade;
@@ -396,16 +404,23 @@
        ========================================================================== */
 
     function validarDadosClienteAgendamento(dados, limites, erros) {
-        if (!dados.clienteNome || dados.clienteNome.length > limites.nomeMax) {
+        const clienteNome = String(dados.clienteNome ?? '').trim();
+        const telefone = String(dados.telefone ?? '').trim();
+
+        if (!clienteNome || clienteNome.length > limites.nomeMax) {
             erros.push({ campo: 'nome', mensagem: `Informe o nome do cliente (até ${limites.nomeMax} caracteres).` });
         }
-        if (dados.telefone.length > limites.telefoneMax) {
+        if (telefone.length > limites.telefoneMax) {
             erros.push({ campo: 'telefone', mensagem: 'O telefone excede o limite permitido.' });
         }
     }
 
     function validarServicoEProfissionalAgendamento(dados, contexto, anterior, erros) {
-        const { servicos, adicionais, profissionais } = contexto;
+        const { servicos, adicionais, profissionais, clientes } = contexto;
+        if (dados.clienteId && Array.isArray(clientes) && !clientes.some(item => item.id === dados.clienteId)) {
+            erros.push({ campo: 'cliente-cadastrado', mensagem: 'O cliente selecionado não foi encontrado.' });
+        }
+
         const servico = servicos.find(item => item.id === dados.servicoId);
 
         if (!servico) {
@@ -444,12 +459,12 @@
                 }
             }
         }
-
-        return servico;
     }
 
-    function validarHorarioEModalidadeAgendamento(dados, contexto, servico, anterior, erros) {
+    function validarHorarioEModalidadeAgendamento(dados, contexto, anterior, erros) {
         const { limites, expediente } = CONFIGURACAO;
+        const servicoValido = contexto.servicos.some(item => item.id === dados.servicoId);
+        const observacoes = String(dados.observacoes ?? '').trim();
 
         if (!Number.isInteger(dados.quantidade) || dados.quantidade < limites.vagasMin || dados.quantidade > limites.vagasMax) {
             erros.push({ campo: 'quantidade', mensagem: `Informe de ${limites.vagasMin} a ${limites.vagasMax} vagas.` });
@@ -470,14 +485,14 @@
         const inicioMinutos = horaParaMinutos(dados.horario);
         if (Number.isNaN(inicioMinutos) || inicioMinutos < expediente.aberturaMinutos || inicioMinutos >= expediente.fechamentoMinutos) {
             erros.push({ campo: 'horario', mensagem: `Informe um horário dentro do expediente (${expediente.aberturaHora} às ${expediente.fechamentoHora}).` });
-        } else if (servico && Number.isInteger(dados.quantidade) && dados.quantidade >= limites.vagasMin) {
+        } else if (servicoValido && Number.isInteger(dados.quantidade) && dados.quantidade >= limites.vagasMin) {
             const duracao = CalculadoraDominio.calcularDuracaoMinutos(dados, contexto.servicos, contexto.adicionais);
             if (inicioMinutos + duracao > expediente.fechamentoMinutos) {
                 erros.push({ campo: 'horario', mensagem: `O atendimento ultrapassa o encerramento do expediente às ${expediente.fechamentoHora}.` });
             }
         }
 
-        if (dados.observacoes.length > limites.observacoesMax) {
+        if (observacoes.length > limites.observacoesMax) {
             erros.push({ campo: 'observacoes', mensagem: `As observações excedem ${limites.observacoesMax} caracteres.` });
         }
     }
@@ -494,8 +509,8 @@
         validarAgendamento(dados, contexto, anterior = null) {
             const erros = [];
             validarDadosClienteAgendamento(dados, CONFIGURACAO.limites, erros);
-            const servico = validarServicoEProfissionalAgendamento(dados, contexto, anterior, erros);
-            validarHorarioEModalidadeAgendamento(dados, contexto, servico, anterior, erros);
+            validarServicoEProfissionalAgendamento(dados, contexto, anterior, erros);
+            validarHorarioEModalidadeAgendamento(dados, contexto, anterior, erros);
 
             if (erros.length > 0) {
                 throw new ErroAplicacao('VALIDACAO', erros[0].mensagem, erros, 400);
@@ -546,14 +561,22 @@
 
         validarCliente(dados) {
             const erros = [];
-            if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+            const nome = String(dados.nome ?? '').trim();
+            const telefone = String(dados.telefone ?? '').trim();
+            const email = String(dados.email ?? '').trim();
+            const observacoes = String(dados.observacoes ?? '').trim();
+
+            if (!nome || nome.length > CONFIGURACAO.limites.nomeMax) {
                 erros.push({ campo: 'cliente-nome', mensagem: 'Informe o nome do cliente.' });
             }
-            if (dados.telefone.length > CONFIGURACAO.limites.telefoneMax) {
+            if (telefone.length > CONFIGURACAO.limites.telefoneMax) {
                 erros.push({ campo: 'cliente-telefone', mensagem: 'Telefone excede o limite permitido.' });
             }
-            if (dados.email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email) || dados.email.length > CONFIGURACAO.limites.emailMax)) {
+            if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > CONFIGURACAO.limites.emailMax)) {
                 erros.push({ campo: 'cliente-email', mensagem: 'Informe um e-mail válido.' });
+            }
+            if (observacoes.length > CONFIGURACAO.limites.observacoesClienteMax) {
+                erros.push({ campo: 'cliente-observacoes', mensagem: `As observações excedem ${CONFIGURACAO.limites.observacoesClienteMax} caracteres.` });
             }
             if (erros.length > 0) {
                 throw new ErroAplicacao('VALIDACAO', erros[0].mensagem, erros, 400);
@@ -562,7 +585,8 @@
 
         validarServico(dados) {
             const erros = [];
-            if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+            const nome = String(dados.nome ?? '').trim();
+            if (!nome || nome.length > CONFIGURACAO.limites.nomeMax) {
                 erros.push({ campo: 'servico-nome', mensagem: 'Informe o nome do serviço.' });
             }
             if (!CATEGORIAS_SERVICO.includes(dados.categoria)) {
@@ -581,7 +605,8 @@
 
         validarAdicional(dados) {
             const erros = [];
-            if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+            const nome = String(dados.nome ?? '').trim();
+            if (!nome || nome.length > CONFIGURACAO.limites.nomeMax) {
                 erros.push({ campo: 'adicional-nome', mensagem: 'Informe o nome do adicional.' });
             }
             if (!Number.isInteger(dados.precoCentavos) || dados.precoCentavos < 0) {
@@ -597,16 +622,20 @@
 
         validarProfissional(dados) {
             const erros = [];
-            if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+            const nome = String(dados.nome ?? '').trim();
+            const especialidade = String(dados.especialidade ?? '').trim();
+            const disponibilidade = String(dados.disponibilidade ?? '').trim();
+
+            if (!nome || nome.length > CONFIGURACAO.limites.nomeMax) {
                 erros.push({ campo: 'equipe-nome', mensagem: 'Informe o nome do profissional.' });
             }
             if (!pertenceA(CATEGORIAS_PROFISSIONAL, dados.categoria)) {
                 erros.push({ campo: 'equipe-categoria', mensagem: 'Selecione uma categoria válida.' });
             }
-            if (dados.especialidade.length > CONFIGURACAO.limites.especialidadeMax) {
+            if (especialidade.length > CONFIGURACAO.limites.especialidadeMax) {
                 erros.push({ campo: 'equipe-especialidade', mensagem: `A especialidade excede ${CONFIGURACAO.limites.especialidadeMax} caracteres.` });
             }
-            if (dados.disponibilidade.length > CONFIGURACAO.limites.disponibilidadeMax) {
+            if (disponibilidade.length > CONFIGURACAO.limites.disponibilidadeMax) {
                 erros.push({ campo: 'equipe-disponibilidade', mensagem: `A disponibilidade excede ${CONFIGURACAO.limites.disponibilidadeMax} caracteres.` });
             }
             if (erros.length > 0) {
@@ -650,6 +679,9 @@
         }
 
         const container = obterPorId(containerId);
+        if (!container) {
+            return;
+        }
         container.hidden = false;
         let primeiroElemento = null;
 
@@ -690,35 +722,45 @@
 
     const FabricaEntidades = Object.freeze({
         criarAgendamento(dados, contexto, anterior = null) {
-            ValidadorDominio.validarAgendamento(dados, contexto, anterior);
-            const servico = contexto.servicos.find(item => item.id === dados.servicoId);
-            const profissional = contexto.profissionais.find(item => item.id === dados.profissionalId) || null;
-            const adicionaisUnicos = [...new Set(dados.adicionaisIds)];
+            const normalizado = {
+                ...dados,
+                clienteId: dados.clienteId || null,
+                clienteNome: String(dados.clienteNome ?? '').trim(),
+                telefone: String(dados.telefone ?? '').trim(),
+                profissionalId: dados.profissionalId || null,
+                adicionaisIds: Array.isArray(dados.adicionaisIds) ? [...new Set(dados.adicionaisIds)] : dados.adicionaisIds,
+                observacoes: String(dados.observacoes ?? '').trim()
+            };
+
+            ValidadorDominio.validarAgendamento(normalizado, contexto, anterior);
+            const servico = contexto.servicos.find(item => item.id === normalizado.servicoId);
+            const profissional = contexto.profissionais.find(item => item.id === normalizado.profissionalId) || null;
+            const adicionaisUnicos = [...new Set(normalizado.adicionaisIds)];
             const adicionaisNomes = adicionaisUnicos
                 .map(id => contexto.adicionais.find(item => item.id === id)?.nome)
                 .filter(Boolean);
 
-            const valorCentavos = CalculadoraDominio.calcularValorCentavos(dados, contexto.servicos, contexto.adicionais);
-            const duracaoMinutos = CalculadoraDominio.calcularDuracaoMinutos(dados, contexto.servicos, contexto.adicionais);
+            const valorCentavos = CalculadoraDominio.calcularValorCentavos(normalizado, contexto.servicos, contexto.adicionais);
+            const duracaoMinutos = CalculadoraDominio.calcularDuracaoMinutos(normalizado, contexto.servicos, contexto.adicionais);
 
             return {
                 id: anterior ? anterior.id : gerarId('agd'),
-                clienteId: dados.clienteId || null,
-                clienteNome: dados.clienteNome,
-                telefone: dados.telefone,
+                clienteId: normalizado.clienteId,
+                clienteNome: normalizado.clienteNome,
+                telefone: normalizado.telefone,
                 servicoId: servico.id,
                 servicoNome: servico.nome,
-                categoriaProfissional: dados.categoriaProfissional,
+                categoriaProfissional: normalizado.categoriaProfissional,
                 profissionalId: profissional ? profissional.id : null,
                 profissionalNome: profissional ? profissional.nome : null,
                 adicionaisIds: adicionaisUnicos,
                 adicionaisNomes,
-                quantidade: dados.quantidade,
-                prioridade: dados.prioridade,
-                modalidade: dados.modalidade,
-                data: dados.data,
-                horario: dados.horario,
-                observacoes: dados.observacoes,
+                quantidade: normalizado.quantidade,
+                prioridade: normalizado.prioridade,
+                modalidade: normalizado.modalidade,
+                data: normalizado.data,
+                horario: normalizado.horario,
+                observacoes: normalizado.observacoes,
                 duracaoMinutos,
                 valorCentavos,
                 status: anterior ? anterior.status : 'AGENDADO',
@@ -863,10 +905,26 @@
             return entidade;
         }
 
-        async excluir(id) {
+        async atualizar(id, entidade, mensagemNaoEncontrado = 'Registro não encontrado.') {
             const lista = await this.listar();
-            const filtrada = lista.filter(item => item.id !== id);
-            await this.gravarLista(filtrada);
+            const indice = lista.findIndex(item => item.id === id);
+            if (indice < 0) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', mensagemNaoEncontrado, [], 404);
+            }
+            const atualizado = { ...entidade, id };
+            lista[indice] = atualizado;
+            await this.gravarLista(lista);
+            return atualizado;
+        }
+
+        async excluir(id, mensagemNaoEncontrado = 'Registro não encontrado.') {
+            const lista = await this.listar();
+            const indice = lista.findIndex(item => item.id === id);
+            if (indice < 0) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', mensagemNaoEncontrado, [], 404);
+            }
+            lista.splice(indice, 1);
+            await this.gravarLista(lista);
         }
 
         async gravarLista(lista) {
@@ -950,21 +1008,31 @@
                 (!filtros.status || item.status === filtros.status) &&
                 (!filtros.modalidade || item.modalidade === filtros.modalidade) &&
                 (!filtros.profissionalId || item.profissionalId === filtros.profissionalId) &&
-                (!termo || normalizarTexto(`${item.clienteNome} ${item.servicoNome}`).includes(termo))
+                (!termo || normalizarTexto(`${item.clienteNome} ${item.telefone || ''} ${item.servicoNome} ${item.profissionalNome || ''}`).includes(termo))
             );
         }
 
-        buscarAgendamento(id) { return this.repoAgendamentos.buscarPorId(id); }
+        async buscarAgendamento(id) {
+            const item = await this.repoAgendamentos.buscarPorId(id);
+            if (!item) {
+                throw new ErroAplicacao('NAO_ENCONTRADO', 'Agendamento não encontrado.', [], 404);
+            }
+            return item;
+        }
+
         criarAgendamento(item) { return this.repoAgendamentos.salvar(item); }
-        atualizarAgendamento(id, item) { return this.repoAgendamentos.salvar({ ...item, id }); }
-        excluirAgendamento(id) { return this.repoAgendamentos.excluir(id); }
+        atualizarAgendamento(id, item) { return this.repoAgendamentos.atualizar(id, item, 'Agendamento não encontrado.'); }
+        excluirAgendamento(id) { return this.repoAgendamentos.excluir(id, 'Agendamento não encontrado.'); }
 
         async atualizarStatusAgendamento(id, status) {
+            if (!pertenceA(STATUS_AGENDAMENTO, status)) {
+                throw new ErroAplicacao('VALIDACAO', 'Situação de agendamento inválida.', [{ campo: 'status', mensagem: 'Valor inválido.' }], 400);
+            }
             const atual = await this.repoAgendamentos.buscarPorId(id);
             if (!atual) {
                 throw new ErroAplicacao('NAO_ENCONTRADO', 'Agendamento não encontrado.', [], 404);
             }
-            return this.repoAgendamentos.salvar({ ...atual, status, atualizadoEm: Date.now() });
+            return this.repoAgendamentos.atualizar(id, { ...atual, status, atualizadoEm: Date.now() }, 'Agendamento não encontrado.');
         }
 
         async listarClientes(filtros = {}) {
@@ -976,37 +1044,43 @@
         }
 
         criarCliente(item) { return this.repoClientes.salvar(item); }
-        atualizarCliente(id, item) { return this.repoClientes.salvar({ ...item, id }); }
-        excluirCliente(id) { return this.repoClientes.excluir(id); }
+        atualizarCliente(id, item) { return this.repoClientes.atualizar(id, item, 'Cliente não encontrado.'); }
+        excluirCliente(id) { return this.repoClientes.excluir(id, 'Cliente não encontrado.'); }
 
         async listarServicos(filtros = {}) {
             const lista = await this.repoServicos.listar();
             const termo = normalizarTexto(filtros.busca);
+            const filtrarAtivo = filtros.ativo !== undefined && filtros.ativo !== null && filtros.ativo !== '';
+            const ativoEsperado = filtros.ativo === true || filtros.ativo === 'true';
             return lista.filter(s =>
-                (filtros.ativo === undefined || s.ativo === filtros.ativo) &&
+                (!filtrarAtivo || s.ativo === ativoEsperado) &&
                 (!termo || normalizarTexto(`${s.nome} ${s.categoria}`).includes(termo))
             );
         }
 
         criarServico(item) { return this.repoServicos.salvar(item); }
-        atualizarServico(id, item) { return this.repoServicos.salvar({ ...item, id }); }
+        atualizarServico(id, item) { return this.repoServicos.atualizar(id, item, 'Serviço não encontrado.'); }
 
         async listarAdicionais(filtros = {}) {
             const lista = await this.repoAdicionais.listar();
-            return filtros.ativo === undefined ? lista : lista.filter(a => a.ativo === filtros.ativo);
+            const filtrarAtivo = filtros.ativo !== undefined && filtros.ativo !== null && filtros.ativo !== '';
+            const ativoEsperado = filtros.ativo === true || filtros.ativo === 'true';
+            return filtrarAtivo ? lista.filter(a => a.ativo === ativoEsperado) : lista;
         }
 
         criarAdicional(item) { return this.repoAdicionais.salvar(item); }
-        atualizarAdicional(id, item) { return this.repoAdicionais.salvar({ ...item, id }); }
+        atualizarAdicional(id, item) { return this.repoAdicionais.atualizar(id, item, 'Adicional não encontrado.'); }
 
         async listarProfissionais(filtros = {}) {
             const lista = await this.repoProfissionais.listar();
-            return filtros.ativo === undefined ? lista : lista.filter(p => p.ativo === filtros.ativo);
+            const filtrarAtivo = filtros.ativo !== undefined && filtros.ativo !== null && filtros.ativo !== '';
+            const ativoEsperado = filtros.ativo === true || filtros.ativo === 'true';
+            return filtrarAtivo ? lista.filter(p => p.ativo === ativoEsperado) : lista;
         }
 
         criarProfissional(item) { return this.repoProfissionais.salvar(item); }
-        atualizarProfissional(id, item) { return this.repoProfissionais.salvar({ ...item, id }); }
-        excluirProfissional(id) { return this.repoProfissionais.excluir(id); }
+        atualizarProfissional(id, item) { return this.repoProfissionais.atualizar(id, item, 'Profissional não encontrado.'); }
+        excluirProfissional(id) { return this.repoProfissionais.excluir(id, 'Profissional não encontrado.'); }
 
         async listarPagamentos(filtros = {}) {
             const lista = await this.repoPagamentos.listar();
@@ -1014,7 +1088,7 @@
         }
 
         criarPagamento(item) { return this.repoPagamentos.salvar(item); }
-        excluirPagamento(id) { return this.repoPagamentos.excluir(id); }
+        excluirPagamento(id) { return this.repoPagamentos.excluir(id, 'Pagamento não encontrado.'); }
 
         async obterResumoFinanceiro(filtros = {}) {
             const [agendamentos, pagamentos] = await Promise.all([
@@ -1039,7 +1113,7 @@
                 servicoId: item.servicoId,
                 categoriaProfissional: item.categoriaProfissional,
                 profissionalId: item.profissionalId || null,
-                adicionaisIds: Array.isArray(item.adicionaisIds) ? [...item.adicionaisIds] : [],
+                adicionaisIds: Array.isArray(item.adicionaisIds) ? [...new Set(item.adicionaisIds)] : [],
                 quantidade: item.quantidade,
                 prioridade: item.prioridade,
                 modalidade: item.modalidade,
@@ -1168,7 +1242,7 @@
                 if (erro instanceof ErroAplicacao) {
                     throw erro;
                 }
-                if (erro && erro.name === 'AbortError') {
+                if (erro && (erro.name === 'AbortError' || erro.name === 'TimeoutError')) {
                     throw new ErroAplicacao('TIMEOUT', 'O servidor demorou além do limite esperado para responder.', [], 504);
                 }
                 throw new ErroAplicacao('REDE', 'Servidor indisponível. Verifique a conexão com a API.', [], 503);
@@ -1316,23 +1390,37 @@
         }
 
         async salvarAgendamento(dadosFormulario, idEdicao = null) {
-            const anterior = idEdicao ? this.estado.agendamentos.find(item => item.id === idEdicao) : null;
-            if (anterior && this.obterPagamentoDoAgendamento(anterior.id)) {
-                throw new ErroAplicacao('INTEGRIDADE', 'Estorne o pagamento registrado antes de editar este agendamento.', [], 409);
+            let anterior = null;
+            if (idEdicao) {
+                anterior = this.estado.agendamentos.find(item => item.id === idEdicao) || null;
+                if (!anterior) {
+                    throw new ErroAplicacao('NAO_ENCONTRADO', 'Agendamento não encontrado.', [], 404);
+                }
+                if (this.obterPagamentoDoAgendamento(anterior.id)) {
+                    throw new ErroAplicacao('INTEGRIDADE', 'Estorne o pagamento registrado antes de editar este agendamento.', [], 409);
+                }
             }
 
-            let clienteId = dadosFormulario.clienteId || null;
-            if (!clienteId && dadosFormulario.salvarNovoCliente && dadosFormulario.clienteNome) {
+            // Valida agendamento e disponibilidade ANTES de criar cliente novo (evita cliente órfão em erro).
+            const previa = FabricaEntidades.criarAgendamento(
+                { ...dadosFormulario, clienteId: dadosFormulario.clienteId || null },
+                this.estado,
+                anterior
+            );
+            ValidadorDominio.validarDisponibilidade(previa, this.estado.agendamentos);
+
+            let clienteId = previa.clienteId;
+            if (!clienteId && dadosFormulario.salvarNovoCliente && previa.clienteNome) {
                 const existente = this.estado.clientes.find(c =>
-                    normalizarTexto(c.nome) === normalizarTexto(dadosFormulario.clienteNome) &&
-                    c.telefone === dadosFormulario.telefone
+                    normalizarTexto(c.nome) === normalizarTexto(previa.clienteNome) &&
+                    c.telefone === previa.telefone
                 );
                 if (existente) {
                     clienteId = existente.id;
                 } else {
                     const novoCliente = FabricaEntidades.criarCliente({
-                        nome: dadosFormulario.clienteNome,
-                        telefone: dadosFormulario.telefone,
+                        nome: previa.clienteNome,
+                        telefone: previa.telefone,
                         email: '',
                         observacoes: ''
                     });
@@ -1341,25 +1429,19 @@
                 }
             }
 
-            const agendamento = FabricaEntidades.criarAgendamento(
-                { ...dadosFormulario, clienteId },
-                this.estado,
-                anterior
-            );
-
-            ValidadorDominio.validarDisponibilidade(agendamento, this.estado.agendamentos);
-
-            if (anterior) {
-                await this.api.atualizarAgendamento(anterior.id, agendamento);
-            } else {
-                await this.api.criarAgendamento(agendamento);
-            }
+            const agendamento = clienteId === previa.clienteId ? previa : { ...previa, clienteId };
+            const salvo = anterior
+                ? await this.api.atualizarAgendamento(anterior.id, agendamento)
+                : await this.api.criarAgendamento(agendamento);
 
             await this.carregarTudo();
-            return agendamento;
+            return salvo || agendamento;
         }
 
         async alterarStatusAgendamento(id, novoStatus) {
+            if (!pertenceA(STATUS_AGENDAMENTO, novoStatus)) {
+                throw new ErroAplicacao('VALIDACAO', 'Situação de agendamento inválida.', [{ campo: 'status', mensagem: 'Valor inválido.' }], 400);
+            }
             const atual = this.estado.agendamentos.find(item => item.id === id);
             if (!atual) {
                 throw new ErroAplicacao('NAO_ENCONTRADO', 'Agendamento não encontrado.', [], 404);
@@ -1367,11 +1449,15 @@
             if (this.obterPagamentoDoAgendamento(id) && novoStatus !== 'ATENDIDO') {
                 throw new ErroAplicacao('INTEGRIDADE', 'Estorne o pagamento registrado antes de alterar a situação deste agendamento.', [], 409);
             }
+            if (atual.status === 'CANCELADO' && novoStatus === 'ATENDIDO') {
+                throw new ErroAplicacao('INTEGRIDADE', 'Reative o agendamento cancelado antes de marcá-lo como atendido.', [], 409);
+            }
             if (novoStatus === 'AGENDADO') {
                 ValidadorDominio.validarDisponibilidade({ ...atual, status: 'AGENDADO' }, this.estado.agendamentos);
             }
-            await this.api.atualizarStatusAgendamento(id, novoStatus);
+            const salvo = await this.api.atualizarStatusAgendamento(id, novoStatus);
             await this.carregarTudo();
+            return salvo;
         }
 
         async excluirAgendamento(id) {
@@ -1383,15 +1469,19 @@
         }
 
         async salvarCliente(dados, idEdicao = null) {
-            const anterior = idEdicao ? this.estado.clientes.find(item => item.id === idEdicao) : null;
-            const cliente = FabricaEntidades.criarCliente(dados, anterior);
-            if (anterior) {
-                await this.api.atualizarCliente(anterior.id, cliente);
-            } else {
-                await this.api.criarCliente(cliente);
+            let anterior = null;
+            if (idEdicao) {
+                anterior = this.estado.clientes.find(item => item.id === idEdicao) || null;
+                if (!anterior) {
+                    throw new ErroAplicacao('NAO_ENCONTRADO', 'Cliente não encontrado.', [], 404);
+                }
             }
+            const cliente = FabricaEntidades.criarCliente(dados, anterior);
+            const salvo = anterior
+                ? await this.api.atualizarCliente(anterior.id, cliente)
+                : await this.api.criarCliente(cliente);
             await this.carregarTudo();
-            return cliente;
+            return salvo || cliente;
         }
 
         async excluirCliente(id) {
@@ -1404,15 +1494,19 @@
         }
 
         async salvarServico(dados, idEdicao = null) {
-            const anterior = idEdicao ? this.estado.servicos.find(item => item.id === idEdicao) : null;
-            const servico = FabricaEntidades.criarServico(dados, anterior);
-            if (anterior) {
-                await this.api.atualizarServico(anterior.id, servico);
-            } else {
-                await this.api.criarServico(servico);
+            let anterior = null;
+            if (idEdicao) {
+                anterior = this.estado.servicos.find(item => item.id === idEdicao) || null;
+                if (!anterior) {
+                    throw new ErroAplicacao('NAO_ENCONTRADO', 'Serviço não encontrado.', [], 404);
+                }
             }
+            const servico = FabricaEntidades.criarServico(dados, anterior);
+            const salvo = anterior
+                ? await this.api.atualizarServico(anterior.id, servico)
+                : await this.api.criarServico(servico);
             await this.carregarTudo();
-            return servico;
+            return salvo || servico;
         }
 
         async alternarAtivoServico(id) {
@@ -1425,15 +1519,19 @@
         }
 
         async salvarAdicional(dados, idEdicao = null) {
-            const anterior = idEdicao ? this.estado.adicionais.find(item => item.id === idEdicao) : null;
-            const adicional = FabricaEntidades.criarAdicional(dados, anterior);
-            if (anterior) {
-                await this.api.atualizarAdicional(anterior.id, adicional);
-            } else {
-                await this.api.criarAdicional(adicional);
+            let anterior = null;
+            if (idEdicao) {
+                anterior = this.estado.adicionais.find(item => item.id === idEdicao) || null;
+                if (!anterior) {
+                    throw new ErroAplicacao('NAO_ENCONTRADO', 'Adicional não encontrado.', [], 404);
+                }
             }
+            const adicional = FabricaEntidades.criarAdicional(dados, anterior);
+            const salvo = anterior
+                ? await this.api.atualizarAdicional(anterior.id, adicional)
+                : await this.api.criarAdicional(adicional);
             await this.carregarTudo();
-            return adicional;
+            return salvo || adicional;
         }
 
         async alternarAtivoAdicional(id) {
@@ -1446,7 +1544,13 @@
         }
 
         async salvarProfissional(dados, idEdicao = null) {
-            const anterior = idEdicao ? this.estado.profissionais.find(item => item.id === idEdicao) : null;
+            let anterior = null;
+            if (idEdicao) {
+                anterior = this.estado.profissionais.find(item => item.id === idEdicao) || null;
+                if (!anterior) {
+                    throw new ErroAplicacao('NAO_ENCONTRADO', 'Profissional não encontrado.', [], 404);
+                }
+            }
             const profissional = FabricaEntidades.criarProfissional(dados, anterior);
 
             if (anterior && anterior.categoria !== profissional.categoria) {
@@ -1463,13 +1567,11 @@
                 }
             }
 
-            if (anterior) {
-                await this.api.atualizarProfissional(anterior.id, profissional);
-            } else {
-                await this.api.criarProfissional(profissional);
-            }
+            const salvo = anterior
+                ? await this.api.atualizarProfissional(anterior.id, profissional)
+                : await this.api.criarProfissional(profissional);
             await this.carregarTudo();
-            return profissional;
+            return salvo || profissional;
         }
 
         async alternarAtivoProfissional(id) {
@@ -1507,9 +1609,9 @@
                 formaPagamento,
                 valorCentavos: agendamento.valorCentavos
             });
-            await this.api.criarPagamento(pagamento);
+            const salvo = await this.api.criarPagamento(pagamento);
             await this.carregarTudo();
-            return pagamento;
+            return salvo || pagamento;
         }
 
         async removerPagamento(pagamentoId) {
@@ -2241,6 +2343,21 @@
             );
         },
 
+        filtrarAtendimentos(estado, filtros, mapaPagamentos = new Map(estado.pagamentos.map(p => [p.agendamentoId, p]))) {
+            return this.filtrarAgendamentosPeriodo(estado, filtros)
+                .filter(item => item.status === 'ATENDIDO')
+                .filter(item => {
+                    const pag = mapaPagamentos.get(item.id);
+                    if (filtros.forma === 'PENDENTE') {
+                        return !pag;
+                    }
+                    if (filtros.forma) {
+                        return pag && pag.formaPagamento === filtros.forma;
+                    }
+                    return true;
+                });
+        },
+
         renderizar(estado) {
             const filtros = this.lerFiltros();
             const noPeriodo = this.filtrarAgendamentosPeriodo(estado, filtros);
@@ -2253,18 +2370,7 @@
             obterPorId('fin-ticket-medio').textContent = formatarMoeda(resumo.ticketMedioCentavos);
             obterPorId('fin-qtd').textContent = String(resumo.quantidadePagamentos);
 
-            const atendidos = noPeriodo
-                .filter(item => item.status === 'ATENDIDO')
-                .filter(item => {
-                    const pag = mapaPagamentos.get(item.id);
-                    if (filtros.forma === 'PENDENTE') {
-                        return !pag;
-                    }
-                    if (filtros.forma) {
-                        return pag && pag.formaPagamento === filtros.forma;
-                    }
-                    return true;
-                })
+            const atendidos = this.filtrarAtendimentos(estado, filtros, mapaPagamentos)
                 .slice()
                 .sort(ESTRATEGIAS_ORDENACAO.horario)
                 .reverse();
@@ -2475,14 +2581,7 @@
             const estado = this.fachada.obterEstado();
             const filtros = ViewFinanceiro.lerFiltros();
             const mapaPagamentos = new Map(estado.pagamentos.map(p => [p.agendamentoId, p]));
-            const noPeriodo = ViewFinanceiro.filtrarAgendamentosPeriodo(estado, filtros)
-                .filter(item => item.status === 'ATENDIDO')
-                .filter(item => {
-                    const pag = mapaPagamentos.get(item.id);
-                    if (filtros.forma === 'PENDENTE') return !pag;
-                    if (filtros.forma) return pag && pag.formaPagamento === filtros.forma;
-                    return true;
-                });
+            const noPeriodo = ViewFinanceiro.filtrarAtendimentos(estado, filtros, mapaPagamentos);
 
             const cabecalho = ['Data', 'Horário', 'Cliente', 'Serviço', 'Situação financeira', 'Forma de pagamento', 'Valor (R$)'];
             const linhas = noPeriodo.map(item => {
@@ -2508,6 +2607,7 @@
             this.configurarEventosAgenda();
             this.configurarEventosClientes();
             this.configurarEventosServicos();
+            this.configurarEventosAdicionais();
             this.configurarEventosEquipe();
             this.configurarEventosFinanceiro();
         }
@@ -2781,7 +2881,9 @@
                     });
                 }
             });
+        }
 
+        configurarEventosAdicionais() {
             const formAdicional = obterPorId('form-adicional');
             formAdicional.addEventListener('submit', async evento => {
                 evento.preventDefault();
@@ -2958,8 +3060,9 @@
                 this.renderizarTudo();
             } catch (erro) {
                 this.armazenamentoDisponivel = false;
-                const mensagem = erro instanceof ErroAplicacao ? erro.message : 'Armazenamento indisponível.';
-                this.notificar(`Armazenamento indisponível: ${mensagem}`);
+                const prefixo = CONFIGURACAO.modoApi === 'http' ? 'API indisponível' : 'Armazenamento indisponível';
+                const mensagem = erro instanceof ErroAplicacao ? erro.message : `${prefixo}.`;
+                this.notificar(`${prefixo}: ${mensagem}`);
                 this.renderizarTudo();
             } finally {
                 this.definirCarregamento(false);

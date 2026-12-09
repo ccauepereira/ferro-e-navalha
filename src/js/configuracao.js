@@ -21,6 +21,7 @@ const CONFIGURACAO = Object.freeze({
         telefoneMax: 24,
         emailMax: 120,
         observacoesMax: 500,
+        observacoesClienteMax: 200,
         especialidadeMax: 100,
         disponibilidadeMax: 100,
         vagasMin: 1,

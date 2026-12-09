@@ -4,16 +4,23 @@
    ========================================================================== */
 
 function validarDadosClienteAgendamento(dados, limites, erros) {
-    if (!dados.clienteNome || dados.clienteNome.length > limites.nomeMax) {
+    const clienteNome = String(dados.clienteNome ?? '').trim();
+    const telefone = String(dados.telefone ?? '').trim();
+
+    if (!clienteNome || clienteNome.length > limites.nomeMax) {
         erros.push({ campo: 'nome', mensagem: `Informe o nome do cliente (até ${limites.nomeMax} caracteres).` });
     }
-    if (dados.telefone.length > limites.telefoneMax) {
+    if (telefone.length > limites.telefoneMax) {
         erros.push({ campo: 'telefone', mensagem: 'O telefone excede o limite permitido.' });
     }
 }
 
 function validarServicoEProfissionalAgendamento(dados, contexto, anterior, erros) {
-    const { servicos, adicionais, profissionais } = contexto;
+    const { servicos, adicionais, profissionais, clientes } = contexto;
+    if (dados.clienteId && Array.isArray(clientes) && !clientes.some(item => item.id === dados.clienteId)) {
+        erros.push({ campo: 'cliente-cadastrado', mensagem: 'O cliente selecionado não foi encontrado.' });
+    }
+
     const servico = servicos.find(item => item.id === dados.servicoId);
 
     if (!servico) {
@@ -52,12 +59,12 @@ function validarServicoEProfissionalAgendamento(dados, contexto, anterior, erros
             }
         }
     }
-
-    return servico;
 }
 
-function validarHorarioEModalidadeAgendamento(dados, contexto, servico, anterior, erros) {
+function validarHorarioEModalidadeAgendamento(dados, contexto, anterior, erros) {
     const { limites, expediente } = CONFIGURACAO;
+    const servicoValido = contexto.servicos.some(item => item.id === dados.servicoId);
+    const observacoes = String(dados.observacoes ?? '').trim();
 
     if (!Number.isInteger(dados.quantidade) || dados.quantidade < limites.vagasMin || dados.quantidade > limites.vagasMax) {
         erros.push({ campo: 'quantidade', mensagem: `Informe de ${limites.vagasMin} a ${limites.vagasMax} vagas.` });
@@ -78,14 +85,14 @@ function validarHorarioEModalidadeAgendamento(dados, contexto, servico, anterior
     const inicioMinutos = horaParaMinutos(dados.horario);
     if (Number.isNaN(inicioMinutos) || inicioMinutos < expediente.aberturaMinutos || inicioMinutos >= expediente.fechamentoMinutos) {
         erros.push({ campo: 'horario', mensagem: `Informe um horário dentro do expediente (${expediente.aberturaHora} às ${expediente.fechamentoHora}).` });
-    } else if (servico && Number.isInteger(dados.quantidade) && dados.quantidade >= limites.vagasMin) {
+    } else if (servicoValido && Number.isInteger(dados.quantidade) && dados.quantidade >= limites.vagasMin) {
         const duracao = CalculadoraDominio.calcularDuracaoMinutos(dados, contexto.servicos, contexto.adicionais);
         if (inicioMinutos + duracao > expediente.fechamentoMinutos) {
             erros.push({ campo: 'horario', mensagem: `O atendimento ultrapassa o encerramento do expediente às ${expediente.fechamentoHora}.` });
         }
     }
 
-    if (dados.observacoes.length > limites.observacoesMax) {
+    if (observacoes.length > limites.observacoesMax) {
         erros.push({ campo: 'observacoes', mensagem: `As observações excedem ${limites.observacoesMax} caracteres.` });
     }
 }
@@ -102,8 +109,8 @@ const ValidadorDominio = Object.freeze({
     validarAgendamento(dados, contexto, anterior = null) {
         const erros = [];
         validarDadosClienteAgendamento(dados, CONFIGURACAO.limites, erros);
-        const servico = validarServicoEProfissionalAgendamento(dados, contexto, anterior, erros);
-        validarHorarioEModalidadeAgendamento(dados, contexto, servico, anterior, erros);
+        validarServicoEProfissionalAgendamento(dados, contexto, anterior, erros);
+        validarHorarioEModalidadeAgendamento(dados, contexto, anterior, erros);
 
         if (erros.length > 0) {
             throw new ErroAplicacao('VALIDACAO', erros[0].mensagem, erros, 400);
@@ -154,14 +161,22 @@ const ValidadorDominio = Object.freeze({
 
     validarCliente(dados) {
         const erros = [];
-        if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+        const nome = String(dados.nome ?? '').trim();
+        const telefone = String(dados.telefone ?? '').trim();
+        const email = String(dados.email ?? '').trim();
+        const observacoes = String(dados.observacoes ?? '').trim();
+
+        if (!nome || nome.length > CONFIGURACAO.limites.nomeMax) {
             erros.push({ campo: 'cliente-nome', mensagem: 'Informe o nome do cliente.' });
         }
-        if (dados.telefone.length > CONFIGURACAO.limites.telefoneMax) {
+        if (telefone.length > CONFIGURACAO.limites.telefoneMax) {
             erros.push({ campo: 'cliente-telefone', mensagem: 'Telefone excede o limite permitido.' });
         }
-        if (dados.email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email) || dados.email.length > CONFIGURACAO.limites.emailMax)) {
+        if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > CONFIGURACAO.limites.emailMax)) {
             erros.push({ campo: 'cliente-email', mensagem: 'Informe um e-mail válido.' });
+        }
+        if (observacoes.length > CONFIGURACAO.limites.observacoesClienteMax) {
+            erros.push({ campo: 'cliente-observacoes', mensagem: `As observações excedem ${CONFIGURACAO.limites.observacoesClienteMax} caracteres.` });
         }
         if (erros.length > 0) {
             throw new ErroAplicacao('VALIDACAO', erros[0].mensagem, erros, 400);
@@ -170,7 +185,8 @@ const ValidadorDominio = Object.freeze({
 
     validarServico(dados) {
         const erros = [];
-        if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+        const nome = String(dados.nome ?? '').trim();
+        if (!nome || nome.length > CONFIGURACAO.limites.nomeMax) {
             erros.push({ campo: 'servico-nome', mensagem: 'Informe o nome do serviço.' });
         }
         if (!CATEGORIAS_SERVICO.includes(dados.categoria)) {
@@ -189,7 +205,8 @@ const ValidadorDominio = Object.freeze({
 
     validarAdicional(dados) {
         const erros = [];
-        if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+        const nome = String(dados.nome ?? '').trim();
+        if (!nome || nome.length > CONFIGURACAO.limites.nomeMax) {
             erros.push({ campo: 'adicional-nome', mensagem: 'Informe o nome do adicional.' });
         }
         if (!Number.isInteger(dados.precoCentavos) || dados.precoCentavos < 0) {
@@ -205,16 +222,20 @@ const ValidadorDominio = Object.freeze({
 
     validarProfissional(dados) {
         const erros = [];
-        if (!dados.nome || dados.nome.length > CONFIGURACAO.limites.nomeMax) {
+        const nome = String(dados.nome ?? '').trim();
+        const especialidade = String(dados.especialidade ?? '').trim();
+        const disponibilidade = String(dados.disponibilidade ?? '').trim();
+
+        if (!nome || nome.length > CONFIGURACAO.limites.nomeMax) {
             erros.push({ campo: 'equipe-nome', mensagem: 'Informe o nome do profissional.' });
         }
         if (!pertenceA(CATEGORIAS_PROFISSIONAL, dados.categoria)) {
             erros.push({ campo: 'equipe-categoria', mensagem: 'Selecione uma categoria válida.' });
         }
-        if (dados.especialidade.length > CONFIGURACAO.limites.especialidadeMax) {
+        if (especialidade.length > CONFIGURACAO.limites.especialidadeMax) {
             erros.push({ campo: 'equipe-especialidade', mensagem: `A especialidade excede ${CONFIGURACAO.limites.especialidadeMax} caracteres.` });
         }
-        if (dados.disponibilidade.length > CONFIGURACAO.limites.disponibilidadeMax) {
+        if (disponibilidade.length > CONFIGURACAO.limites.disponibilidadeMax) {
             erros.push({ campo: 'equipe-disponibilidade', mensagem: `A disponibilidade excede ${CONFIGURACAO.limites.disponibilidadeMax} caracteres.` });
         }
         if (erros.length > 0) {
@@ -258,6 +279,9 @@ function exibirErrosFormulario(containerId, problemas, formElement) {
     }
 
     const container = obterPorId(containerId);
+    if (!container) {
+        return;
+    }
     container.hidden = false;
     let primeiroElemento = null;
 

@@ -208,6 +208,21 @@ const ViewFinanceiro = {
         );
     },
 
+    filtrarAtendimentos(estado, filtros, mapaPagamentos = new Map(estado.pagamentos.map(p => [p.agendamentoId, p]))) {
+        return this.filtrarAgendamentosPeriodo(estado, filtros)
+            .filter(item => item.status === 'ATENDIDO')
+            .filter(item => {
+                const pag = mapaPagamentos.get(item.id);
+                if (filtros.forma === 'PENDENTE') {
+                    return !pag;
+                }
+                if (filtros.forma) {
+                    return pag && pag.formaPagamento === filtros.forma;
+                }
+                return true;
+            });
+    },
+
     renderizar(estado) {
         const filtros = this.lerFiltros();
         const noPeriodo = this.filtrarAgendamentosPeriodo(estado, filtros);
@@ -220,18 +235,7 @@ const ViewFinanceiro = {
         obterPorId('fin-ticket-medio').textContent = formatarMoeda(resumo.ticketMedioCentavos);
         obterPorId('fin-qtd').textContent = String(resumo.quantidadePagamentos);
 
-        const atendidos = noPeriodo
-            .filter(item => item.status === 'ATENDIDO')
-            .filter(item => {
-                const pag = mapaPagamentos.get(item.id);
-                if (filtros.forma === 'PENDENTE') {
-                    return !pag;
-                }
-                if (filtros.forma) {
-                    return pag && pag.formaPagamento === filtros.forma;
-                }
-                return true;
-            })
+        const atendidos = this.filtrarAtendimentos(estado, filtros, mapaPagamentos)
             .slice()
             .sort(ESTRATEGIAS_ORDENACAO.horario)
             .reverse();

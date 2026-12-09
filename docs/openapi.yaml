@@ -6,8 +6,10 @@ info:
     Especificação definitiva do contrato de comunicação entre o front-end SPA
     (src/js/api.js -> AdaptadorApiHttp) e o futuro backend em Java 21, Spring Boot e MySQL.
     Todos os valores monetários trafegam em centavos inteiros. O backend é autoridade
-    definitiva para identificação, cálculo de preços, durações, expediente (09:00–21:00),
+    definitiva para geração de IDs, cálculo de preços, durações, expediente (09:00–21:00),
     disponibilidade/conflitos de horário, pagamentos e integridade referencial.
+    Formatos temporais: criadoEm e atualizadoEm utilizam epoch em milissegundos (int64);
+    registradoEm em PagamentoResponse utiliza string ISO-8601 (date-time).
   contact:
     name: Equipe Ferro & Navalha (IFCE Campus Maracanaú)
 
@@ -59,7 +61,7 @@ paths:
             type: string
         - name: busca
           in: query
-          description: Busca textual em nome do cliente ou serviço
+          description: Busca textual (case/accent-insensitive) em clienteNome, telefone, servicoNome ou profissionalNome
           schema:
             type: string
       responses:
@@ -79,8 +81,9 @@ paths:
       summary: Criar novo agendamento
       description: >
         O backend recalcula valorCentavos e duracaoMinutos a partir do catálogo oficial,
-        valida expediente (09:00–21:00), consistência de profissional/categoria e ausência
-        de conflitos de horário, retornando o agendamento persistido com status AGENDADO.
+        valida clienteId (quando informado), serviço/adicionais/profissional ativos,
+        coerência de categoria, expediente (09:00–21:00) e ausência de conflitos de horário,
+        retornando o agendamento persistido com status AGENDADO e snapshots históricos.
       requestBody:
         required: true
         content:
@@ -107,15 +110,19 @@ paths:
               invalidoForaExpediente:
                 summary: Inválido — término ultrapassa 21:00
                 value:
+                  clienteId: null
                   clienteNome: "Lucas Andrade"
+                  telefone: ""
                   servicoId: "COMBO"
                   categoriaProfissional: "JUNIOR"
+                  profissionalId: null
                   adicionaisIds: []
                   quantidade: 1
                   prioridade: 0
                   modalidade: "BARBEARIA"
                   data: "2026-12-10"
                   horario: "20:30"
+                  observacoes: ""
       responses:
         "201":
           description: Agendamento criado
@@ -129,6 +136,8 @@ paths:
           $ref: "#/components/responses/NaoEncontrado"
         "409":
           $ref: "#/components/responses/Conflito"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /agendamentos/{id}:
     parameters:
@@ -145,17 +154,38 @@ paths:
                 $ref: "#/components/schemas/AgendamentoResponse"
         "404":
           $ref: "#/components/responses/NaoEncontrado"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
     put:
       tags: [Agendamentos]
       summary: Atualizar agendamento existente
-      description: Bloqueado com 409 INTEGRIDADE se existir pagamento ativo vinculado.
+      description: >
+        Bloqueado com 409 INTEGRIDADE se existir pagamento ativo vinculado.
+        Revalida referências, expediente, conflitos e recalcula snapshots oficiais.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: "#/components/schemas/AgendamentoRequest"
+            examples:
+              valido:
+                summary: Atualização de horário e observações
+                value:
+                  clienteId: "cli-001"
+                  clienteNome: "Lucas Andrade"
+                  telefone: "(85) 99888-9999"
+                  servicoId: "COMBO"
+                  categoriaProfissional: "SENIOR"
+                  profissionalId: "pro-001"
+                  adicionaisIds: ["SOBRANCELHA"]
+                  quantidade: 1
+                  prioridade: 3
+                  modalidade: "BARBEARIA"
+                  data: "2026-12-10"
+                  horario: "11:30"
+                  observacoes: "Cliente pediu reagendamento"
       responses:
         "200":
           description: Agendamento atualizado
@@ -169,6 +199,8 @@ paths:
           $ref: "#/components/responses/NaoEncontrado"
         "409":
           $ref: "#/components/responses/Conflito"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
     delete:
       tags: [Agendamentos]
@@ -181,6 +213,8 @@ paths:
           $ref: "#/components/responses/NaoEncontrado"
         "409":
           $ref: "#/components/responses/Conflito"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /agendamentos/{id}/status:
     parameters:
@@ -190,13 +224,23 @@ paths:
       summary: Alterar situação do agendamento
       description: >
         Reabrir ou cancelar agendamento já pago retorna 409 INTEGRIDADE.
-        Reativar para AGENDADO revalida conflito de horário e expediente.
+        Transição direta CANCELADO -> ATENDIDO retorna 409 INTEGRIDADE (exige reativação para AGENDADO primeiro).
+        Retorno para AGENDADO revalida conflito de horário e expediente.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: "#/components/schemas/AtualizarStatusRequest"
+            examples:
+              concluir:
+                summary: Concluir atendimento
+                value:
+                  status: "ATENDIDO"
+              invalido:
+                summary: Status fora do enum
+                value:
+                  status: "FINALIZADO"
       responses:
         "200":
           description: Situação atualizada
@@ -210,6 +254,8 @@ paths:
           $ref: "#/components/responses/NaoEncontrado"
         "409":
           $ref: "#/components/responses/Conflito"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /clientes:
     get:
@@ -218,6 +264,7 @@ paths:
       parameters:
         - name: busca
           in: query
+          description: Busca textual em nome, telefone ou e-mail
           schema:
             type: string
       responses:
@@ -229,6 +276,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ClienteResponse"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
     post:
       tags: [Clientes]
       summary: Cadastrar cliente
@@ -238,6 +287,21 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ClienteRequest"
+            examples:
+              valido:
+                summary: Cadastro válido de cliente
+                value:
+                  nome: "Lucas Andrade"
+                  telefone: "(85) 99888-9999"
+                  email: "lucas@exemplo.com"
+                  observacoes: "Prefere tesoura na lateral"
+              invalidoEmail:
+                summary: Inválido — e-mail malformado
+                value:
+                  nome: "Lucas Andrade"
+                  telefone: ""
+                  email: "email-invalido"
+                  observacoes: ""
       responses:
         "201":
           description: Cliente cadastrado
@@ -247,6 +311,8 @@ paths:
                 $ref: "#/components/schemas/ClienteResponse"
         "400":
           $ref: "#/components/responses/ErroValidacao"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /clientes/{id}:
     parameters:
@@ -271,6 +337,8 @@ paths:
           $ref: "#/components/responses/ErroValidacao"
         "404":
           $ref: "#/components/responses/NaoEncontrado"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
     delete:
       tags: [Clientes]
       summary: Excluir cliente sem vínculos
@@ -282,6 +350,8 @@ paths:
           $ref: "#/components/responses/NaoEncontrado"
         "409":
           $ref: "#/components/responses/Conflito"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /servicos:
     get:
@@ -305,6 +375,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ServicoResponse"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
     post:
       tags: [Servicos]
       summary: Cadastrar serviço
@@ -314,6 +386,21 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ServicoCreateRequest"
+            examples:
+              valido:
+                summary: Serviço válido em centavos
+                value:
+                  nome: "Corte Infantil"
+                  categoria: "Corte"
+                  precoCentavos: 3500
+                  duracaoMinutos: 25
+              invalidoDuracao:
+                summary: Inválido — duração abaixo do mínimo (5 min)
+                value:
+                  nome: "Corte Relâmpago"
+                  categoria: "Corte"
+                  precoCentavos: 2000
+                  duracaoMinutos: 2
       responses:
         "201":
           description: Serviço criado
@@ -323,6 +410,8 @@ paths:
                 $ref: "#/components/schemas/ServicoResponse"
         "400":
           $ref: "#/components/responses/ErroValidacao"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /servicos/{id}:
     parameters:
@@ -336,6 +425,15 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ServicoUpdateRequest"
+            examples:
+              desativar:
+                summary: Desativação sem alterar snapshots históricos
+                value:
+                  nome: "Corte Infantil"
+                  categoria: "Corte"
+                  precoCentavos: 3500
+                  duracaoMinutos: 25
+                  ativo: false
       responses:
         "200":
           description: Serviço atualizado
@@ -347,6 +445,8 @@ paths:
           $ref: "#/components/responses/ErroValidacao"
         "404":
           $ref: "#/components/responses/NaoEncontrado"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /adicionais:
     get:
@@ -366,6 +466,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/AdicionalResponse"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
     post:
       tags: [Adicionais]
       summary: Cadastrar adicional
@@ -375,6 +477,19 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AdicionalCreateRequest"
+            examples:
+              valido:
+                summary: Adicional válido
+                value:
+                  nome: "Óleo de Barba Premium"
+                  precoCentavos: 1200
+                  duracaoMinutos: 5
+              invalidoPreco:
+                summary: Inválido — preço negativo
+                value:
+                  nome: "Adicional Inválido"
+                  precoCentavos: -100
+                  duracaoMinutos: 10
       responses:
         "201":
           description: Adicional criado
@@ -384,6 +499,8 @@ paths:
                 $ref: "#/components/schemas/AdicionalResponse"
         "400":
           $ref: "#/components/responses/ErroValidacao"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /adicionais/{id}:
     parameters:
@@ -408,6 +525,8 @@ paths:
           $ref: "#/components/responses/ErroValidacao"
         "404":
           $ref: "#/components/responses/NaoEncontrado"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /profissionais:
     get:
@@ -427,6 +546,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ProfissionalResponse"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
     post:
       tags: [Profissionais]
       summary: Cadastrar profissional
@@ -436,6 +557,21 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ProfissionalCreateRequest"
+            examples:
+              valido:
+                summary: Profissional válido
+                value:
+                  nome: "Rafael Lima"
+                  especialidade: "Degradê e barba clássica"
+                  categoria: "SENIOR"
+                  disponibilidade: "Seg a Sáb · 09h às 21h"
+              invalidoCategoria:
+                summary: Inválido — categoria fora do enum
+                value:
+                  nome: "Rafael Lima"
+                  especialidade: "Corte"
+                  categoria: "PLENO"
+                  disponibilidade: "Seg a Sáb"
       responses:
         "201":
           description: Profissional criado
@@ -445,6 +581,8 @@ paths:
                 $ref: "#/components/schemas/ProfissionalResponse"
         "400":
           $ref: "#/components/responses/ErroValidacao"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /profissionais/{id}:
     parameters:
@@ -472,6 +610,8 @@ paths:
           $ref: "#/components/responses/NaoEncontrado"
         "409":
           $ref: "#/components/responses/Conflito"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
     delete:
       tags: [Profissionais]
       summary: Excluir profissional sem vínculos
@@ -483,6 +623,8 @@ paths:
           $ref: "#/components/responses/NaoEncontrado"
         "409":
           $ref: "#/components/responses/Conflito"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /pagamentos:
     get:
@@ -502,6 +644,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/PagamentoResponse"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
     post:
       tags: [Pagamentos]
       summary: Registrar pagamento de atendimento concluído
@@ -514,6 +658,17 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/PagamentoRequest"
+            examples:
+              valido:
+                summary: Pagamento válido via Pix
+                value:
+                  agendamentoId: "550e8400-e29b-41d4-a716-446655440000"
+                  formaPagamento: "PIX"
+              invalidoForma:
+                summary: Inválido — forma de pagamento fora do enum
+                value:
+                  agendamentoId: "550e8400-e29b-41d4-a716-446655440000"
+                  formaPagamento: "BOLETO"
       responses:
         "201":
           description: Pagamento registrado
@@ -527,6 +682,8 @@ paths:
           $ref: "#/components/responses/NaoEncontrado"
         "409":
           $ref: "#/components/responses/Conflito"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /pagamentos/{id}:
     parameters:
@@ -539,6 +696,8 @@ paths:
           description: Registro removido
         "404":
           $ref: "#/components/responses/NaoEncontrado"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
   /financeiro/resumo:
     get:
@@ -550,11 +709,13 @@ paths:
           schema:
             type: string
             format: date
+            example: "2026-12-01"
         - name: dataFim
           in: query
           schema:
             type: string
             format: date
+            example: "2026-12-31"
       responses:
         "200":
           description: Resumo financeiro em centavos inteiros
@@ -562,6 +723,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ResumoFinanceiroResponse"
+              examples:
+                periodoComPagamentos:
+                  summary: Período com atendimentos concluídos e pagos
+                  value:
+                    previstoCentavos: 14500
+                    recebidoCentavos: 11000
+                    pendenteCentavos: 4000
+                    ticketMedioCentavos: 11000
+                    quantidadePagamentos: 1
+        "400":
+          $ref: "#/components/responses/ErroValidacao"
+        "500":
+          $ref: "#/components/responses/ErroInterno"
 
 components:
   parameters:
@@ -581,24 +755,57 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/ErroResponse"
+          examples:
+            validacao:
+              value:
+                codigo: "VALIDACAO"
+                mensagem: "Informe o nome do cliente (até 100 caracteres)."
+                detalhes:
+                  - campo: "nome"
+                    mensagem: "Informe o nome do cliente (até 100 caracteres)."
     NaoEncontrado:
       description: Recurso não encontrado
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/ErroResponse"
+          examples:
+            naoEncontrado:
+              value:
+                codigo: "NAO_ENCONTRADO"
+                mensagem: "Agendamento não encontrado."
+                detalhes: []
     Conflito:
       description: Violação de regra de negócio, conflito de horário ou integridade referencial
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/ErroResponse"
+          examples:
+            conflitoHorario:
+              value:
+                codigo: "CONFLITO_HORARIO"
+                mensagem: "Conflito de horário: o profissional selecionado já possui atendimento das 10:00 às 11:10."
+                detalhes:
+                  - campo: "horario"
+                    mensagem: "Conflito de horário: o profissional selecionado já possui atendimento das 10:00 às 11:10."
+            integridade:
+              value:
+                codigo: "INTEGRIDADE"
+                mensagem: "Estorne o pagamento registrado antes de editar este agendamento."
+                detalhes: []
     ErroInterno:
       description: Erro interno do servidor
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/ErroResponse"
+          examples:
+            interno:
+              value:
+                codigo: "ERRO_INTERNO"
+                mensagem: "Erro interno ao processar a solicitação."
+                detalhes: []
 
   schemas:
     CategoriaProfissional:
@@ -673,6 +880,7 @@ components:
 
     AgendamentoResponse:
       type: object
+      additionalProperties: false
       required:
         - id
         - clienteNome
@@ -720,8 +928,12 @@ components:
             type: string
         quantidade:
           type: integer
+          minimum: 1
+          maximum: 5
         prioridade:
           type: integer
+          minimum: 0
+          maximum: 5
         modalidade:
           $ref: "#/components/schemas/ModalidadeAtendimento"
         data:
@@ -729,6 +941,7 @@ components:
           format: date
         horario:
           type: string
+          pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
         observacoes:
           type: string
         duracaoMinutos:
@@ -742,9 +955,11 @@ components:
         criadoEm:
           type: integer
           format: int64
+          description: Timestamp Unix em milissegundos
         atualizadoEm:
           type: integer
           format: int64
+          description: Timestamp Unix em milissegundos
 
     AtualizarStatusRequest:
       type: object
@@ -774,16 +989,29 @@ components:
           maxLength: 200
 
     ClienteResponse:
-      allOf:
-        - $ref: "#/components/schemas/ClienteRequest"
-        - type: object
-          required: [id, criadoEm]
-          properties:
-            id:
-              type: string
-            criadoEm:
-              type: integer
-              format: int64
+      type: object
+      additionalProperties: false
+      required: [id, nome, criadoEm]
+      properties:
+        id:
+          type: string
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        telefone:
+          type: string
+          maxLength: 24
+        email:
+          type: string
+          maxLength: 120
+        observacoes:
+          type: string
+          maxLength: 200
+        criadoEm:
+          type: integer
+          format: int64
+          description: Timestamp Unix em milissegundos
 
     ServicoCreateRequest:
       type: object
@@ -805,22 +1033,48 @@ components:
           maximum: 480
 
     ServicoUpdateRequest:
-      allOf:
-        - $ref: "#/components/schemas/ServicoCreateRequest"
-        - type: object
-          required: [ativo]
-          properties:
-            ativo:
-              type: boolean
+      type: object
+      additionalProperties: false
+      required: [nome, categoria, precoCentavos, duracaoMinutos, ativo]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        categoria:
+          $ref: "#/components/schemas/CategoriaServico"
+        precoCentavos:
+          type: integer
+          minimum: 0
+        duracaoMinutos:
+          type: integer
+          minimum: 5
+          maximum: 480
+        ativo:
+          type: boolean
 
     ServicoResponse:
-      allOf:
-        - $ref: "#/components/schemas/ServicoUpdateRequest"
-        - type: object
-          required: [id]
-          properties:
-            id:
-              type: string
+      type: object
+      additionalProperties: false
+      required: [id, nome, categoria, precoCentavos, duracaoMinutos, ativo]
+      properties:
+        id:
+          type: string
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        categoria:
+          $ref: "#/components/schemas/CategoriaServico"
+        precoCentavos:
+          type: integer
+          minimum: 0
+        duracaoMinutos:
+          type: integer
+          minimum: 5
+          maximum: 480
+        ativo:
+          type: boolean
 
     AdicionalCreateRequest:
       type: object
@@ -840,22 +1094,44 @@ components:
           maximum: 180
 
     AdicionalUpdateRequest:
-      allOf:
-        - $ref: "#/components/schemas/AdicionalCreateRequest"
-        - type: object
-          required: [ativo]
-          properties:
-            ativo:
-              type: boolean
+      type: object
+      additionalProperties: false
+      required: [nome, precoCentavos, duracaoMinutos, ativo]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        precoCentavos:
+          type: integer
+          minimum: 0
+        duracaoMinutos:
+          type: integer
+          minimum: 0
+          maximum: 180
+        ativo:
+          type: boolean
 
     AdicionalResponse:
-      allOf:
-        - $ref: "#/components/schemas/AdicionalUpdateRequest"
-        - type: object
-          required: [id]
-          properties:
-            id:
-              type: string
+      type: object
+      additionalProperties: false
+      required: [id, nome, precoCentavos, duracaoMinutos, ativo]
+      properties:
+        id:
+          type: string
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        precoCentavos:
+          type: integer
+          minimum: 0
+        duracaoMinutos:
+          type: integer
+          minimum: 0
+          maximum: 180
+        ativo:
+          type: boolean
 
     ProfissionalCreateRequest:
       type: object
@@ -876,22 +1152,46 @@ components:
           maxLength: 100
 
     ProfissionalUpdateRequest:
-      allOf:
-        - $ref: "#/components/schemas/ProfissionalCreateRequest"
-        - type: object
-          required: [ativo]
-          properties:
-            ativo:
-              type: boolean
+      type: object
+      additionalProperties: false
+      required: [nome, categoria, ativo]
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        especialidade:
+          type: string
+          maxLength: 100
+        categoria:
+          $ref: "#/components/schemas/CategoriaProfissional"
+        disponibilidade:
+          type: string
+          maxLength: 100
+        ativo:
+          type: boolean
 
     ProfissionalResponse:
-      allOf:
-        - $ref: "#/components/schemas/ProfissionalUpdateRequest"
-        - type: object
-          required: [id]
-          properties:
-            id:
-              type: string
+      type: object
+      additionalProperties: false
+      required: [id, nome, categoria, ativo]
+      properties:
+        id:
+          type: string
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        especialidade:
+          type: string
+          maxLength: 100
+        categoria:
+          $ref: "#/components/schemas/CategoriaProfissional"
+        disponibilidade:
+          type: string
+          maxLength: 100
+        ativo:
+          type: boolean
 
     PagamentoRequest:
       type: object
@@ -906,6 +1206,7 @@ components:
 
     PagamentoResponse:
       type: object
+      additionalProperties: false
       required: [id, agendamentoId, formaPagamento, valorCentavos, registradoEm]
       properties:
         id:
@@ -920,9 +1221,11 @@ components:
         registradoEm:
           type: string
           format: date-time
+          description: Timestamp ISO-8601 UTC
 
     ResumoFinanceiroResponse:
       type: object
+      additionalProperties: false
       required:
         - previstoCentavos
         - recebidoCentavos

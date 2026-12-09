@@ -53,7 +53,8 @@ function reaisParaCentavos(valorTexto) {
 }
 
 function centavosParaInput(centavos) {
-    return (centavos / 100).toFixed(2);
+    const seguro = Number.isFinite(centavos) ? centavos : 0;
+    return (seguro / 100).toFixed(2);
 }
 
 function hojeISO() {
@@ -87,10 +88,16 @@ function normalizarTexto(texto) {
 }
 
 function horaParaMinutos(horario) {
-    if (!/^\d{2}:\d{2}$/.test(String(horario ?? ''))) {
+    const texto = String(horario ?? '');
+    if (!/^\d{2}:\d{2}$/.test(texto)) {
         return NaN;
     }
-    return Number(horario.slice(0, 2)) * 60 + Number(horario.slice(3, 5));
+    const horas = Number(texto.slice(0, 2));
+    const minutos = Number(texto.slice(3, 5));
+    if (horas > 23 || minutos > 59) {
+        return NaN;
+    }
+    return horas * 60 + minutos;
 }
 
 function minutosParaHora(totalMinutos) {

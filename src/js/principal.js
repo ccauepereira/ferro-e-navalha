@@ -166,14 +166,7 @@ class ControladorAplicacao {
         const estado = this.fachada.obterEstado();
         const filtros = ViewFinanceiro.lerFiltros();
         const mapaPagamentos = new Map(estado.pagamentos.map(p => [p.agendamentoId, p]));
-        const noPeriodo = ViewFinanceiro.filtrarAgendamentosPeriodo(estado, filtros)
-            .filter(item => item.status === 'ATENDIDO')
-            .filter(item => {
-                const pag = mapaPagamentos.get(item.id);
-                if (filtros.forma === 'PENDENTE') return !pag;
-                if (filtros.forma) return pag && pag.formaPagamento === filtros.forma;
-                return true;
-            });
+        const noPeriodo = ViewFinanceiro.filtrarAtendimentos(estado, filtros, mapaPagamentos);
 
         const cabecalho = ['Data', 'Horário', 'Cliente', 'Serviço', 'Situação financeira', 'Forma de pagamento', 'Valor (R$)'];
         const linhas = noPeriodo.map(item => {
@@ -199,6 +192,7 @@ class ControladorAplicacao {
         this.configurarEventosAgenda();
         this.configurarEventosClientes();
         this.configurarEventosServicos();
+        this.configurarEventosAdicionais();
         this.configurarEventosEquipe();
         this.configurarEventosFinanceiro();
     }
@@ -472,7 +466,9 @@ class ControladorAplicacao {
                 });
             }
         });
+    }
 
+    configurarEventosAdicionais() {
         const formAdicional = obterPorId('form-adicional');
         formAdicional.addEventListener('submit', async evento => {
             evento.preventDefault();
@@ -649,8 +645,9 @@ class ControladorAplicacao {
             this.renderizarTudo();
         } catch (erro) {
             this.armazenamentoDisponivel = false;
-            const mensagem = erro instanceof ErroAplicacao ? erro.message : 'Armazenamento indisponível.';
-            this.notificar(`Armazenamento indisponível: ${mensagem}`);
+            const prefixo = CONFIGURACAO.modoApi === 'http' ? 'API indisponível' : 'Armazenamento indisponível';
+            const mensagem = erro instanceof ErroAplicacao ? erro.message : `${prefixo}.`;
+            this.notificar(`${prefixo}: ${mensagem}`);
             this.renderizarTudo();
         } finally {
             this.definirCarregamento(false);

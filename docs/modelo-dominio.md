@@ -30,7 +30,7 @@ Este documento consolida o modelo de domínio que servirá de base para a implem
 | **Disponibilidade** *(evolução backend)* | `id` (UUID) | Vinculada a `Profissional` (`diaSemana`, `horaInicio`, `horaFim`, `ativo`) com `horaInicio < horaFim` dentro do expediente da barbearia (`09:00`–`21:00`). Na fase P1 é representada textualmente em `profissional.disponibilidade` (compatível na API). | `Ativa ⇄ Inativa` |
 | **Serviço** | `id` (UUID / código catálogo) | `nome` único lógico; `precoCentavos >= 0`; `duracaoMinutos` ∈ `[5, 480]`; `ativo` booleano. Desativação não altera agendamentos existentes. | `Ativo ⇄ Inativo` |
 | **Adicional** | `id` (UUID / código catálogo) | `nome` não vazio; `precoCentavos >= 0`; `duracaoMinutos` ∈ `[0, 180]`; `ativo` booleano. | `Ativo ⇄ Inativo` |
-| **Agendamento** | `id` (UUID) | `quantidade` ∈ `[1, 5]`; `prioridade` ∈ `[0, 5]`; `inicio >= 09:00` e `inicio + duracaoMinutos <= 21:00`; sem sobreposição ativa para o mesmo profissional; categoria coerente com profissional; grava snapshot de nomes, preço e duração. | `AGENDADO → ATENDIDO` ou `AGENDADO → CANCELADO`; `ATENDIDO/CANCELADO → AGENDADO` (se sem pagamento e sem conflito) |
+| **Agendamento** | `id` (UUID) | `quantidade` ∈ `[1, 5]`; `prioridade` ∈ `[0, 5]`; `clienteId` existente (quando informado); `inicio >= 09:00` e `inicio + duracaoMinutos <= 21:00`; sem sobreposição ativa para o mesmo profissional; categoria coerente com profissional; grava snapshot de nomes, preço e duração. | `AGENDADO → ATENDIDO` ou `AGENDADO → CANCELADO`; `ATENDIDO → AGENDADO` (se sem pagamento); `CANCELADO → AGENDADO` (revalidando conflito/expediente). Transição direta `CANCELADO → ATENDIDO` bloqueada (`409 INTEGRIDADE`). |
 | **Pagamento** | `id` (UUID) | Relação `1:1` opcional com `Agendamento` (`agendamentoId` único); só pode ser criado se `agendamento.status == ATENDIDO`; `valorCentavos` herdado do agendamento; `formaPagamento` válida. | `Registrado → [Estornado/Removido]` |
 
 ### 2.2. Value Objects (recomendados para o domínio Java 21)
@@ -42,6 +42,12 @@ Este documento consolida o modelo de domínio que servirá de base para a implem
 ### 2.3. Necessidade de snapshots de preço e duração nos agendamentos
 
 **Veredito: OBRIGATÓRIO.** Se o preço de `Combo Corte + Barba` mudar de R$ 85,00 para R$ 95,00 em janeiro, atendimentos concluídos e pagos em dezembro **não podem ter seu valor ou duração alterados retroativamente**. Por isso `Agendamento` (e sua tabela de junção `agendamento_adicionais`) deve gravar os snapshots `servicoNomeSnapshot`, `valorCentavos` e `duracaoMinutos` no momento da confirmação/atualização.
+
+### 2.4. Nota sobre serialização temporal na API REST
+
+No domínio Java 21, os instantes podem ser modelados como `Instant`. Entretanto, para manter compatibilidade estrita com o contrato REST (`docs/openapi.yaml` e `src/js/servicos.js`):
+- `ClienteResponse.criadoEm`, `AgendamentoResponse.criadoEm` e `AgendamentoResponse.atualizadoEm` devem ser serializados como **`long` (Unix epoch em milissegundos)** (`BIGINT` no MySQL), pois a ordenação por recentes utiliza diferença numérica (`b.criadoEm - a.criadoEm`).
+- `PagamentoResponse.registradoEm` deve ser serializado como **string ISO-8601 UTC (`date-time`)**.
 
 ---
 
