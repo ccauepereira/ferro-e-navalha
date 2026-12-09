@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Beans Spring injetados por construtor são singletons gerenciados pelo container IoC. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Class name="~br\.com\.ferroenavalha\..*(Service|Controller|Application|Configuracao.*)"/>
+    </Match>
+</FindBugsFilter>
