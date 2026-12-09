@@ -10,6 +10,8 @@
     </rule>
     <rule ref="category/java/errorprone.xml">
         <exclude name="AvoidDuplicateLiterals"/>
+        <!-- Acessores no estilo Java 21 record (id(), nome(), valor()) nas entidades de domínio -->
+        <exclude name="AvoidFieldNameMatchingMethodName"/>
         <exclude name="MissingSerialVersionUID"/>
     </rule>
     <rule ref="category/java/design.xml/AvoidDeeplyNestedIfStmts">
