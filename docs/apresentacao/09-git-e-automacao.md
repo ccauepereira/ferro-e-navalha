@@ -1,33 +1,19 @@
-# 9. Git, automação e fluxo de trabalho
+# Git, automação e fluxo de trabalho
 
 ## Fonte e artefatos
 
-`src/` é a fonte de verdade do front-end. `node scripts/build.mjs` gera `dist/index.html`,
-`dist/style.css`, `dist/script.js` e `dist/autocontido.html`. `scripts/servir-local.sh` executa o build
-e inicia o backend. Maven inclui `dist/` como `/static` dentro do JAR. Os arquivos gerados não devem
-ser editados manualmente.
+`src/` é a fonte de verdade do front-end. `node scripts/build.mjs` gera `dist/index.html`, `dist/style.css`, `dist/script.js` e `dist/autocontido.html`. `scripts/servir-local.sh` executa o build e inicia o backend. Maven inclui `dist/` como `/static` dentro do JAR. Os arquivos gerados não devem ser editados manualmente.
 
 ## Automação de qualidade
 
-`./mvnw clean verify` compila, executa testes, gera cobertura JaCoCo e roda Checkstyle, PMD e SpotBugs.
-O wrapper fixa a versão de Maven usada sem depender de instalação global. Os testes de arquitetura
-fazem parte da suíte JUnit. Scripts Node separados cobrem a fonte de front-end e o contrato do adaptador.
+`./mvnw clean verify` compila, executa testes, gera cobertura JaCoCo e roda Checkstyle, PMD e SpotBugs. O wrapper fixa a versão de Maven usada sem depender de instalação global. Os testes de arquitetura fazem parte da suíte JUnit. Scripts Node separados cobrem a fonte do frontend e o contrato do adapter.
 
-## Estado do trabalho e colaboração
+## Histórico e autoria
 
-O trabalho é feito em `feature/backend-java`. Alterações locais preexistentes do P2 devem ser mantidas;
-esta tarefa não cria commit, não faz push e não mescla branches. A integração de UI modifica apenas a
-configuração do adaptador e a composição/build do servidor; os arquivos de visual do Ariel em
-`src/html/` e `src/css/` permanecem preservados.
+O resultado final deve manter `13fd8c0` (Ariel) como ancestral da `main`, junto ao histórico já existente. A integração usa merge normal e avanço rápido quando cabível, sem rebase, squash ou force push. Semelhança de conteúdo não substitui ancestry; verifique com `git log --graph --all` e `git merge-base --is-ancestor 13fd8c0 origin/main` após publicar.
 
-O prompt recebido não listava arquivos de workflow GitHub existentes; a auditoria confirmou que não há
-workflow versionado em `.github/workflows/` nesta árvore. Portanto não se atribui CI inexistente ao
-projeto.
+As instruções P4.4 autorizam commits, push e integração depois das verificações. Os commits originais permanecem com seus autores; commits de integração não reescrevem essa autoria.
 
-## Rotina reprodutível
+## CI, build e deploy
 
-1. Faça alterações na fonte correta (`src/` para interface e `backend/src/` para Java).
-2. Gere `dist/` com Node.
-3. Execute suites Node e `./mvnw clean verify`.
-4. Inspecione `git status --short` e revise apenas os arquivos da tarefa.
-5. Não commite, publique nem faça merge sem decisão explícita da equipe.
+Não há workflow versionado em `.github/workflows/`. `scripts/servir-local.sh` é execução local, não deploy. Nesta etapa não se inicia MySQL nem se publica ambiente. Os resultados finais, cobertura, hash e estado de integração ficam em [`../estudo/09-ferramentas.md`](../estudo/09-ferramentas.md).

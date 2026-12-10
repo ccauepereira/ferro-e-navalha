@@ -266,6 +266,7 @@ function limparErrosFormulario(containerId, formElement) {
     if (formElement) {
         for (const campo of formElement.querySelectorAll('.campo-invalido')) {
             campo.classList.remove('campo-invalido');
+            campo.classList.remove('erro');
             campo.removeAttribute('aria-invalid');
             campo.removeAttribute('aria-describedby');
         }
@@ -296,6 +297,7 @@ function exibirErrosFormulario(containerId, problemas, formElement) {
             const alvo = obterPorId(problema.campo);
             if (alvo) {
                 alvo.classList.add('campo-invalido');
+                alvo.classList.add('erro');
                 alvo.setAttribute('aria-invalid', 'true');
                 if (paragrafo.id) {
                     alvo.setAttribute('aria-describedby', paragrafo.id);

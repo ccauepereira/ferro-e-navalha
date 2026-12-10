@@ -666,6 +666,7 @@
         if (formElement) {
             for (const campo of formElement.querySelectorAll('.campo-invalido')) {
                 campo.classList.remove('campo-invalido');
+                campo.classList.remove('erro');
                 campo.removeAttribute('aria-invalid');
                 campo.removeAttribute('aria-describedby');
             }
@@ -696,6 +697,7 @@
                 const alvo = obterPorId(problema.campo);
                 if (alvo) {
                     alvo.classList.add('campo-invalido');
+                    alvo.classList.add('erro');
                     alvo.setAttribute('aria-invalid', 'true');
                     if (paragrafo.id) {
                         alvo.setAttribute('aria-describedby', paragrafo.id);
@@ -1807,19 +1809,22 @@
         },
 
         lerFormulario() {
-            const dados = new FormData(obterPorId('form-reserva'));
+            const form = obterPorId('form-reserva');
+            const dados = new FormData(form);
+            const radiosMarcados = [...form.querySelectorAll('input[type="radio"]:checked')];
+            const adicionaisMarcados = [...form.querySelectorAll('input[name="adicional"]:checked')];
             return {
                 clienteId: obterPorId('cliente-cadastrado').value || null,
                 clienteNome: String(dados.get('nome') ?? '').trim(),
                 telefone: String(dados.get('telefone') ?? '').trim(),
                 salvarNovoCliente: obterPorId('salvar-novo-cliente').checked,
                 servicoId: String(dados.get('servico') ?? ''),
-                categoriaProfissional: String(dados.get('profissional') ?? ''),
+                categoriaProfissional: radiosMarcados.find(input => input.name === 'profissional')?.value || '',
                 profissionalId: String(dados.get('barbeiro') ?? '') || null,
-                adicionaisIds: dados.getAll('adicional').map(String),
+                adicionaisIds: adicionaisMarcados.map(input => input.value),
                 quantidade: Number(dados.get('quantidade')),
                 prioridade: Number(dados.get('prioridade')),
-                modalidade: String(dados.get('modalidade') ?? ''),
+                modalidade: radiosMarcados.find(input => input.name === 'modalidade')?.value || '',
                 data: String(dados.get('data') ?? ''),
                 horario: String(dados.get('horario') ?? ''),
                 observacoes: String(dados.get('observacoes') ?? '').trim()
@@ -1876,7 +1881,12 @@
             obterPorId('container-salvar-cliente').hidden = Boolean(obterPorId('cliente-cadastrado').value);
 
             const dados = this.lerFormulario();
-            const valor = CalculadoraDominio.calcularValorCentavos(dados, estado.servicos, estado.adicionais);
+            const precoEmCentavos = elemento => Math.round(Number(elemento?.dataset.preco || 0) * 100);
+            const precoServico = precoEmCentavos(obterPorId('servico').selectedOptions[0]);
+            const precoCategoria = precoEmCentavos(document.querySelector('#form-reserva input[name="profissional"]:checked'));
+            const precoAdicionais = [...document.querySelectorAll('#form-reserva input[name="adicional"]:checked')]
+                .reduce((total, input) => total + precoEmCentavos(input), 0);
+            const valor = calcularSubtotal(precoServico, precoCategoria, precoAdicionais, dados.quantidade);
             const duracao = CalculadoraDominio.calcularDuracaoMinutos(dados, estado.servicos, estado.adicionais);
 
             obterPorId('valor-tempo-real').textContent = formatarMoeda(valor);
@@ -1971,67 +1981,73 @@
             );
         },
 
-        criarLinhaTabela(item, temPagamento) {
-            const linha = criarElemento('tr');
+        criarCartaoAgendamento(item, temPagamento) {
+            const cartao = criarElemento('article', undefined, 'linha-agendamento');
+            cartao.setAttribute('aria-label', `Agendamento de ${item.clienteNome}, ${formatarDataBR(item.data)} às ${item.horario}`);
+            cartao.dataset.subtotalCentavos = String(item.valorCentavos);
+            cartao.classList.toggle('concluido', item.status === 'ATENDIDO');
 
-            const tdHorario = criarElemento('td');
+            const tdHorario = criarElemento('div', undefined, 'celula-agendamento');
             const fimTexto = minutosParaHora(horaParaMinutos(item.horario) + (item.duracaoMinutos || CONFIGURACAO.expediente.duracaoPadraoMinutos));
-            tdHorario.append(
-                criarElemento('strong', item.horario, 'numero'),
-                criarElemento('small', `${formatarDataBR(item.data)} · até ${fimTexto}`)
-            );
+            tdHorario.appendChild(criarElemento('strong', item.horario, 'numero'));
+            tdHorario.appendChild(criarElemento('small', `${formatarDataBR(item.data)} · até ${fimTexto}`));
 
-            const tdCliente = criarElemento('td');
-            tdCliente.append(
-                criarElemento('strong', item.clienteNome),
-                criarElemento('small', `${item.servicoNome} · ${MODALIDADES[item.modalidade] || item.modalidade} · ${item.quantidade} vaga(s) · prioridade ${item.prioridade}/5`)
-            );
+            const tdCliente = criarElemento('div', undefined, 'celula-agendamento');
+            tdCliente.appendChild(criarElemento('strong', item.clienteNome));
+            tdCliente.appendChild(criarElemento('small', `${item.servicoNome} · ${MODALIDADES[item.modalidade] || item.modalidade} · ${item.quantidade} vaga(s) · prioridade ${item.prioridade}/5`));
             if (item.telefone) {
-                tdCliente.append(criarElemento('small', item.telefone));
+                tdCliente.appendChild(criarElemento('small', item.telefone));
             }
             if (item.adicionaisNomes && item.adicionaisNomes.length > 0) {
-                tdCliente.append(criarElemento('small', `Extras: ${item.adicionaisNomes.join(', ')}`));
+                tdCliente.appendChild(criarElemento('small', `Extras: ${item.adicionaisNomes.join(', ')}`));
             }
             if (item.observacoes) {
-                tdCliente.append(criarElemento('small', `Obs.: ${item.observacoes}`));
+                tdCliente.appendChild(criarElemento('small', `Obs.: ${item.observacoes}`));
             }
 
-            const tdProfissional = criarElemento('td');
+            const tdProfissional = criarElemento('div', undefined, 'celula-agendamento');
             const categoriaRotulo = CATEGORIAS_PROFISSIONAL[item.categoriaProfissional]?.rotulo || item.categoriaProfissional;
-            tdProfissional.append(
-                criarElemento('strong', item.profissionalNome || 'Não definido'),
-                criarElemento('small', `Categoria ${categoriaRotulo}`)
-            );
+            tdProfissional.appendChild(criarElemento('strong', item.profissionalNome || 'Não definido'));
+            tdProfissional.appendChild(criarElemento('small', `Categoria ${categoriaRotulo}`));
 
-            const tdValor = criarElemento('td');
-            tdValor.append(criarElemento('strong', formatarMoeda(item.valorCentavos), 'numero'));
+            const tdValor = criarElemento('div', undefined, 'celula-agendamento');
+            tdValor.appendChild(criarElemento('strong', formatarMoeda(item.valorCentavos), 'numero'));
             if (temPagamento) {
-                tdValor.append(criarElemento('small', 'Pago'));
+                tdValor.appendChild(criarElemento('small', 'Pago'));
             }
 
-            const tdStatus = criarElemento('td');
+            const tdStatus = criarElemento('div', undefined, 'celula-agendamento');
             const badge = criarElemento('span', STATUS_AGENDAMENTO[item.status] || item.status, 'status');
             badge.dataset.status = item.status;
-            tdStatus.append(badge);
+            tdStatus.appendChild(badge);
 
-            const tdAcoes = criarElemento('td');
+            const tdAcoes = criarElemento('div', undefined, 'celula-agendamento');
             const acoes = criarElemento('div', undefined, 'acoes-linha');
-            acoes.append(
-                criarBotaoAcao('editar', 'Editar', item.id),
-                criarBotaoAcao(
-                    'alternar',
-                    item.status === 'ATENDIDO' ? 'Reabrir' : (item.status === 'CANCELADO' ? 'Reativar' : 'Concluir'),
-                    item.id
-                )
-            );
+            acoes.appendChild(criarBotaoAcao('editar', 'Editar', item.id));
+            acoes.appendChild(criarBotaoAcao(
+                'alternar',
+                item.status === 'ATENDIDO' ? 'Reabrir' : (item.status === 'CANCELADO' ? 'Reativar' : 'Concluir'),
+                item.id
+            ));
             if (item.status === 'AGENDADO') {
-                acoes.append(criarBotaoAcao('cancelar', 'Cancelar', item.id));
+                acoes.appendChild(criarBotaoAcao('cancelar', 'Cancelar', item.id));
             }
-            acoes.append(criarBotaoAcao('excluir', 'Excluir', item.id, 'perigo'));
-            tdAcoes.append(acoes);
+            acoes.appendChild(criarBotaoAcao('excluir', 'Excluir', item.id, 'perigo'));
+            tdAcoes.appendChild(acoes);
 
-            linha.append(tdHorario, tdCliente, tdProfissional, tdValor, tdStatus, tdAcoes);
-            return linha;
+            cartao.appendChild(tdHorario);
+            cartao.appendChild(tdCliente);
+            cartao.appendChild(tdProfissional);
+            cartao.appendChild(tdValor);
+            cartao.appendChild(tdStatus);
+            cartao.appendChild(tdAcoes);
+            return cartao;
+        },
+
+        atualizarResumoDom() {
+            const linhas = [...document.querySelectorAll('#lista-reservas article[data-subtotal-centavos]')];
+            const total = linhas.reduce((soma, linha) => soma + Number(linha.dataset.subtotalCentavos || 0), 0);
+            obterPorId('resultado').textContent = `${linhas.length} agendamento(s) · Total: ${formatarMoeda(total)}`;
         },
 
         renderizarGradeHorarios(estado, filtros) {
@@ -2070,10 +2086,12 @@
             const visiveis = filtrarEOrdenarAgendamentos(estado.agendamentos, filtros);
             const idsPagos = new Set(estado.pagamentos.map(p => p.agendamentoId));
 
-            obterPorId('lista-reservas').replaceChildren(
-                ...visiveis.map(item => this.criarLinhaTabela(item, idsPagos.has(item.id)))
-            );
-            obterPorId('resultado').textContent = `${visiveis.length} de ${estado.agendamentos.length} agendamento(s)`;
+            const lista = obterPorId('lista-reservas');
+            lista.replaceChildren();
+            for (const item of visiveis) {
+                lista.appendChild(this.criarCartaoAgendamento(item, idsPagos.has(item.id)));
+            }
+            this.atualizarResumoDom();
             obterPorId('lista-vazia').hidden = visiveis.length > 0;
             obterPorId('texto-vazio').textContent = estado.agendamentos.length > 0
                 ? 'Nenhum agendamento corresponde aos filtros aplicados.'
@@ -2656,12 +2674,10 @@
                     this.idEdicaoAgendamento = null;
                     ViewFormularioAgendamento.limpar(this.fachada.obterEstado());
                     this.notificar(editando ? 'Agendamento atualizado com sucesso.' : 'Agendamento registrado com sucesso.');
-                    this.roteador.navegar('agenda');
                 }, 'mensagens', formReserva);
 
                 if (ok) {
-                    obterPorId('titulo-agenda').setAttribute('tabindex', '-1');
-                    obterPorId('titulo-agenda').focus();
+                    obterPorId('nome').focus();
                 }
             });
 

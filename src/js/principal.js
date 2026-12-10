@@ -241,12 +241,10 @@ class ControladorAplicacao {
                 this.idEdicaoAgendamento = null;
                 ViewFormularioAgendamento.limpar(this.fachada.obterEstado());
                 this.notificar(editando ? 'Agendamento atualizado com sucesso.' : 'Agendamento registrado com sucesso.');
-                this.roteador.navegar('agenda');
             }, 'mensagens', formReserva);
 
             if (ok) {
-                obterPorId('titulo-agenda').setAttribute('tabindex', '-1');
-                obterPorId('titulo-agenda').focus();
+                obterPorId('nome').focus();
             }
         });
 

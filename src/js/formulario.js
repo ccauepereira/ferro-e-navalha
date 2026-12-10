@@ -98,19 +98,22 @@ const ViewFormularioAgendamento = {
     },
 
     lerFormulario() {
-        const dados = new FormData(obterPorId('form-reserva'));
+        const form = obterPorId('form-reserva');
+        const dados = new FormData(form);
+        const radiosMarcados = [...form.querySelectorAll('input[type="radio"]:checked')];
+        const adicionaisMarcados = [...form.querySelectorAll('input[name="adicional"]:checked')];
         return {
             clienteId: obterPorId('cliente-cadastrado').value || null,
             clienteNome: String(dados.get('nome') ?? '').trim(),
             telefone: String(dados.get('telefone') ?? '').trim(),
             salvarNovoCliente: obterPorId('salvar-novo-cliente').checked,
             servicoId: String(dados.get('servico') ?? ''),
-            categoriaProfissional: String(dados.get('profissional') ?? ''),
+            categoriaProfissional: radiosMarcados.find(input => input.name === 'profissional')?.value || '',
             profissionalId: String(dados.get('barbeiro') ?? '') || null,
-            adicionaisIds: dados.getAll('adicional').map(String),
+            adicionaisIds: adicionaisMarcados.map(input => input.value),
             quantidade: Number(dados.get('quantidade')),
             prioridade: Number(dados.get('prioridade')),
-            modalidade: String(dados.get('modalidade') ?? ''),
+            modalidade: radiosMarcados.find(input => input.name === 'modalidade')?.value || '',
             data: String(dados.get('data') ?? ''),
             horario: String(dados.get('horario') ?? ''),
             observacoes: String(dados.get('observacoes') ?? '').trim()
@@ -167,7 +170,12 @@ const ViewFormularioAgendamento = {
         obterPorId('container-salvar-cliente').hidden = Boolean(obterPorId('cliente-cadastrado').value);
 
         const dados = this.lerFormulario();
-        const valor = CalculadoraDominio.calcularValorCentavos(dados, estado.servicos, estado.adicionais);
+        const precoEmCentavos = elemento => Math.round(Number(elemento?.dataset.preco || 0) * 100);
+        const precoServico = precoEmCentavos(obterPorId('servico').selectedOptions[0]);
+        const precoCategoria = precoEmCentavos(document.querySelector('#form-reserva input[name="profissional"]:checked'));
+        const precoAdicionais = [...document.querySelectorAll('#form-reserva input[name="adicional"]:checked')]
+            .reduce((total, input) => total + precoEmCentavos(input), 0);
+        const valor = calcularSubtotal(precoServico, precoCategoria, precoAdicionais, dados.quantidade);
         const duracao = CalculadoraDominio.calcularDuracaoMinutos(dados, estado.servicos, estado.adicionais);
 
         obterPorId('valor-tempo-real').textContent = formatarMoeda(valor);

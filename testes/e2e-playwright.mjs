@@ -194,6 +194,7 @@ async function executarSuite() {
             const textoErro = await page.locator('#mensagens').textContent();
             assert.match(textoErro, /nome do cliente/i);
             assert.equal(await page.locator('#nome').getAttribute('aria-invalid'), 'true');
+            assert.equal(await page.locator('#nome').evaluate(elemento => elemento.classList.contains('erro')), true);
         });
 
         /* 4. Cadastro, edição, busca e exclusão de clientes */
@@ -336,9 +337,14 @@ async function executarSuite() {
             await page.fill('#observacoes', 'Acabamento com navalha');
             await page.click('#btn-adicionar');
 
-            await page.waitForFunction(() => location.hash === '#/agenda');
-            assert.equal(await page.locator('#lista-reservas tr').count(), 1);
-            assert.match(await page.locator('#lista-reservas tr').first().textContent(), /110,00/);
+            assert.equal(await page.evaluate(() => location.hash), '#/agendar');
+            assert.equal(await page.evaluate(() => document.activeElement?.id), 'nome');
+            assert.equal(await page.inputValue('#prioridade'), '0');
+            assert.match(await page.locator('#valor-tempo-real').textContent(), /0,00/);
+            await page.click('nav a[data-rota="agenda"]');
+            assert.equal(await page.locator('#lista-reservas article').count(), 1);
+            assert.match(await page.locator('#lista-reservas article').first().textContent(), /110,00/);
+            assert.match(await page.locator('#resultado').textContent(), /1 agendamento.*110,00/);
         });
 
         /* 8. Conflito de horário, grade de horários disponíveis e múltiplos agendamentos */
@@ -377,7 +383,9 @@ async function executarSuite() {
             await page.fill('#data', dataTeste);
             await page.fill('#horario', '14:00');
             await page.click('#btn-adicionar');
-            await page.waitForFunction(() => location.hash === '#/agenda');
+            assert.equal(await page.evaluate(() => location.hash), '#/agendar');
+            assert.equal(await page.evaluate(() => document.activeElement?.id), 'nome');
+            await page.click('nav a[data-rota="agenda"]');
 
             // Registrar agendamento 3 clicando na grade de horários às 16:00 (Diego Master, prioridade 5, R$ 120 + 25 = 145)
             await page.click('#btn-limpar-filtros');
@@ -393,49 +401,53 @@ async function executarSuite() {
             await page.locator('#prioridade').dispatchEvent('input');
             await page.check('#form-reserva input[name="modalidade"][value="BARBEARIA"]');
             await page.click('#btn-adicionar');
-            await page.waitForFunction(() => location.hash === '#/agenda');
+            assert.equal(await page.evaluate(() => location.hash), '#/agendar');
+            assert.equal(await page.evaluate(() => document.activeElement?.id), 'nome');
+            await page.click('nav a[data-rota="agenda"]');
 
             await page.click('#btn-limpar-filtros');
-            assert.equal(await page.locator('#lista-reservas tr').count(), 3);
+            assert.equal(await page.locator('#lista-reservas article').count(), 3);
 
             // Editar agendamento de Bruno Costa
-            await page.locator('#lista-reservas tr', { hasText: 'Bruno Costa' })
+            await page.locator('#lista-reservas article', { hasText: 'Bruno Costa' })
                 .locator('button[data-acao="editar"]').click();
             await page.waitForFunction(() => location.hash === '#/agendar');
             await page.fill('#observacoes', 'Rua das Flores, 120');
             await page.click('#btn-adicionar');
-            await page.waitForFunction(() => location.hash === '#/agenda');
+            assert.equal(await page.evaluate(() => location.hash), '#/agendar');
+            assert.equal(await page.evaluate(() => document.activeElement?.id), 'nome');
+            await page.click('nav a[data-rota="agenda"]');
             assert.match(await page.locator('#lista-reservas').textContent(), /Rua das Flores, 120/);
         });
 
         /* 9. Busca, filtros, ordenação e consulta por profissional/histórico */
         await testar('09. Agenda: busca, filtros, ordenação e vínculos com Clientes/Equipe', async () => {
             await page.fill('#busca-cliente', 'Bruno');
-            assert.equal(await page.locator('#lista-reservas tr').count(), 1);
+            assert.equal(await page.locator('#lista-reservas article').count(), 1);
             await page.fill('#busca-cliente', '');
 
             await page.selectOption('#filtro-modalidade', 'DOMICILIO');
-            assert.equal(await page.locator('#lista-reservas tr').count(), 1);
+            assert.equal(await page.locator('#lista-reservas article').count(), 1);
             await page.selectOption('#filtro-modalidade', '');
 
             // Ordenação por valor (André R$ 145 > Lucas R$ 110 > Bruno R$ 40)
             await page.selectOption('#ordenar-lista', 'valor');
-            let primeiroNome = await page.locator('#lista-reservas tr').first().textContent();
+            let primeiroNome = await page.locator('#lista-reservas article').first().textContent();
             assert.match(primeiroNome, /André Nogueira/);
 
             // Ordenação por nome A-Z (André, Bruno, Lucas)
             await page.selectOption('#ordenar-lista', 'nome');
-            primeiroNome = await page.locator('#lista-reservas tr').first().textContent();
+            primeiroNome = await page.locator('#lista-reservas article').first().textContent();
             assert.match(primeiroNome, /André Nogueira/);
 
             // Ordenação por prioridade (André 5, Lucas 4, Bruno 2)
             await page.selectOption('#ordenar-lista', 'prioridade');
-            primeiroNome = await page.locator('#lista-reservas tr').first().textContent();
+            primeiroNome = await page.locator('#lista-reservas article').first().textContent();
             assert.match(primeiroNome, /André Nogueira/);
 
             // Ordenação por horário (Lucas 10:00, Bruno 14:00, André 16:00)
             await page.selectOption('#ordenar-lista', 'horario');
-            primeiroNome = await page.locator('#lista-reservas tr').first().textContent();
+            primeiroNome = await page.locator('#lista-reservas article').first().textContent();
             assert.match(primeiroNome, /Lucas Andrade/);
 
             // Histórico inline em Clientes
@@ -449,7 +461,7 @@ async function executarSuite() {
             await page.locator('#lista-equipe .linha-cadastro', { hasText: 'Rafael Lima' })
                 .locator('button[data-acao="equipe-atendimentos"]').click();
             await page.waitForFunction(() => location.hash === '#/agenda');
-            assert.equal(await page.locator('#lista-reservas tr').count(), 1);
+            assert.equal(await page.locator('#lista-reservas article').count(), 1);
             await page.click('#btn-limpar-filtros');
         });
 
@@ -483,9 +495,9 @@ async function executarSuite() {
         await testar('11. Financeiro: pagamentos, estorno via modal, filtro de período e CSV', async () => {
             await page.click('nav a[data-rota="agenda"]');
             // Concluir Lucas (R$ 110,00) e Bruno (R$ 40,00)
-            await page.locator('#lista-reservas tr', { hasText: 'Lucas Andrade' })
+            await page.locator('#lista-reservas article', { hasText: 'Lucas Andrade' })
                 .locator('button[data-acao="alternar"]').click();
-            await page.locator('#lista-reservas tr', { hasText: 'Bruno Costa' })
+            await page.locator('#lista-reservas article', { hasText: 'Bruno Costa' })
                 .locator('button[data-acao="alternar"]').click();
 
             // Exportar CSV da Agenda
@@ -532,7 +544,7 @@ async function executarSuite() {
 
             // Bloquear exclusão de agendamento já pago na Agenda
             await page.click('nav a[data-rota="agenda"]');
-            await page.locator('#lista-reservas tr', { hasText: 'Lucas Andrade' })
+            await page.locator('#lista-reservas article', { hasText: 'Lucas Andrade' })
                 .locator('button[data-acao="excluir"]').click();
             assert.match(await page.locator('#notificacao').textContent(), /Estorne o pagamento/i);
 
@@ -556,7 +568,7 @@ async function executarSuite() {
         /* 12. Cancelamento e exclusão de agendamento via modal + Persistência + Tema */
         await testar('12. Cancelamento, exclusão via modal, tema escuro e persistência após reload', async () => {
             await page.click('nav a[data-rota="agenda"]');
-            const linhaAndre = page.locator('#lista-reservas tr', { hasText: 'André Nogueira' });
+            const linhaAndre = page.locator('#lista-reservas article', { hasText: 'André Nogueira' });
             await linhaAndre.locator('button[data-acao="cancelar"]').click();
             await page.waitForFunction(() => document.querySelector('#lista-reservas').textContent.includes('Cancelado'));
 
@@ -572,17 +584,27 @@ async function executarSuite() {
             // Recarregar e validar persistência completa
             await page.reload({ waitUntil: 'networkidle' });
             assert.equal(await page.evaluate(() => document.documentElement.dataset.tema), 'escuro');
-            assert.equal(await page.locator('#lista-reservas tr').count(), 3);
+            assert.equal(await page.locator('#lista-reservas article').count(), 3);
 
             // Voltar para tema claro (padrão) e excluir André via modal
             await page.click('#btn-tema');
             assert.equal(await page.evaluate(() => document.documentElement.dataset.tema), 'claro');
 
-            await page.locator('#lista-reservas tr', { hasText: 'André Nogueira' })
+            await page.locator('#lista-reservas article', { hasText: 'André Nogueira' })
                 .locator('button[data-acao="excluir"]').click();
             await page.waitForSelector('#modal-confirmacao[open]');
             await page.click('#btn-confirmar-remocao');
-            await page.waitForFunction(() => document.querySelectorAll('#lista-reservas tr').length === 2);
+            await page.waitForFunction(() => document.querySelectorAll('#lista-reservas article').length === 2);
+
+            const linhaBruno = page.locator('#lista-reservas article', { hasText: 'Bruno Costa' });
+            const concluidoInicial = await linhaBruno.evaluate(linha => linha.classList.contains('concluido'));
+            await linhaBruno.locator('button[data-acao="alternar"]').click();
+            await page.waitForFunction(inicial => Array.from(document.querySelectorAll('#lista-reservas article'))
+                .find(linha => linha.textContent.includes('Bruno Costa'))?.classList.contains('concluido') !== inicial, concluidoInicial);
+            assert.equal(await linhaBruno.evaluate(linha => linha.classList.contains('concluido')), !concluidoInicial);
+            await linhaBruno.locator('button[data-acao="alternar"]').click();
+            await page.waitForFunction(inicial => Array.from(document.querySelectorAll('#lista-reservas article'))
+                .find(linha => linha.textContent.includes('Bruno Costa'))?.classList.contains('concluido') === inicial, concluidoInicial);
         });
 
         /* 13. Acessibilidade por teclado */
@@ -601,7 +623,7 @@ async function executarSuite() {
 
             // Abrir modal e fechar com Escape
             await page.click('nav a[data-rota="agenda"]');
-            await page.locator('#lista-reservas tr', { hasText: 'Bruno Costa' })
+            await page.locator('#lista-reservas article', { hasText: 'Bruno Costa' })
                 .locator('button[data-acao="excluir"]').click();
             await page.waitForSelector('#modal-confirmacao[open]');
             await page.keyboard.press('Escape');

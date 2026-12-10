@@ -3,7 +3,7 @@
    Refatorado de src/css/componentes/mensagens.css.
    ========================================================================== */
 
-.erro {
+#mensagens.erro {
     color: var(--erro);
     font-size: 13px;
     margin-bottom: 12px;
@@ -12,8 +12,15 @@
     background: var(--selecionado);
 }
 
-.erro p + p {
+#mensagens.erro p + p {
     margin-top: 4px;
+}
+
+.campo input.erro,
+.campo select.erro,
+.campo textarea.erro,
+.grupo-opcao.erro {
+    border-color: var(--erro);
 }
 
 .notificacao {

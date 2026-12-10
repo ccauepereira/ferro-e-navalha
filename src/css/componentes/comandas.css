@@ -50,6 +50,63 @@
     background: var(--superficie);
 }
 
+.agenda-colunas,
+.linha-agendamento {
+    display: grid;
+    grid-template-columns: minmax(105px, 1.1fr) minmax(225px, 2.3fr) minmax(145px, 1.3fr)
+        minmax(85px, 0.8fr) minmax(100px, 1fr) minmax(205px, 1.6fr);
+    min-width: 865px;
+}
+
+.agenda-colunas {
+    color: var(--suave);
+    background: var(--fundo);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.agenda-colunas span,
+.celula-agendamento {
+    padding: 11px 13px;
+}
+
+.agenda-colunas span {
+    border-bottom: 1px solid var(--linha);
+}
+
+.linha-agendamento {
+    align-items: center;
+    border-bottom: 1px solid var(--linha);
+    font-size: 13px;
+}
+
+.linha-agendamento:last-child {
+    border-bottom: 0;
+}
+
+.linha-agendamento:hover {
+    background: var(--selecionado);
+}
+
+.celula-agendamento {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.celula-agendamento strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.celula-agendamento small {
+    display: block;
+    color: var(--suave);
+    margin-top: 2px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
