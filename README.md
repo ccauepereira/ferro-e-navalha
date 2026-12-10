@@ -76,15 +76,17 @@ Governança: [AGENTS.md](AGENTS.md).
 A interface e a API são servidas pela mesma aplicação Spring Boot. O front-end cuida da interação e da prévia de valores; o backend é a autoridade para validação, preços, durações, identificadores e integridade dos dados.
 
 ```mermaid
-flowchart LR
-    U["Usuário"] --> UI["SPA: HTML, CSS, JS"]
-    UI <-->|"HTTP / JSON"| API["API REST: Spring MVC"]
-    API --> APP["Casos de uso"]
-    APP --> DOM["Domínio e regras"]
-    APP --> REP["Interfaces de repositório"]
-    REP --> MEM["Implementações em memória"]
-    SW["Swagger UI"] <-->|"HTTP / JSON"| API
+graph TD
+    U[Usuário] --> F[Front-end HTML CSS JS]
+    W[Swagger UI] -->|HTTP e JSON| C
+    F -->|HTTP e JSON| C[Controller REST]
+    C --> S[Service]
+    S --> D[Domínio e regras de negócio]
+    S --> R[Interface Repository]
+    R --> M[Repository em memória]
 ```
+
+As setas indicam a direção das chamadas. O Controller devolve as respostas HTTP em JSON ao front-end ou ao Swagger. O Service coordena o domínio e os repositórios; o domínio não depende da interface web.
 
 ### 3.2 Comunicação no front-end
 
