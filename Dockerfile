@@ -7,6 +7,7 @@ RUN node scripts/build.mjs
 FROM maven:3.9-eclipse-temurin-21 AS backend
 WORKDIR /app
 COPY backend/ backend/
+COPY docs/openapi.yaml docs/openapi.yaml
 COPY --from=frontend /app/dist/ dist/
 RUN mvn -B -f backend/pom.xml -DskipTests clean package
 
