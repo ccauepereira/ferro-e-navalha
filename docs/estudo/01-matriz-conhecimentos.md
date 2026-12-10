@@ -4,13 +4,14 @@ Prioridades calibradas para avaliação prática e defesa deste repositório, n�
 
 | Conceito | Arquivo e linha | Aplicação concreta | Pré-requisitos | Dificuldade | Prioridade |
 | :--- | :--- | :--- | :--- | :---: | :---: |
-| HTML semântico, `label`, `fieldset`, `output`, `article` | `src/html/componentes/formulario.html:20–123`; `src/js/pedidos.js:70–130` | Campos acessíveis; cada agendamento é um artigo construído pelo DOM | HTML básico | Média | P0 |
+| HTML semântico, `label`, `fieldset`, `output`, `article` | `src/html/componentes/formulario.html:20–123`; `src/js/pedidos.js:76–137` | Campos acessíveis; cada agendamento é um artigo construído pelo DOM | HTML básico | Média | P0 |
 | CSS tokens, cascata e seletores | `src/css/base/tokens.css:1`; `src/css/componentes/comandas.css:1` | Temas, cores, tabela visual e estados | CSS básico | Média | P0 |
 | CSS Grid e media queries | `src/css/componentes/comandas.css:1`; `src/css/layout/responsividade.css:1` | Colunas dos artigos e layouts para viewport menor | CSS básico | Média | P0 |
-| DOM: seleção, criação e texto | `src/js/formulario.js:100–119,168–181`; `src/js/pedidos.js:70–180`; `src/js/utilitarios.js:18–32` | Leitura de rádio/checkbox, criação segura de elemento, `textContent` | JS, HTML | Média | P0 |
+| DOM: seleção, criação e texto | `src/js/formulario.js:100–119,168–181`; `src/js/pedidos.js:76–189`; `src/js/utilitarios.js:18–32` | Leitura de rádio/checkbox, criação segura de elemento, `textContent` | JS, HTML | Média | P0 |
 | Eventos e delegação | `src/js/principal.js:232–305` | `input`, `change`, `submit`, cliques de controles renderizados | DOM e funções | Média | P0 |
-| HTML semântico e acessibilidade | `src/html/componentes/pedidos.html:61–77`; `src/js/pedidos.js:70–130` | Região nomeada e cartões `article` com texto acessível | HTML, ARIA | Média | P0 |
-| `dataset` e atributos `data-*` | `src/js/formulario.js:17,47–48,90–91,173–178`; `src/js/pedidos.js:72,134` | Preço de prévia e subtotal usado pelo resumo DOM | DOM, tipos/conversão | Média | P0 |
+| HTML semântico e acessibilidade | `src/html/componentes/pedidos.html:61–77`; `src/js/pedidos.js:76–137` | Região nomeada e cartões `article` com texto acessível | HTML, ARIA | Média | P0 |
+| `dataset` e atributos `data-*` | `src/js/formulario.js:17,47–48,90–91,173–178`; `src/js/pedidos.js:83,143` | Preço de prévia e subtotal usado pelo resumo DOM | DOM, tipos/conversão | Média | P0 |
+| `classList` e indicadores de prioridade | `src/js/pedidos.js:47–51,90–92`; `src/css/componentes/comandas.css:110–126` | Rótulos Flexível/Padrão/Urgente, com estilo destacado para prioridade alta; contribuição de Ariel adaptada ao cartão integrado | DOM, CSS | Baixa | P1 |
 | Validação de entrada e escaping | `src/js/validacao.js:1–120,260–315` | Erros por campo, ARIA e texto sem interpretação HTML | DOM e regras | Média | P0 |
 | `fetch`, JSON e HTTP no navegador | `src/js/api.js:265–430` | Serialização, chamadas, timeout e erros | Promises, JSON, HTTP | Alta | P0 |
 | REST, verbos e status HTTP | `backend/src/main/java/br/com/ferroenavalha/agendamento/controller/AgendamentoController.java:35–74`; `docs/openapi.yaml:1` | Recursos e operações HTTP com responses tipadas | HTTP, JSON | Média | P0 |

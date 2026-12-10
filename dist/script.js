@@ -1958,6 +1958,12 @@
         }
     };
 
+    function obterRotuloPrioridade(nivel) {
+        if (nivel >= 4) return `Urgente (${nivel}/5)`;
+        if (nivel >= 2) return `Padrão (${nivel}/5)`;
+        return `Flexível (${nivel}/5)`;
+    }
+
     const ViewAgenda = {
         lerFiltros() {
             return {
@@ -1994,7 +2000,10 @@
 
             const tdCliente = criarElemento('div', undefined, 'celula-agendamento');
             tdCliente.appendChild(criarElemento('strong', item.clienteNome));
-            tdCliente.appendChild(criarElemento('small', `${item.servicoNome} · ${MODALIDADES[item.modalidade] || item.modalidade} · ${item.quantidade} vaga(s) · prioridade ${item.prioridade}/5`));
+            tdCliente.appendChild(criarElemento('small', `${item.servicoNome} · ${MODALIDADES[item.modalidade] || item.modalidade} · ${item.quantidade} vaga(s)`));
+            const prioridade = criarElemento('span', obterRotuloPrioridade(item.prioridade), 'indicador-prioridade');
+            if (item.prioridade >= 4) prioridade.classList.add('prioridade-alta');
+            tdCliente.appendChild(prioridade);
             if (item.telefone) {
                 tdCliente.appendChild(criarElemento('small', item.telefone));
             }

@@ -107,6 +107,22 @@
     overflow-wrap: anywhere;
 }
 
+.indicador-prioridade {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: var(--suave);
+    background: var(--fundo);
+    font-size: 11px;
+}
+
+.indicador-prioridade.prioridade-alta {
+    color: var(--acao);
+    background: var(--selecionado);
+    font-weight: 600;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;

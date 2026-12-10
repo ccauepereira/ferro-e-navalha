@@ -333,6 +333,8 @@ async function executarSuite() {
 
             // Registrar agendamento válido (1 vaga -> R$ 110,00, 70 min, 10:00–11:10)
             await page.fill('#quantidade', '1');
+            await page.locator('#prioridade').fill('0');
+            await page.locator('#prioridade').dispatchEvent('input');
             await page.fill('#horario', '10:00');
             await page.fill('#observacoes', 'Acabamento com navalha');
             await page.click('#btn-adicionar');
@@ -344,6 +346,7 @@ async function executarSuite() {
             await page.click('nav a[data-rota="agenda"]');
             assert.equal(await page.locator('#lista-reservas article').count(), 1);
             assert.match(await page.locator('#lista-reservas article').first().textContent(), /110,00/);
+            assert.match(await page.locator('#lista-reservas article').first().textContent(), /Flexível \(0\/5\)/);
             assert.match(await page.locator('#resultado').textContent(), /1 agendamento.*110,00/);
         });
 
@@ -404,6 +407,10 @@ async function executarSuite() {
             assert.equal(await page.evaluate(() => location.hash), '#/agendar');
             assert.equal(await page.evaluate(() => document.activeElement?.id), 'nome');
             await page.click('nav a[data-rota="agenda"]');
+
+            const cartaoAndre = page.locator('#lista-reservas article', { hasText: 'André Nogueira' });
+            assert.match(await cartaoAndre.textContent(), /Urgente \(5\/5\)/);
+            assert.equal(await cartaoAndre.locator('.prioridade-alta').count(), 1);
 
             await page.click('#btn-limpar-filtros');
             assert.equal(await page.locator('#lista-reservas article').count(), 3);

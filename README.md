@@ -89,7 +89,7 @@ A contagem inclui apenas funcionalidades observáveis e testadas, usando os valo
 | :--- | :---: | :--- | :--- |
 | Prévia do valor durante o preenchimento | Nível 1 — 1 | `dataset.preco` em `src/js/formulario.js` | E2E 07: selecionar serviço, categoria, adicional e quantidade; conferir total ao vivo |
 | Marcar item como concluído | Nível 1 — 1 | A ação aplica `classList.toggle()` após resposta da API | E2E 12: clicar Concluir e Reabrir; conferir classe/status |
-| Indicador visual variável para range | Nível 1 — 0 | Não implementado: prioridade é texto | Não há recurso a testar |
+| Indicador visual variável para range | Nível 1 — 1 | `obterRotuloPrioridade()` apresenta Flexível/Padrão/Urgente; prioridade alta recebe estilo destacado no cartão | E2E 07/08: confirmar nível 0 e 5, rótulo e classe visual |
 | Layout responsivo com `@media` | Nível 1 — 1 | `src/css/layout/responsividade.css` | E2E 14: conferir overflow em 1920, 1366, 768 e 375 px |
 | Novos campos com novas regras de cálculo | Nível 1 — 0 | Não há regra comprovada de taxa/desconto/combo/cupom | Não há recurso a testar |
 | Filtro por categoria/atributo | Nível 2 — 2 | Filtros da Agenda e Financeiro | E2E 09 e 11: escolher filtros e conferir itens exibidos |
@@ -102,7 +102,7 @@ A contagem inclui apenas funcionalidades observáveis e testadas, usando os valo
 | Persistência de itens em `localStorage` | Nível 3 — 0 | Não implementado; backend armazena em memória | Não há persistência após reiniciar servidor |
 | Modal próprio antes de remover | Nível 3 — 3 | `<dialog id="modal-confirmacao">` | E2E 04, 11 e 12: cancelar e confirmar exclusões/estornos |
 
-**Total comprovado: 19 pontos de extensão.** Itens zerados não entram na soma; pontos acima de 6 não elevam o teto de nota.
+**Total comprovado: 20 pontos de extensão.** O indicador de prioridade de Ariel foi integrado ao cartão sem alterar a regra de negócio; os demais itens zerados não entram na soma. Pontos acima de 6 não elevam o teto de nota.
 
 ### d) Instruções para testar
 
@@ -137,7 +137,7 @@ O P4.4 registra a autorização do professor para Spring Boot no backend. O fron
 
 - **Ferramentas registradas:** Gemini via Antigravity, conforme relato anterior da equipe sobre a integração inicial; ChatGPT/Codex nas solicitações desta conversa e nesta auditoria. A menção a Gemini é um relato da equipe, não uma verificação independente do histórico da ferramenta.
 - **Finalidade:** apoio a implementação e revisão incremental, leitura de requisitos, formatação, diagnóstico de testes, integração frontend/API, Git e documentação. Os alunos continuam responsáveis pelo código e pela apresentação.
-- **Arquivos/trechos documentados nesta entrega:** `src/js/formulario.js` (`lerFormulario()` e `atualizarPrevia()`), `src/js/pedidos.js` (`criarCartaoAgendamento()`, `atualizarResumoDom()` e `renderizar()`), `src/js/principal.js` (submit, eventos e foco), `src/html/componentes/pedidos.html`, `src/css/componentes/comandas.css`, `testes/e2e-playwright.mjs`, `README.md`, `docs/conformidade-ap04.md` e `docs/estudo/00-roteiro.md` a `13-glossario.md`; também foram atualizados `docs/apresentacao/09-git-e-automacao.md` e `10-perguntas-do-professor.md`. Os arquivos `dist/` foram regenerados pelo build e não editados como fonte. O histórico registra commits de P1/P2/P3; não atribuímos automaticamente cada alteração histórica a uma ferramenta ou pessoa.
+- **Arquivos/trechos documentados nesta entrega:** `src/js/formulario.js` (`lerFormulario()` e `atualizarPrevia()`), `src/js/pedidos.js` (`obterRotuloPrioridade()`, `criarCartaoAgendamento()`, `atualizarResumoDom()` e `renderizar()`), `src/js/principal.js` (submit, eventos e foco), `src/html/componentes/pedidos.html`, `src/css/componentes/comandas.css`, `testes/e2e-playwright.mjs`, `README.md`, `docs/conformidade-ap04.md` e `docs/estudo/00-roteiro.md` a `13-glossario.md`; também foram atualizados `docs/apresentacao/09-git-e-automacao.md` e `10-perguntas-do-professor.md`. A contribuição de prioridade de Ariel do commit `13fd8c0` foi adaptada ao cartão atual e testada. Os arquivos `dist/` foram regenerados pelo build e não editados como fonte. O histórico de P1/P2/P3 permanece preservado; não atribuímos automaticamente cada alteração histórica a uma ferramenta ou pessoa.
 - **Exemplos de prompts/instruções fornecidos ao Codex:** pedido para estabelecer formatação Java compacta e configurar/documentar Checkstyle; pedido para continuar P2, implementar requisitos e verificar Maven/testes; pedido de auditoria AP04 baseada no PDF, incluindo RF04/RF07, README, matriz e declaração de IA; pedido P4.4 com autorização do Spring Boot, correção RF05, estudo de código, preservação do Ariel e integração Git. Os textos integrais permanecem no histórico da conversa/anexos; o PDF é fonte dos critérios, não uma instrução atribuída ao professor além da autorização registrada em P4.4.
 - **Alterações/aprendizados individuais:** o Git mostra commits atribuídos a Ariel e Cauê, mas não registra quais linhas cada aluno alterou manualmente nem o que aprendeu. Não atribuímos mudanças ou aprendizados individuais sem evidência. Cada participante deve completar seu relato e confirmar que consegue explicar as funções relevantes antes da apresentação.
 

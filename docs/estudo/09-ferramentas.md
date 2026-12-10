@@ -54,4 +54,18 @@ Nesta árvore não há arquivos `.github/workflows/`; portanto **não há CI Git
 
 Antes de publicar: revisar `git diff`, executar scanners existentes se configurados, buscar padrões de tokens/credenciais sem imprimir valores, verificar `.gitignore` para `target`, logs e artefatos locais. Não apresentar conteúdo de arquivos secretos na documentação. O projeto não adiciona dependências nesta fase.
 
-Resultados, cobertura, hashes e ancestry da versão definitiva serão registrados após a integração, os testes e o push. Não reutilize um resultado antigo como validação da versão final.
+## Resultados verificados nesta revisão
+
+| Verificação | Resultado |
+| :--- | :--- |
+| `node scripts/build.mjs` | Concluído; os quatro artefatos `dist/` foram gerados a partir de `src/`. |
+| `node testes/unidade-dominio.mjs` | 8/8 grupos aprovados. |
+| `node testes/contrato-api-http.mjs` | 9/9 grupos aprovados; adapter e paridade dos 24 métodos. |
+| `PLAYWRIGHT_PATH=... node testes/e2e-playwright.mjs` | 17/17 grupos Chromium aprovados, incluindo prioridade visual nos níveis 0 e 5, cartão semântico e quatro viewports. |
+| `./mvnw clean verify` | BUILD SUCCESS, 29 testes, zero falhas/erros; HTTP integrado (6), concorrência (teste dedicado e cenário HTTP) e arquitetura (2). |
+| Checkstyle / PMD / SpotBugs | 0 violações Checkstyle; PMD passou; SpotBugs: 0 achados e 0 erros. |
+| JaCoCo total | Linhas: 1163/1352 (86,0%); instruções: 5311/6413 (82,8%); branches: 213/420 (50,7%); métodos: 356/390 (91,3%); complexidade: 392/600 (65,3%). |
+| JaCoCo gate de pacotes `domain`/`application` | Limite configurado atendido no `verify`; cobertura agregada global não substitui esse gate por pacote. |
+| Git / segredos | `.gitignore` ignora `backend/target`; busca por nomes/conteúdo de credenciais não encontrou arquivos ou padrões. O hash remoto final e a ancestry de Ariel são informados após push. |
+
+Cobertura mede execução, não suficiência das assertions. O relatório HTML detalhado fica em `backend/target/site/jacoco/index.html` depois do build e não é versionado.

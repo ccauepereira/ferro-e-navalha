@@ -45,7 +45,7 @@ As linhas referem-se aos arquivos fonte versionados, não ao bundle gerado em `d
 | Onde o pagamento é registrado? | `backend/src/main/java/br/com/ferroenavalha/pagamento/application/PagamentoService.java`, `registrar`, 36–49 |
 | Onde o resumo financeiro é calculado? | `backend/src/main/java/br/com/ferroenavalha/financeiro/application/FinanceiroService.java`, `obterResumo`, 29–40; `CalculadoraFinanceira.calcularResumo`, 13–57 |
 | Onde erro Java vira resposta JSON? | `backend/src/main/java/br/com/ferroenavalha/compartilhado/controller/TratadorGlobalExcecoes.java`, handlers, 24–118 |
-| Onde o cartão semântico e o resumo DOM são montados? | `src/js/pedidos.js`, `ViewAgenda.criarCartaoAgendamento`, 70–130; `atualizarResumoDom`, 133–137; `renderizar`, 169–185 |
+| Onde o cartão semântico e o resumo DOM são montados? | `src/js/pedidos.js`, `ViewAgenda.criarCartaoAgendamento`, 76–137; `atualizarResumoDom`, 142–146; `renderizar`, 178–193 |
 | Onde os eventos de formulário e agenda são conectados? | `src/js/principal.js`, `configurarEventosAgendar`, 232–267; `configurarEventosAgenda`, 269–297 |
 | Onde os principais padrões aparecem? | Repository: `ClienteRepository` / `ClienteRepositoryMemoria`; Factory: `FabricaAgendamento`; Strategy: `PoliticaCalculoAgendamento`; Specification: `EspecificacaoDisponibilidade`; Adapter: `VerificadorPagamentoAdapter` e `VerificadorVinculosAgendamentoAdapter`. Detalhes em [`07-engenharia-de-software.md`](07-engenharia-de-software.md). |
 
@@ -104,7 +104,7 @@ Os módulos abaixo cobrem os 13 arquivos JS de produção. Classes e funções c
 | `src/js/servicos.js:6–315` | ordenação, `FachadaBarbearia` | coordena estado exibido e chama adapter; `ControladorAplicacao` consome | 1 / alta | Qual diferença entre estado de UI e regra autoritativa? |
 | `src/js/roteador.js:5–84` | `ROTAS`, `RoteadorHash` | navegação de telas por hash e eventos do navegador | 3 / baixa | Como o hash seleciona a view sem biblioteca SPA? |
 | `src/js/formulario.js:6–201` | `ViewFormularioAgendamento` | cria opções, lê/preenche/limpa formulário e faz prévia | 1 / alta | Como o grupo de checkboxes vira lista de IDs? |
-| `src/js/pedidos.js:6–188` | `ViewModalConfirmacao`, `ViewAgenda` | confirma ações, filtros, grade de horários, cartões e resumo DOM | 1 / alta | Como a lista visível determina o resumo consultando o DOM? |
+| `src/js/pedidos.js:6–197` | `ViewModalConfirmacao`, `ViewAgenda` | confirma ações, filtros, grade de horários, cartões e resumo DOM | 1 / alta | Como a lista visível determina o resumo consultando o DOM? |
 | `src/js/resumo.js:6–47` | `ViewInicio` | mostra indicadores operacionais consumindo estado | 2 / média | Quais dados são calculados na view e quais vêm da API? |
 | `src/js/modulos.js:5–278` | `ViewClientes`, `ViewServicos`, `ViewEquipe`, `ViewFinanceiro` | views secundárias de CRUD e finanças; chamadas pelos listeners do controlador | 2 / média | Como eventos delegados evitam listeners recriados em cada render? |
 | `src/js/principal.js:6–662` | `ControladorAplicacao`, `iniciarAplicacao` | composição da UI, listeners, fluxos e renderização; chama views/fachada/roteador | 1 / alta | Qual é o caminho de um submit até a resposta que atualiza a tela? |

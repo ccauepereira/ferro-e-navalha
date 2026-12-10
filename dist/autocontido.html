@@ -908,6 +908,22 @@ a.botao {
     overflow-wrap: anywhere;
 }
 
+.indicador-prioridade {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: var(--suave);
+    background: var(--fundo);
+    font-size: 11px;
+}
+
+.indicador-prioridade.prioridade-alta {
+    color: var(--acao);
+    background: var(--selecionado);
+    font-weight: 600;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -3849,6 +3865,12 @@ dialog .botoes {
         }
     };
 
+    function obterRotuloPrioridade(nivel) {
+        if (nivel >= 4) return `Urgente (${nivel}/5)`;
+        if (nivel >= 2) return `Padrão (${nivel}/5)`;
+        return `Flexível (${nivel}/5)`;
+    }
+
     const ViewAgenda = {
         lerFiltros() {
             return {
@@ -3885,7 +3907,10 @@ dialog .botoes {
 
             const tdCliente = criarElemento('div', undefined, 'celula-agendamento');
             tdCliente.appendChild(criarElemento('strong', item.clienteNome));
-            tdCliente.appendChild(criarElemento('small', `${item.servicoNome} · ${MODALIDADES[item.modalidade] || item.modalidade} · ${item.quantidade} vaga(s) · prioridade ${item.prioridade}/5`));
+            tdCliente.appendChild(criarElemento('small', `${item.servicoNome} · ${MODALIDADES[item.modalidade] || item.modalidade} · ${item.quantidade} vaga(s)`));
+            const prioridade = criarElemento('span', obterRotuloPrioridade(item.prioridade), 'indicador-prioridade');
+            if (item.prioridade >= 4) prioridade.classList.add('prioridade-alta');
+            tdCliente.appendChild(prioridade);
             if (item.telefone) {
                 tdCliente.appendChild(criarElemento('small', item.telefone));
             }
