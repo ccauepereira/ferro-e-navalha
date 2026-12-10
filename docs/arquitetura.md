@@ -2,7 +2,7 @@
 
 ## 1. Visão geral
 
-O front-end do **Ferro & Navalha** preserva a arquitetura modular iniciada em `src/` no commit `fb3eb5c` (ATT1), evoluída por refatoração incremental para uma **Single Page Application (SPA)** de 7 rotas em JavaScript Vanilla, com camadas bem separadas e preparada para futura integração com backend **Java 21 + Spring Boot + MySQL**.
+O front-end do **Ferro & Navalha** preserva a arquitetura modular iniciada em `src/` no commit `fb3eb5c` (ATT1), evoluída por refatoração incremental para uma **Single Page Application (SPA)** de 7 rotas em JavaScript Vanilla. Ela está integrada ao backend **Java 21 + Spring Boot**, que guarda os dados em memória durante a execução do processo.
 
 - **Fonte única de verdade:** diretório `src/` (`src/html/`, `src/css/`, `src/js/`).
 - **Artefatos gerados:** diretório `dist/` (`dist/index.html`, `dist/style.css`, `dist/script.js` e `dist/autocontido.html`), sempre produzidos deterministicamente por `node scripts/build.mjs`.
@@ -74,11 +74,11 @@ flowchart TD
 
     Fachada --> ContratoApi["Interface Assíncrona da API (src/js/api.js)"]
     ContratoApi --> LocalAdapter["AdaptadorApiLocal (Desenvolvimento)"]
-    ContratoApi --> HttpAdapter["AdaptadorApiHttp (Integração Futura)"]
+    ContratoApi --> HttpAdapter["AdaptadorApiHttp (integração ativa)"]
 
     LocalAdapter --> ReposLocal["RepositorioArmazenamentoLocal"]
     ReposLocal --> Storage["localStorage"]
-    HttpAdapter --> BackendJava["Backend Futuro (Java 21 / Spring Boot / MySQL)"]
+    HttpAdapter --> BackendJava["Backend atual (Java 21 / Spring Boot)"]
 ```
 
 ---
@@ -119,6 +119,6 @@ sequenceDiagram
 
 ---
 
-## 5. Preparação para o backend Java
+## 5. Integração com o backend Java
 
-Para migrar do ambiente local para o futuro backend em **Java 21 + Spring Boot + MySQL**, basta alterar `CONFIGURACAO.modoApi` de `'local'` para `'http'` em `src/js/configuracao.js`, configurar `apiBaseUrl` e executar `node scripts/build.mjs`. Nenhuma View ou regra de tela precisa ser reescrita, e não existe fallback automático para `localStorage` em caso de indisponibilidade do servidor.
+`src/js/configuracao.js` define `modoApi: 'http'` e `apiBaseUrl: '/api'`. O build gera `dist/`; o Maven inclui esses arquivos como recursos estáticos Spring e `scripts/servir-local.sh` inicia um servidor único para interface e endpoints. As requisições usam a mesma origem, portanto não há configuração CORS no backend. Quando a API fica indisponível, a interface informa o erro e não usa `localStorage` como fallback. `localStorage` guarda somente a preferência visual do tema.

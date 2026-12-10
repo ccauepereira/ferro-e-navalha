@@ -1,6 +1,6 @@
 # Contrato Definitivo da API REST — Ferro & Navalha
 
-Especificação definitiva (v1.0) da comunicação entre `src/js/api.js` (`AdaptadorApiHttp`) e o futuro backend em **Java 21 + Spring Boot + MySQL**. O esquema formal OpenAPI 3.1 está em [docs/openapi.yaml](openapi.yaml).
+Especificação definitiva (v1.0) da comunicação entre `src/js/api.js` (`AdaptadorApiHttp`) e o backend atual em **Java 21 + Spring Boot**, com repositórios em memória. O esquema formal OpenAPI 3.1 está em [docs/openapi.yaml](openapi.yaml).
 
 > **Governança:** este contrato é de autoridade arquitetural do **Cauê**. O front-end não deve alterar rotas, DTOs, enums ou códigos HTTP sem aprovação prévia.
 
@@ -12,9 +12,9 @@ Especificação definitiva (v1.0) da comunicação entre `src/js/api.js` (`Adapt
 - **Content-Type:** `application/json; charset=UTF-8`.
 - **Autoridade do backend (anti-manipulação):**
   - Em `POST`/`PUT /api/agendamentos`, o front-end envia apenas `AgendamentoRequest` (**nunca** `id`, `valorCentavos`, `duracaoMinutos`, `status`, `criadoEm`, `atualizadoEm`). O backend calcula e persiste os snapshots oficiais.
-  - Em `POST /api/pagamentos`, o front-end envia apenas `{ agendamentoId, formaPagamento }`. O backend lê `valorCentavos` diretamente do agendamento concluído (`ATENDIDO`) no MySQL.
+  - Em `POST /api/pagamentos`, o front-end envia apenas `{ agendamentoId, formaPagamento }`. O backend obtém `valorCentavos` do agendamento concluído (`ATENDIDO`) no repositório em memória.
   - Em `POST /api/clientes`, `/api/servicos`, `/api/adicionais` e `/api/profissionais`, o backend gera e retorna o `id` definitivo; o front-end consome o objeto retornado pela resposta `201 Created`.
-- **Valores monetários:** sempre inteiros em **centavos** (`INT`/`BIGINT` no MySQL, `Integer`/`Long` em Java).
+- **Valores monetários:** sempre inteiros em **centavos** (`Integer`/`Long` em Java e números inteiros no JSON).
 - **Formatos temporais no JSON (atenção para serialização Jackson no Spring Boot):**
   - `ClienteResponse.criadoEm`, `AgendamentoResponse.criadoEm` e `AgendamentoResponse.atualizadoEm`: **inteiro `int64` (Unix epoch em milissegundos)** — consumido numericamente por `ESTRATEGIAS_ORDENACAO.recente` (`b.criadoEm - a.criadoEm`).
   - `PagamentoResponse.registradoEm`: **string ISO-8601 UTC (`date-time`)**.

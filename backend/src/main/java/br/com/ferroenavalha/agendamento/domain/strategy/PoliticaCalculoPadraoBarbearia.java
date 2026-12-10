@@ -15,10 +15,7 @@ import java.util.Objects;
 public final class PoliticaCalculoPadraoBarbearia implements PoliticaCalculoAgendamento {
 
     @Override
-    public Dinheiro calcularValor(
-            Servico servico,
-            CategoriaProfissional categoria,
-            List<Adicional> adicionais,
+    public Dinheiro calcularValor(Servico servico, CategoriaProfissional categoria, List<Adicional> adicionais,
             int quantidade) {
         Objects.requireNonNull(servico, "O serviço é obrigatório para o cálculo.");
         Objects.requireNonNull(categoria, "A categoria do profissional é obrigatória para o cálculo.");

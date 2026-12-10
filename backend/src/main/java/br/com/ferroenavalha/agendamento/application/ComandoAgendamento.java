@@ -4,16 +4,10 @@ import br.com.ferroenavalha.agendamento.domain.DadosAgendamento;
 import java.util.List;
 import java.util.Objects;
 
-public record ComandoAgendamento(
-        DadosAgendamento dados,
-        String servicoId,
-        String profissionalId,
+public record ComandoAgendamento(DadosAgendamento dados, String servicoId, String profissionalId,
         List<String> adicionaisIds) {
 
-    public ComandoAgendamento(
-            DadosAgendamento dados,
-            String servicoId,
-            String profissionalId,
+    public ComandoAgendamento(DadosAgendamento dados, String servicoId, String profissionalId,
             List<String> adicionaisIds) {
         this.dados = Objects.requireNonNull(dados, "Os dados do agendamento são obrigatórios.");
         this.servicoId = servicoId;

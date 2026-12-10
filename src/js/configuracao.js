@@ -4,7 +4,7 @@
    ========================================================================== */
 
 const CONFIGURACAO = Object.freeze({
-    modoApi: 'local', // 'local' | 'http' (sem fallback automático para localStorage em modo HTTP)
+    modoApi: 'http', // 'local' para desenvolvimento isolado; nunca há fallback em modo HTTP
     apiBaseUrl: '/api',
     timeoutMs: 10000,
     atrasoRevogacaoBlobMs: 1000,

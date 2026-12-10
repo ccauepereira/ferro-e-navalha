@@ -5,11 +5,11 @@ import br.com.ferroenavalha.compartilhado.domain.Duracao;
 import br.com.ferroenavalha.compartilhado.domain.RegraExpediente;
 import br.com.ferroenavalha.compartilhado.domain.TextoNormalizado;
 import br.com.ferroenavalha.compartilhado.domain.ValidacaoException;
+
 import java.util.Objects;
 import java.util.UUID;
 
 public final class Servico {
-
     private final String id;
     private String nome;
     private CategoriaServico categoria;
@@ -17,18 +17,13 @@ public final class Servico {
     private Duracao duracao;
     private boolean ativo;
 
-    private Servico(
-            String id,
-            String nome,
-            CategoriaServico categoria,
-            Dinheiro preco,
-            Duracao duracao,
-            boolean ativo) {
-        this.id = validarId(id);
-        this.nome = validarNome(nome);
+    private Servico(String id, String nome, CategoriaServico categoria, Dinheiro preco,
+            Duracao duracao, boolean ativo) {
+        this.id = Servico.validarId(id);
+        this.nome = Servico.validarNome(nome);
         this.categoria = Objects.requireNonNull(categoria, "A categoria do serviço é obrigatória.");
         this.preco = Objects.requireNonNull(preco, "O preço do serviço é obrigatório.");
-        this.duracao = validarDuracao(duracao.minutos());
+        this.duracao = Servico.validarDuracao(duracao.minutos());
         this.ativo = ativo;
     }
 
@@ -36,41 +31,29 @@ public final class Servico {
         return new Servico(
                 UUID.randomUUID().toString(),
                 nome,
-                validarCategoria(categoria),
+                Servico.validarCategoria(categoria),
                 Dinheiro.deCentavos(precoCentavos),
-                validarDuracao(duracaoMinutos),
-                true
-        );
+                Servico.validarDuracao(duracaoMinutos),
+                true);
     }
 
-    public static Servico reconstituir(
-            String id,
-            String nome,
-            CategoriaServico categoria,
-            long precoCentavos,
-            int duracaoMinutos,
-            boolean ativo) {
+    public static Servico reconstituir(String id, String nome, CategoriaServico categoria, long precoCentavos,
+            int duracaoMinutos, boolean ativo) {
         return new Servico(
                 id,
                 nome,
-                validarCategoria(categoria),
+                Servico.validarCategoria(categoria),
                 Dinheiro.deCentavos(precoCentavos),
-                validarDuracao(duracaoMinutos),
-                ativo
-        );
+                Servico.validarDuracao(duracaoMinutos),
+                ativo);
     }
 
-    public void atualizar(
-            String novoNome,
-            CategoriaServico novaCategoria,
-            long novoPrecoCentavos,
-            int novaDuracaoMinutos,
-            boolean novoAtivo) {
-        String nomeValidado = validarNome(novoNome);
-        CategoriaServico categoriaValidada = validarCategoria(novaCategoria);
+    public void atualizar(String novoNome, CategoriaServico novaCategoria, long novoPrecoCentavos,
+            int novaDuracaoMinutos, boolean novoAtivo) {
+        String nomeValidado = Servico.validarNome(novoNome);
+        CategoriaServico categoriaValidada = Servico.validarCategoria(novaCategoria);
         Dinheiro precoValidado = Dinheiro.deCentavos(novoPrecoCentavos);
-        Duracao duracaoValidada = validarDuracao(novaDuracaoMinutos);
-
+        Duracao duracaoValidada = Servico.validarDuracao(novaDuracaoMinutos);
         this.nome = nomeValidado;
         this.categoria = categoriaValidada;
         this.preco = precoValidado;
@@ -82,36 +65,38 @@ public final class Servico {
         if (termoNormalizado.isEmpty()) {
             return true;
         }
-        String alvo = TextoNormalizado.normalizarParaBusca(nome + " " + categoria.rotulo());
+        String alvo =
+                TextoNormalizado.normalizarParaBusca(this.nome + " " + this.categoria.rotulo());
         return alvo.contains(termoNormalizado);
     }
 
     public Servico copiar() {
-        return new Servico(id, nome, categoria, preco, duracao, ativo);
+        return new Servico(
+                this.id, this.nome, this.categoria, this.preco, this.duracao, this.ativo);
     }
 
     public String id() {
-        return id;
+        return this.id;
     }
 
     public String nome() {
-        return nome;
+        return this.nome;
     }
 
     public CategoriaServico categoria() {
-        return categoria;
+        return this.categoria;
     }
 
     public Dinheiro preco() {
-        return preco;
+        return this.preco;
     }
 
     public Duracao duracao() {
-        return duracao;
+        return this.duracao;
     }
 
     public boolean ativo() {
-        return ativo;
+        return this.ativo;
     }
 
     private static String validarId(String id) {
@@ -146,7 +131,6 @@ public final class Servico {
                         + RegraExpediente.DURACAO_MIN_SERVICO
                         + " e "
                         + RegraExpediente.DURACAO_MAX_SERVICO
-                        + " minutos."
-        );
+                        + " minutos.");
     }
 }

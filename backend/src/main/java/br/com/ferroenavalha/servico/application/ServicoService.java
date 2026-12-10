@@ -36,12 +36,7 @@ public class ServicoService {
         return servicoRepository.inserir(novo);
     }
 
-    public Servico atualizar(
-            String id,
-            String nome,
-            CategoriaServico categoria,
-            long precoCentavos,
-            int duracaoMinutos,
+    public Servico atualizar(String id, String nome, CategoriaServico categoria, long precoCentavos, int duracaoMinutos,
             boolean ativo) {
         return sincronizador.executar(() -> {
             Servico existente = servicoRepository.buscarPorId(id)

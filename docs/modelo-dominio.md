@@ -1,6 +1,6 @@
 # Modelo de Domínio, Fronteira Front-end/Backend e Modelo ER — Ferro & Navalha
 
-Este documento consolida o modelo de domínio que servirá de base para a implementação do backend em **Java 21 + Spring Boot + MySQL**, além da classificação rigorosa de responsabilidades entre front-end e backend.
+Este documento registra o modelo de domínio e a separação entre front-end e backend. O sistema atual usa **Java 21 + Spring Boot** e armazenamento em memória. O diagrama relacional ao final é apenas uma referência conceitual de persistência futura; não existe banco, SQL, transação de banco ou mapeamento ORM nesta entrega. Os registros da aplicação são perdidos quando o servidor reinicia.
 
 ---
 
@@ -11,11 +11,11 @@ Este documento consolida o modelo de domínio que servirá de base para a implem
 | Tema claro/escuro, visibilidade de página SPA, foco de teclado, abertura/fechamento de `<dialog>` | **A — Exclusivamente visual** | Estado efêmero de interface sem impacto nas invariantes de domínio. |
 | Exibição de `#valor-tempo-real` e `#fim-previsto` durante digitação | **B — Validação/prévia preliminar no front-end** | Melhora a experiência de uso dando feedback imediato, sem autoridade oficial. |
 | Validação de campos vazios, formatos de e-mail/data/hora e faixas (`1..5`, `0..5`) no submit | **B — Validação preliminar** + **C — Autoridade no backend** | O front-end evita requisições inválidas; o backend valida definitivamente com Bean Validation (`@Valid`) e regras de domínio. |
-| Cálculo oficial de `valorCentavos` e `duracaoMinutos` do agendamento | **C — Responsabilidade definitiva do backend** | O cliente não envia `valorCentavos` em `POST`/`PUT /api/agendamentos`; o servidor lê os preços oficiais do MySQL para impedir manipulação via DevTools. |
-| Validação de expediente (`09:00`–`21:00`) e prevenção de conflito de horário (concorrência) | **C — Responsabilidade definitiva do backend** | Apenas o servidor com transação/lock no MySQL garante ausência de double-booking entre múltiplos atendentes simultâneos. |
-| Integridade referencial (bloqueio de exclusão de cliente/profissional vinculado e troca de categoria com reservas ativas) | **C — Responsabilidade definitiva do backend** | Garantida por regras de serviço + chaves estrangeiras (`FK`) no banco relacional. |
-| Registro de pagamento (verificação `status == ATENDIDO`, unicidade 1:1, valor oficial) e estorno | **C — Responsabilidade definitiva do backend** | O cliente envia apenas `{ agendamentoId, formaPagamento }`; o servidor garante integridade financeira e `UNIQUE (agendamento_id)`. |
-| Cálculo consolidado de `/api/financeiro/resumo` | **C — Responsabilidade definitiva do backend** | Agregação oficial sobre dados persistidos em banco. |
+| Cálculo oficial de `valorCentavos` e `duracaoMinutos` do agendamento | **C — Responsabilidade definitiva do backend** | O cliente não envia valor/duração; o servidor consulta serviços/adicionais nos repositórios em memória e calcula no domínio. |
+| Validação de expediente (`09:00`–`21:00`) e prevenção de conflito de horário (concorrência) | **C — Responsabilidade definitiva do backend** | O servidor verifica horário e protege a operação composta com lock local à JVM; o lock não coordena múltiplas instâncias. |
+| Integridade referencial (bloqueio de exclusão de cliente/profissional vinculado e troca de categoria com reservas ativas) | **C — Responsabilidade definitiva do backend** | Regras de aplicação verificam os vínculos nos repositórios em memória. |
+| Registro de pagamento (verificação `status == ATENDIDO`, unicidade 1:1, valor oficial) e estorno | **C — Responsabilidade definitiva do backend** | O cliente envia apenas `{ agendamentoId, formaPagamento }`; serviço e repositório em memória protegem unicidade e valor oficial. |
+| Cálculo consolidado de `/api/financeiro/resumo` | **C — Responsabilidade definitiva do backend** | A aplicação agrega os registros presentes nos repositórios em memória. |
 
 ---
 
@@ -46,7 +46,7 @@ Este documento consolida o modelo de domínio que servirá de base para a implem
 ### 2.4. Nota sobre serialização temporal na API REST
 
 No domínio Java 21, os instantes podem ser modelados como `Instant`. Entretanto, para manter compatibilidade estrita com o contrato REST (`docs/openapi.yaml` e `src/js/servicos.js`):
-- `ClienteResponse.criadoEm`, `AgendamentoResponse.criadoEm` e `AgendamentoResponse.atualizadoEm` devem ser serializados como **`long` (Unix epoch em milissegundos)** (`BIGINT` no MySQL), pois a ordenação por recentes utiliza diferença numérica (`b.criadoEm - a.criadoEm`).
+- `ClienteResponse.criadoEm`, `AgendamentoResponse.criadoEm` e `AgendamentoResponse.atualizadoEm` são serializados como **`long` (Unix epoch em milissegundos)**, pois a ordenação por recentes utiliza diferença numérica (`b.criadoEm - a.criadoEm`).
 - `PagamentoResponse.registradoEm` deve ser serializado como **string ISO-8601 UTC (`date-time`)**.
 
 ---
@@ -134,7 +134,11 @@ classDiagram
 
 ---
 
-## 4. Modelo Entidade-Relacionamento preliminar para MySQL (Mermaid)
+## 4. Modelo relacional conceitual (não implementado)
+
+Este diagrama preserva a intenção de domínio como referência de estudo. Ele não corresponde ao
+armazenamento executado: o backend atual usa mapas em memória, não cria tabelas e não persiste entre
+reinicializações.
 
 ```mermaid
 erDiagram

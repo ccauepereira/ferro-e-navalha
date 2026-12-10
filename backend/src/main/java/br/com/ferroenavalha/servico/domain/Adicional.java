@@ -34,19 +34,12 @@ public final class Adicional {
         );
     }
 
-    public static Adicional reconstituir(
-            String id,
+    public static Adicional reconstituir(String id,
             String nome,
             long precoCentavos,
             int duracaoMinutos,
             boolean ativo) {
-        return new Adicional(
-                id,
-                nome,
-                Dinheiro.deCentavos(precoCentavos),
-                validarDuracao(duracaoMinutos),
-                ativo
-        );
+        return new Adicional(id, nome, Dinheiro.deCentavos(precoCentavos), validarDuracao(duracaoMinutos), ativo);
     }
 
     public void atualizar(String novoNome, long novoPrecoCentavos, int novaDuracaoMinutos, boolean novoAtivo) {

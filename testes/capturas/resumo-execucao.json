@@ -1,90 +1,90 @@
 {
-  "executadoEm": "2026-12-09T21:30:58.437Z",
+  "executadoEm": "2026-12-10T00:16:14.063Z",
   "resultados": [
     {
       "nome": "01. Navegação nas 7 rotas SPA, título dinâmico e rota inválida",
       "status": "PASSOU",
-      "duracaoMs": 814
+      "duracaoMs": 640
     },
     {
       "nome": "02. Botões Voltar e Avançar do navegador",
       "status": "PASSOU",
-      "duracaoMs": 259
+      "duracaoMs": 193
     },
     {
       "nome": "03. Validação de campos obrigatórios em Agendar",
       "status": "PASSOU",
-      "duracaoMs": 164
+      "duracaoMs": 144
     },
     {
       "nome": "04. Clientes: cadastro, edição, busca e exclusão com modal próprio",
       "status": "PASSOU",
-      "duracaoMs": 628
+      "duracaoMs": 643
     },
     {
       "nome": "05. Equipe: cadastro, edição, ativação/desativação e exclusão",
       "status": "PASSOU",
-      "duracaoMs": 351
+      "duracaoMs": 333
     },
     {
       "nome": "06. Serviços e adicionais: catálogo inicial, CRUD e ativação/desativação",
       "status": "PASSOU",
-      "duracaoMs": 450
+      "duracaoMs": 358
     },
     {
       "nome": "07. Preço em tempo real, duração e bloqueio fora do expediente",
       "status": "PASSOU",
-      "duracaoMs": 605
+      "duracaoMs": 502
     },
     {
       "nome": "08. Prevenção de conflito de horário, grade disponível e edição",
       "status": "PASSOU",
-      "duracaoMs": 1140
+      "duracaoMs": 1039
     },
     {
       "nome": "09. Agenda: busca, filtros, ordenação e vínculos com Clientes/Equipe",
       "status": "PASSOU",
-      "duracaoMs": 454
+      "duracaoMs": 380
     },
     {
       "nome": "10. Integridade referencial: bloqueio de exclusão com vínculos",
       "status": "PASSOU",
-      "duracaoMs": 425
+      "duracaoMs": 408
     },
     {
       "nome": "11. Financeiro: pagamentos, estorno via modal, filtro de período e CSV",
       "status": "PASSOU",
-      "duracaoMs": 891
+      "duracaoMs": 741
     },
     {
       "nome": "12. Cancelamento, exclusão via modal, tema escuro e persistência após reload",
       "status": "PASSOU",
-      "duracaoMs": 1193
+      "duracaoMs": 1146
     },
     {
       "nome": "13. Acessibilidade por teclado (pular conteúdo, navegação e Escape no modal)",
       "status": "PASSOU",
-      "duracaoMs": 928
+      "duracaoMs": 794
     },
     {
       "nome": "14. Responsividade (zero overflow) e capturas nas 4 resoluções",
       "status": "PASSOU",
-      "duracaoMs": 4409
+      "duracaoMs": 3295
     },
     {
       "nome": "15. Tratamento gracioso de falha de armazenamento local",
       "status": "PASSOU",
-      "duracaoMs": 1229
+      "duracaoMs": 706
     },
     {
       "nome": "16. Artefato autocontido (dist/autocontido.html) gerado de src/ opera sem erros",
       "status": "PASSOU",
-      "duracaoMs": 845
+      "duracaoMs": 843
     },
     {
       "nome": "17. Zero erros no console e zero pageerrors",
       "status": "PASSOU",
-      "duracaoMs": 1
+      "duracaoMs": 0
     }
   ]
 }

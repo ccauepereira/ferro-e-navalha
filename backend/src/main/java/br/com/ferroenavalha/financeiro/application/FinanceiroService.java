@@ -19,9 +19,7 @@ public class FinanceiroService {
     private final PagamentoRepository pagamentoRepository;
     private final CalculadoraFinanceira calculadoraFinanceira;
 
-    public FinanceiroService(
-            AgendamentoRepository agendamentoRepository,
-            PagamentoRepository pagamentoRepository,
+    public FinanceiroService(AgendamentoRepository agendamentoRepository, PagamentoRepository pagamentoRepository,
             CalculadoraFinanceira calculadoraFinanceira) {
         this.agendamentoRepository = Objects.requireNonNull(agendamentoRepository);
         this.pagamentoRepository = Objects.requireNonNull(pagamentoRepository);

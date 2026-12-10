@@ -51,6 +51,14 @@ function iniciarServidorEstatico(diretorio) {
                 '.js': 'application/javascript; charset=utf-8'
             };
             res.writeHead(200, { 'Content-Type': tipos[ext] || 'application/octet-stream' });
+            if (['script.js', 'autocontido.html'].includes(path.basename(caminhoCompleto))) {
+                // A suíte E2E de interface mantém seus próprios cenários isolados por contexto.
+                // A integração real com o Spring é coberta por ApiHttpIntegrationTest.
+                const artefato = fs.readFileSync(caminhoCompleto, 'utf8')
+                    .replace("modoApi: 'http'", "modoApi: 'local'");
+                res.end(artefato);
+                return;
+            }
             fs.createReadStream(caminhoCompleto).pipe(res);
         });
 
@@ -139,6 +147,7 @@ async function executarSuite() {
             for (const [rota, tituloEsperado] of rotasEsperadas) {
                 await page.click(`nav a[data-rota="${rota}"]`);
                 await page.waitForFunction(r => location.hash === `#/${r}`, rota);
+                await page.waitForFunction(titulo => document.title === titulo, tituloEsperado);
                 const titulo = await page.title();
                 assert.equal(titulo, tituloEsperado);
 

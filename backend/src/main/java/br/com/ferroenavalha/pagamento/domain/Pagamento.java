@@ -18,11 +18,7 @@ public final class Pagamento {
     private final Dinheiro valor;
     private final Instant registradoEm;
 
-    private Pagamento(
-            String id,
-            String agendamentoId,
-            FormaPagamento formaPagamento,
-            Dinheiro valor,
+    private Pagamento(String id, String agendamentoId, FormaPagamento formaPagamento, Dinheiro valor,
             Instant registradoEm) {
         this.id = Objects.requireNonNull(id, "ID do pagamento é obrigatório.");
         this.agendamentoId = Objects.requireNonNull(agendamentoId, "ID do agendamento é obrigatório.");

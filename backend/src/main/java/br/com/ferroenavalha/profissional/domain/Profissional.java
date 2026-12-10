@@ -3,10 +3,10 @@ package br.com.ferroenavalha.profissional.domain;
 import br.com.ferroenavalha.compartilhado.domain.RegraExpediente;
 import br.com.ferroenavalha.compartilhado.domain.TextoNormalizado;
 import br.com.ferroenavalha.compartilhado.domain.ValidacaoException;
+
 import java.util.UUID;
 
 public final class Profissional {
-
     private final String id;
     private String nome;
     private String especialidade;
@@ -14,57 +14,33 @@ public final class Profissional {
     private String disponibilidade;
     private boolean ativo;
 
-    private Profissional(
-            String id,
-            String nome,
-            String especialidade,
-            CategoriaProfissional categoria,
-            String disponibilidade,
-            boolean ativo) {
-        this.id = validarId(id);
-        this.nome = validarNome(nome);
-        this.especialidade = validarEspecialidade(especialidade);
-        this.categoria = validarCategoria(categoria);
-        this.disponibilidade = validarDisponibilidade(disponibilidade);
+    private Profissional(String id, String nome, String especialidade, CategoriaProfissional categoria,
+            String disponibilidade, boolean ativo) {
+        this.id = Profissional.validarId(id);
+        this.nome = Profissional.validarNome(nome);
+        this.especialidade = Profissional.validarEspecialidade(especialidade);
+        this.categoria = Profissional.validarCategoria(categoria);
+        this.disponibilidade = Profissional.validarDisponibilidade(disponibilidade);
         this.ativo = ativo;
     }
 
-    public static Profissional criar(
-            String nome,
-            String especialidade,
-            CategoriaProfissional categoria,
+    public static Profissional criar(String nome, String especialidade, CategoriaProfissional categoria,
             String disponibilidade) {
-        return new Profissional(
-                UUID.randomUUID().toString(),
-                nome,
-                especialidade,
-                categoria,
-                disponibilidade,
-                true
-        );
+        return new Profissional(UUID.randomUUID().toString(), nome, especialidade, categoria,
+                disponibilidade, true);
     }
 
-    public static Profissional reconstituir(
-            String id,
-            String nome,
-            String especialidade,
-            CategoriaProfissional categoria,
-            String disponibilidade,
-            boolean ativo) {
+    public static Profissional reconstituir(String id, String nome, String especialidade,
+            CategoriaProfissional categoria, String disponibilidade, boolean ativo) {
         return new Profissional(id, nome, especialidade, categoria, disponibilidade, ativo);
     }
 
-    public void atualizar(
-            String novoNome,
-            String novaEspecialidade,
-            CategoriaProfissional novaCategoria,
-            String novaDisponibilidade,
-            boolean novoAtivo) {
-        String nomeValidado = validarNome(novoNome);
-        String especialidadeValidada = validarEspecialidade(novaEspecialidade);
-        CategoriaProfissional categoriaValidada = validarCategoria(novaCategoria);
-        String disponibilidadeValidada = validarDisponibilidade(novaDisponibilidade);
-
+    public void atualizar(String novoNome, String novaEspecialidade, CategoriaProfissional novaCategoria,
+            String novaDisponibilidade, boolean novoAtivo) {
+        String nomeValidado = Profissional.validarNome(novoNome);
+        String especialidadeValidada = Profissional.validarEspecialidade(novaEspecialidade);
+        CategoriaProfissional categoriaValidada = Profissional.validarCategoria(novaCategoria);
+        String disponibilidadeValidada = Profissional.validarDisponibilidade(novaDisponibilidade);
         this.nome = nomeValidado;
         this.especialidade = especialidadeValidada;
         this.categoria = categoriaValidada;
@@ -77,31 +53,32 @@ public final class Profissional {
     }
 
     public Profissional copiar() {
-        return new Profissional(id, nome, especialidade, categoria, disponibilidade, ativo);
+        return new Profissional(this.id, this.nome, this.especialidade, this.categoria,
+                this.disponibilidade, this.ativo);
     }
 
     public String id() {
-        return id;
+        return this.id;
     }
 
     public String nome() {
-        return nome;
+        return this.nome;
     }
 
     public String especialidade() {
-        return especialidade;
+        return this.especialidade;
     }
 
     public CategoriaProfissional categoria() {
-        return categoria;
+        return this.categoria;
     }
 
     public String disponibilidade() {
-        return disponibilidade;
+        return this.disponibilidade;
     }
 
     public boolean ativo() {
-        return ativo;
+        return this.ativo;
     }
 
     private static String validarId(String id) {
@@ -124,8 +101,7 @@ public final class Profissional {
         if (limpo.length() > RegraExpediente.ESPECIALIDADE_MAX) {
             throw new ValidacaoException(
                     "equipe-especialidade",
-                    "A especialidade excede " + RegraExpediente.ESPECIALIDADE_MAX + " caracteres."
-            );
+                    "A especialidade excede " + RegraExpediente.ESPECIALIDADE_MAX + " caracteres.");
         }
         return limpo;
     }
@@ -145,8 +121,9 @@ public final class Profissional {
         if (limpo.length() > RegraExpediente.DISPONIBILIDADE_MAX) {
             throw new ValidacaoException(
                     "equipe-disponibilidade",
-                    "A disponibilidade excede " + RegraExpediente.DISPONIBILIDADE_MAX + " caracteres."
-            );
+                    "A disponibilidade excede "
+                            + RegraExpediente.DISPONIBILIDADE_MAX
+                            + " caracteres.");
         }
         return limpo;
     }

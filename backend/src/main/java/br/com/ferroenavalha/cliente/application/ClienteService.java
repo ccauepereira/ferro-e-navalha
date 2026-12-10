@@ -20,9 +20,7 @@ public class ClienteService {
     private final VerificadorVinculosCliente verificadorVinculos;
     private final SincronizadorOperacoes sincronizador;
 
-    public ClienteService(
-            ClienteRepository clienteRepository,
-            VerificadorVinculosCliente verificadorVinculos,
+    public ClienteService(ClienteRepository clienteRepository, VerificadorVinculosCliente verificadorVinculos,
             SincronizadorOperacoes sincronizador) {
         this.clienteRepository = Objects.requireNonNull(clienteRepository);
         this.verificadorVinculos = Objects.requireNonNull(verificadorVinculos);

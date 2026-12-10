@@ -20,9 +20,7 @@ public class PagamentoService {
     private final AgendamentoRepository agendamentoRepository;
     private final SincronizadorOperacoes sincronizador;
 
-    public PagamentoService(
-            PagamentoRepository pagamentoRepository,
-            AgendamentoRepository agendamentoRepository,
+    public PagamentoService(PagamentoRepository pagamentoRepository, AgendamentoRepository agendamentoRepository,
             SincronizadorOperacoes sincronizador) {
         this.pagamentoRepository = Objects.requireNonNull(pagamentoRepository);
         this.agendamentoRepository = Objects.requireNonNull(agendamentoRepository);

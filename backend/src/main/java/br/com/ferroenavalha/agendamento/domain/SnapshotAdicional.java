@@ -5,11 +5,7 @@ import br.com.ferroenavalha.compartilhado.domain.Duracao;
 import br.com.ferroenavalha.servico.domain.Adicional;
 import java.util.Objects;
 
-public record SnapshotAdicional(
-        String id,
-        String nome,
-        Dinheiro preco,
-        Duracao duracao) {
+public record SnapshotAdicional(String id, String nome, Dinheiro preco, Duracao duracao) {
 
     public SnapshotAdicional {
         Objects.requireNonNull(id, "ID do adicional no snapshot é obrigatório.");
@@ -20,11 +16,6 @@ public record SnapshotAdicional(
 
     public static SnapshotAdicional de(Adicional adicional) {
         Objects.requireNonNull(adicional, "Adicional não pode ser nulo.");
-        return new SnapshotAdicional(
-                adicional.id(),
-                adicional.nome(),
-                adicional.preco(),
-                adicional.duracao()
-        );
+        return new SnapshotAdicional(adicional.id(), adicional.nome(), adicional.preco(), adicional.duracao());
     }
 }

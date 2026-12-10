@@ -1,6 +1,6 @@
 # Ferro & Navalha — Sistema de Gestão de Barbearia
 
-Sistema web de gestão de barbearia desenvolvido para a disciplina **Programação Web I** do **IFCE — Campus Maracanaú** (semestre 2026.2, Prof. Daniel Ferreira), evoluído incrementalmente a partir da base modular estruturada no commit `fb3eb5c` (ATT1) e preparado arquiteturalmente para integração futura com backend em **Java 21, Spring Boot e MySQL**.
+Sistema web de gestão de barbearia desenvolvido para a disciplina **Programação Web I** do **IFCE — Campus Maracanaú** (semestre 2026.2, Prof. Daniel Ferreira), evoluído incrementalmente a partir da base modular estruturada no commit `fb3eb5c` (ATT1) e integrado a um backend em **Java 21 e Spring Boot**. Nesta entrega, o backend mantém dados somente na memória do processo.
 
 ## Estrutura do repositório
 
@@ -38,11 +38,11 @@ byte-burger/
    ```bash
    node scripts/build.mjs
    ```
-2. **Servir localmente (recompila automaticamente e sobe servidor HTTP estático):**
+2. **Servir o front-end integrado à API Java (recompila e sobe o Spring Boot):**
    ```bash
    ./scripts/servir-local.sh
    ```
-   Acesse `http://localhost:8080/#/inicio`.
+   Acesse `http://localhost:8080/#/inicio`. O estado usa memória do processo e reiniciar o servidor apaga os registros.
 3. **Versão autocontida em arquivo único:** abra `dist/autocontido.html` (gerado automaticamente por `scripts/build.mjs` a partir de `src/`, sem código duplicado mantido à mão).
 4. **GitHub Pages:** publique o diretório `dist/` (ou utilize o artefato gerado); o roteamento baseado em hash (`#/inicio`, `#/agenda`, `#/agendar`, `#/clientes`, `#/servicos`, `#/equipe`, `#/financeiro`) funciona sem configuração adicional de servidor.
 
@@ -52,7 +52,7 @@ byte-burger/
 
 | Integrante | Responsabilidades |
 | :--- | :--- |
-| **Cauê** | Backend (Java 21 / Spring Boot / MySQL), arquitetura geral, contrato da API, regras de negócio e integração. |
+| **Cauê** | Backend (Java 21 / Spring Boot, armazenamento em memória nesta entrega), arquitetura geral, contrato da API, regras de negócio e integração. |
 | **Segundo integrante (Ariel)** | Front-end, experiência do usuário (UX), estruturação modular em `src/html` e `src/css`, estilização visual e acessibilidade. |
 
 Regras detalhadas de governança constam em [AGENTS.md](AGENTS.md).
@@ -116,7 +116,7 @@ node testes/e2e-playwright.mjs
 
 - [Arquitetura do Sistema](docs/arquitetura.md)
 - [Contrato Definitivo da API REST](docs/contrato-api.md) e [Especificação OpenAPI 3.1](docs/openapi.yaml)
-- [Modelo de Domínio e ER (MySQL)](docs/modelo-dominio.md)
+- [Modelo de Domínio e ER conceitual](docs/modelo-dominio.md)
 - [Requisitos, Regras de Negócio e Casos de Uso](docs/requisitos.md)
 - [Engenharia de Software e Padrões](docs/engenharia-software.md)
 - [Guia de Front-end e Identidade Visual V3](docs/frontend.md)

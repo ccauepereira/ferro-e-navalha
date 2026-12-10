@@ -43,13 +43,16 @@ node testes/e2e-playwright.mjs
 
 ---
 
-## 3. Resultados reais da execução (pós-auditoria P1.1)
+## 3. Resultados reais da execução P3
 
 - **Data da execução:** 09/12/2026
-- **Build (`node scripts/build.mjs`):** aprovado (`dist/index.html`, `dist/style.css`, `dist/script.js`, `dist/autocontido.html`)
-- **Suíte 1 — `node testes/unidade-dominio.mjs`:** **8/8 aprovados**
-- **Suíte 2 — `node testes/contrato-api-http.mjs`:** **9/9 aprovados**
-- **Suíte 3 — `node testes/e2e-playwright.mjs` (Chromium Headless):** última execução registrada em `testes/capturas/resumo-execucao.json` com **17/17 grupos aprovados**, `0` erros no console, `0` `pageerror`, `0` overflow horizontal *(observação: nesta revisão final de P1.1, a suíte Playwright não foi re-executada por ausência do pacote `playwright` no `node_modules` local sem rede; a integridade do bundle `dist/` e todos os fluxos de domínio/API foram revalidados diretamente em Node.js).*
+- **Build (`node scripts/build.mjs`):** aprovado, gerando os quatro artefatos em `dist/`.
+- **Unitários e integridade (`node testes/unidade-dominio.mjs`):** **8/8 aprovados**.
+- **Contrato HTTP do adaptador (`node testes/contrato-api-http.mjs`):** **9/9 aprovados**, cobrindo as 24 operações e falhas de rede sem fallback local.
+- **E2E (`node testes/e2e-playwright.mjs`):** **17/17 grupos aprovados** no Chromium headless, sem erros de página; Playwright foi fornecido temporariamente fora do repositório.
+- **Backend (`cd backend && ./mvnw clean verify`):** BUILD SUCCESS, **29 testes** aprovados, incluindo 6 testes HTTP, 2 arquiteturais e teste de concorrência; Checkstyle 0 violações, PMD aprovado, SpotBugs 0 achados.
+- **JaCoCo:** 86,0% das linhas (1163/1352), 82,8% das instruções (5311/6413) e 50,7% dos branches (213/420). O gate de 85% em domínio/aplicação passou.
+- **JAR integrado:** smoke test confirmou UI e `/api/servicos` no mesmo servidor e Chromium carregou a página sem `pageerror`.
 
 ---
 
@@ -64,5 +67,5 @@ node testes/e2e-playwright.mjs
 
 ## 5. Limitações registradas
 
-- O backend real em Java 21 / Spring Boot / MySQL será implementado na próxima fase (P2); os testes HTTP desta fase utilizam um servidor simulado local fiel à especificação [docs/openapi.yaml](openapi.yaml).
+- O backend real Java 21 / Spring Boot está implementado e usa armazenamento em memória. A execução atual de `./mvnw clean verify` está documentada em [`apresentacao/08-testes.md`](apresentacao/08-testes.md); o teste de integração inicia o servidor Spring e verifica API e recursos do front-end no mesmo host. Dados são perdidos no reinício.
 - Testes E2E executados em Chromium Headless; sem validação automatizada em Safari/WebKit ou leitores de tela nativos (NVDA/VoiceOver).

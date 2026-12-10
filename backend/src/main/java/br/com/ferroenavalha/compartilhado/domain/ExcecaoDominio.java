@@ -18,11 +18,7 @@ public abstract class ExcecaoDominio extends RuntimeException {
         this.detalhes = detalhes == null ? List.of() : List.copyOf(detalhes);
     }
 
-    protected ExcecaoDominio(
-            CodigoErro codigo,
-            String mensagem,
-            int statusHttp,
-            List<DetalheErro> detalhes,
+    protected ExcecaoDominio(CodigoErro codigo, String mensagem, int statusHttp, List<DetalheErro> detalhes,
             Throwable causa) {
         super(Objects.requireNonNull(mensagem, "A mensagem da exceção é obrigatória."), causa);
         this.codigo = Objects.requireNonNull(codigo, "O código de erro é obrigatório.");

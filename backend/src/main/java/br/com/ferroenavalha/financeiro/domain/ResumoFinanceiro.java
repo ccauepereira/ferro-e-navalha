@@ -3,11 +3,7 @@ package br.com.ferroenavalha.financeiro.domain;
 import br.com.ferroenavalha.compartilhado.domain.Dinheiro;
 import java.util.Objects;
 
-public record ResumoFinanceiro(
-        Dinheiro previsto,
-        Dinheiro recebido,
-        Dinheiro pendente,
-        Dinheiro ticketMedio,
+public record ResumoFinanceiro(Dinheiro previsto, Dinheiro recebido, Dinheiro pendente, Dinheiro ticketMedio,
         int quantidadePagamentos) {
 
     public ResumoFinanceiro {

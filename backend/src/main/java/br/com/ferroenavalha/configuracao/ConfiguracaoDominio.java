@@ -32,10 +32,7 @@ public class ConfiguracaoDominio {
 
     @Bean
     public List<EspecificacaoDisponibilidade> especificacoesDisponibilidade() {
-        return List.of(
-                new EspecificacaoDentroDoExpediente(),
-                new EspecificacaoSemSobreposicao()
-        );
+        return List.of(new EspecificacaoDentroDoExpediente(), new EspecificacaoSemSobreposicao());
     }
 
     @Bean

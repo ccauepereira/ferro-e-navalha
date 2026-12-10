@@ -1,6 +1,8 @@
 package br.com.ferroenavalha.servico.domain;
 
 import br.com.ferroenavalha.compartilhado.domain.ValidacaoException;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 
 public enum CategoriaServico {
     CORTE("Corte"),
@@ -16,10 +18,12 @@ public enum CategoriaServico {
         this.rotulo = rotulo;
     }
 
+    @JsonValue
     public String rotulo() {
         return rotulo;
     }
 
+    @JsonCreator
     public static CategoriaServico deRotulo(String valor) {
         if (valor == null || valor.isBlank()) {
             throw new ValidacaoException("servico-categoria", "Selecione uma categoria válida.");

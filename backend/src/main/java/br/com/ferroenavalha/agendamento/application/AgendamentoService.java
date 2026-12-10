@@ -42,17 +42,11 @@ public class AgendamentoService {
     private final List<EspecificacaoDisponibilidade> especificacoesDisponibilidade;
     private final Clock clock;
 
-    public AgendamentoService(
-            AgendamentoRepository agendamentoRepository,
-            ClienteRepository clienteRepository,
-            ProfissionalRepository profissionalRepository,
-            ServicoRepository servicoRepository,
-            AdicionalRepository adicionalRepository,
-            VerificadorPagamentoAgendamento verificadorPagamento,
-            SincronizadorOperacoes sincronizador,
-            FabricaAgendamento fabricaAgendamento,
-            List<EspecificacaoDisponibilidade> especificacoesDisponibilidade,
-            Clock clock) {
+    public AgendamentoService(AgendamentoRepository agendamentoRepository, ClienteRepository clienteRepository,
+            ProfissionalRepository profissionalRepository, ServicoRepository servicoRepository,
+            AdicionalRepository adicionalRepository, VerificadorPagamentoAgendamento verificadorPagamento,
+            SincronizadorOperacoes sincronizador, FabricaAgendamento fabricaAgendamento,
+            List<EspecificacaoDisponibilidade> especificacoesDisponibilidade, Clock clock) {
         this.agendamentoRepository = Objects.requireNonNull(agendamentoRepository);
         this.clienteRepository = Objects.requireNonNull(clienteRepository);
         this.profissionalRepository = Objects.requireNonNull(profissionalRepository);
@@ -94,10 +88,8 @@ public class AgendamentoService {
             Agendamento anterior = agendamentoRepository.buscarPorId(id)
                     .orElseThrow(() -> new RecursoNaoEncontradoException(MSG_NAO_ENCONTRADO));
             if (verificadorPagamento.possuiPagamentoAtivo(id)) {
-                throw new ConflitoNegocioException(
-                        CodigoErro.INTEGRIDADE,
-                        "Estorne o pagamento registrado antes de editar este agendamento."
-                );
+                throw new ConflitoNegocioException(CodigoErro.INTEGRIDADE,
+                        "Estorne o pagamento registrado antes de editar este agendamento.");
             }
             Agendamento atualizado = montarEValidar(comando, anterior);
             return agendamentoRepository.atualizar(atualizado);
@@ -123,10 +115,8 @@ public class AgendamentoService {
                 throw new RecursoNaoEncontradoException(MSG_NAO_ENCONTRADO);
             }
             if (verificadorPagamento.possuiPagamentoAtivo(id)) {
-                throw new ConflitoNegocioException(
-                        CodigoErro.INTEGRIDADE,
-                        "Estorne o pagamento registrado antes de excluir este agendamento."
-                );
+                throw new ConflitoNegocioException(CodigoErro.INTEGRIDADE,
+                        "Estorne o pagamento registrado antes de excluir este agendamento.");
             }
             agendamentoRepository.excluirPorId(id);
         });
@@ -135,10 +125,8 @@ public class AgendamentoService {
     private Agendamento montarEValidar(ComandoAgendamento comando, Agendamento anterior) {
         String clienteId = comando.dados().clienteId();
         if (clienteId != null && !clienteId.isBlank() && clienteRepository.buscarPorId(clienteId).isEmpty()) {
-            throw new RecursoNaoEncontradoException(
-                    "cliente-cadastrado",
-                    "O cliente selecionado não foi encontrado."
-            );
+            throw new RecursoNaoEncontradoException("cliente-cadastrado",
+                    "O cliente selecionado não foi encontrado.");
         }
 
         Servico servico = servicoRepository.buscarPorId(comando.servicoId())
@@ -147,17 +135,14 @@ public class AgendamentoService {
         Profissional profissional = null;
         if (comando.profissionalId() != null && !comando.profissionalId().isBlank()) {
             profissional = profissionalRepository.buscarPorId(comando.profissionalId())
-                    .orElseThrow(() -> new RecursoNaoEncontradoException(
-                            "barbeiro",
-                            "O profissional selecionado não foi encontrado."
-                    ));
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("barbeiro",
+                            "O profissional selecionado não foi encontrado."));
         }
 
         List<Adicional> adicionais = resolverAdicionais(comando.adicionaisIds());
         LocalDate hoje = LocalDate.now(clock);
-        Agendamento candidato = fabricaAgendamento.criar(
-                comando.dados(), servico, profissional, adicionais, hoje, anterior
-        );
+        Agendamento candidato = fabricaAgendamento.criar(comando.dados(), servico, profissional,
+                adicionais, hoje, anterior);
 
         validarDisponibilidade(candidato);
         return candidato;
@@ -168,10 +153,8 @@ public class AgendamentoService {
         List<Adicional> resolvidos = new ArrayList<>(idsUnicos.size());
         for (String adicionalId : idsUnicos) {
             Adicional encontrado = adicionalRepository.buscarPorId(adicionalId)
-                    .orElseThrow(() -> new RecursoNaoEncontradoException(
-                            "grupo-adicionais",
-                            "Cuidado extra não encontrado: " + adicionalId + "."
-                    ));
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("grupo-adicionais",
+                            "Cuidado extra não encontrado: " + adicionalId + "."));
             resolvidos.add(encontrado);
         }
         return resolvidos;

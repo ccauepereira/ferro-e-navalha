@@ -4,7 +4,8 @@ info:
   version: 1.0.0
   description: >
     Especificação definitiva do contrato de comunicação entre o front-end SPA
-    (src/js/api.js -> AdaptadorApiHttp) e o futuro backend em Java 21, Spring Boot e MySQL.
+    (src/js/api.js -> AdaptadorApiHttp) e o backend Java 21/Spring Boot atual. Os registros são guardados
+    em memória e se perdem quando o processo reinicia.
     Todos os valores monetários trafegam em centavos inteiros. O backend é autoridade
     definitiva para geração de IDs, cálculo de preços, durações, expediente (09:00–21:00),
     disponibilidade/conflitos de horário, pagamentos e integridade referencial.
