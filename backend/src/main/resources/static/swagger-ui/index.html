@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Swagger UI — Ferro &amp; Navalha</title>
+    <link rel="stylesheet" href="/webjars/swagger-ui/5.35.1/swagger-ui.css">
+    <link rel="icon" href="/webjars/swagger-ui/5.35.1/favicon-32x32.png">
+    <style>body { margin: 0; background: #fafafa; }</style>
+</head>
+<body>
+    <div id="swagger-ui"></div>
+    <script src="/webjars/swagger-ui/5.35.1/swagger-ui-bundle.js"></script>
+    <script src="/webjars/swagger-ui/5.35.1/swagger-ui-standalone-preset.js"></script>
+    <script>
+        window.ui = SwaggerUIBundle({
+            url: '/openapi.yaml',
+            dom_id: '#swagger-ui',
+            deepLinking: true,
+            docExpansion: 'list',
+            filter: true,
+            validatorUrl: null,
+            presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+            plugins: [SwaggerUIBundle.plugins.DownloadUrl],
+            layout: 'StandaloneLayout'
+        });
+    </script>
+</body>
+</html>
