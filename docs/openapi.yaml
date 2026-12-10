@@ -15,10 +15,10 @@ info:
     name: Equipe Ferro & Navalha (IFCE Campus Maracanaú)
 
 servers:
+  - url: /api
+    description: Mesma origem da interface (local ou produção)
   - url: http://localhost:8080/api
     description: Ambiente local de desenvolvimento (Spring Boot)
-  - url: /api
-    description: Origem relativa em produção
 
 tags:
   - name: Agendamentos
